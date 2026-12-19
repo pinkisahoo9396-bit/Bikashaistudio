@@ -1,0 +1,3352 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['userId', 'projectId', 'title', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+             'userId', 'projectId', 'title', 'genre', 'visualStyle',
+             'synopsis', 'videoQuality', 'status', 'durationMinutes',
+             'completionPercent', 'scenesCount', 'director', 'language',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.projectId)
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && (!('genre' in data) || (data.genre is string && data.genre.size() <= 100))
+        && (!('visualStyle' in data) || (data.visualStyle is string && data.visualStyle.size() <= 100))
+        && (!('synopsis' in data) || (data.synopsis is string && data.synopsis.size() <= 5000))
+        && (!('videoQuality' in data) || (data.videoQuality is string && data.videoQuality.size() <= 100))
+        && (!('status' in data) || (data.status is string && data.status.size() <= 100))
+        && (!('durationMinutes' in data) || (data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 600))
+        && (!('completionPercent' in data) || (data.completionPercent is number && data.completionPercent >= 0 && data.completionPercent <= 100))
+        && (!('scenesCount' in data) || (data.scenesCount is number && data.scenesCount >= 0 && data.scenesCount <= 500))
+        && (!('director' in data) || (data.director is string && data.director.size() <= 100))
+        && (!('language' in data) || (data.language is string && data.language.size() <= 100))
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEngineState(data) {
+      return data.keys().hasAll(['userId', 'projectId', 'engineNumber', 'engineTitle', 'status', 'createdAt', 'updatedAt'])
+        && data.userId is string && data.userId == request.auth.uid
+        && data.projectId is string && data.projectId.size() > 0 && data.projectId.size() <= 128
+        && data.engineNumber is number && data.engineNumber >= 1 && data.engineNumber <= 20
+        && data.engineTitle is string && data.engineTitle.size() > 0 && data.engineTitle.size() <= 150
+        && data.status is string && data.status.size() <= 50
+        && (!('inputPrompt' in data) || (data.inputPrompt is string && data.inputPrompt.size() <= 100000))
+        && (!('outputLog' in data) || (data.outputLog is string && data.outputLog.size() <= 200000))
+        && (!('parametersJson' in data) || (data.parametersJson is string && data.parametersJson.size() <= 50000))
+        && (!('progress' in data) || (data.progress is number && data.progress >= 0.0 && data.progress <= 1.0))
+        && (!('executionCount' in data) || (data.executionCount is number && data.executionCount >= 0))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTier2GenerationJob(data) {
+      return data.keys().hasAll([
+               'jobId', 'userId', 'projectId', 'tier', 'taskType',
+               'modelId', 'promptSummary', 'status', 'providerId',
+               'attempts', 'outputSizeBytes', 'estimatedCostInr',
+               'actualCostInr', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'jobId', 'userId', 'projectId', 'tier', 'taskType',
+             'modelId', 'promptSummary', 'status', 'providerId',
+             'attempts', 'outputMimeType', 'outputSizeBytes', 'outputSha256',
+             'fallbackRecommendation', 'errorMessage',
+             'estimatedCostInr', 'actualCostInr', 'updatedAt'
+           ])
+        && isValidId(data.jobId)
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.projectId)
+        && data.tier == 'TIER_2_CLOUD_GPU'
+        && data.taskType in ['IMAGE', 'VIDEO', 'VOICE', 'LIP_SYNC']
+        && data.modelId is string && data.modelId.size() <= 160
+        && data.promptSummary is string && data.promptSummary.size() <= 240
+        && data.status in ['PENDING', 'QUEUED', 'RUNNING', 'COMPLETED', 'FAILED', 'PAUSED', 'RETRYING', 'GPU_UNAVAILABLE']
+        && data.providerId is string && data.providerId.size() >= 1 && data.providerId.size() <= 80
+        && data.attempts is number && data.attempts >= 0 && data.attempts <= 100
+        && (!('outputMimeType' in data) || (data.outputMimeType is string && data.outputMimeType.size() <= 80))
+        && data.outputSizeBytes is number && data.outputSizeBytes >= 0
+        && (!('outputSha256' in data) || (data.outputSha256 is string && data.outputSha256.size() <= 128))
+        && (!('fallbackRecommendation' in data) || (data.fallbackRecommendation is string && data.fallbackRecommendation.size() <= 200))
+        && (!('errorMessage' in data) || (data.errorMessage is string && data.errorMessage.size() <= 500))
+        && data.estimatedCostInr is number && data.estimatedCostInr >= 0
+        && data.actualCostInr is number && data.actualCostInr >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTier31Department(dept) {
+      return dept in [
+        'AI_CEO', 'FILM_PRODUCTION', 'STORY_SCREENPLAY', 'CHARACTER_DNA',
+        'ACTING_DIALOGUE', 'CINEMATOGRAPHY', 'VFX_CGI', 'MUSIC_SOUND',
+        'EDITING_RENDERING', 'QUALITY_ASSURANCE', 'PAABXSTREEM_OTT',
+        'GLOBAL_DISTRIBUTION', 'TECHNOLOGY_RESEARCH', 'FINANCE_RESOURCE'
+      ];
+    }
+
+    function isValidTier31Memory(data) {
+      return data.keys().hasAll([
+               'memoryId', 'userId', 'projectId', 'memoryCategory', 'memoryKey',
+               'ownerDepartment', 'allowedDepartmentsCsv', 'title', 'contentJson',
+               'version', 'contentSha256', 'approvedByOwner', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'memoryId', 'userId', 'projectId', 'memoryCategory', 'memoryKey',
+             'ownerDepartment', 'allowedDepartmentsCsv', 'title', 'contentJson',
+             'version', 'contentSha256', 'approvedByOwner', 'updatedAt'
+           ])
+        && isValidId(data.memoryId)
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.projectId)
+        && data.memoryCategory in [
+             'COMPANY_KNOWLEDGE', 'PROJECT_INFO', 'STORY_SCREENPLAY',
+             'CHARACTER_IDENTITY', 'SCENE_CONTINUITY', 'PRODUCTION_DECISION',
+             'DEPARTMENT_INSTRUCTION', 'TASK_HISTORY', 'QUALITY_REPORT',
+             'OWNER_APPROVAL', 'ERROR_SOLUTION'
+           ]
+        && data.memoryKey is string && data.memoryKey.size() >= 1 && data.memoryKey.size() <= 120
+        && isValidTier31Department(data.ownerDepartment)
+        && data.allowedDepartmentsCsv is string && data.allowedDepartmentsCsv.size() >= 1 && data.allowedDepartmentsCsv.size() <= 300
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.contentJson is string && data.contentJson.size() >= 1 && data.contentJson.size() <= 4000
+        && data.version is number && data.version >= 1 && data.version <= 10000
+        && data.contentSha256 is string && data.contentSha256.size() == 64
+        && data.approvedByOwner is bool
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTier31Task(data) {
+      return data.keys().hasAll([
+               'taskId', 'userId', 'projectId', 'dedupKey', 'title',
+               'responsibleDepartment', 'assignedAgent', 'priority', 'status',
+               'retryCount', 'maxRetries', 'requiresOwnerApproval',
+               'ownerApprovalStatus', 'estimatedCostInr', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'taskId', 'userId', 'projectId', 'dedupKey', 'title',
+             'responsibleDepartment', 'assignedAgent', 'priority', 'status',
+             'retryCount', 'maxRetries', 'requiresOwnerApproval',
+             'ownerApprovalStatus', 'estimatedCostInr', 'lastErrorMessage', 'updatedAt'
+           ])
+        && isValidId(data.taskId)
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.projectId)
+        && data.dedupKey is string && data.dedupKey.size() >= 1 && data.dedupKey.size() <= 120
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && isValidTier31Department(data.responsibleDepartment)
+        && data.assignedAgent is string && data.assignedAgent.size() >= 1 && data.assignedAgent.size() <= 120
+        && data.priority is number && data.priority >= 1 && data.priority <= 5
+        && data.status in [
+             'PENDING', 'ASSIGNED', 'RUNNING', 'REVIEW', 'COMPLETED',
+             'FAILED', 'BLOCKED', 'CANCELLED', 'NEEDS_OWNER_APPROVAL'
+           ]
+        && data.retryCount is number && data.retryCount >= 0 && data.retryCount <= 5
+        && data.maxRetries is number && data.maxRetries >= 0 && data.maxRetries <= 5
+        && data.retryCount <= data.maxRetries
+        && data.requiresOwnerApproval is bool
+        && data.ownerApprovalStatus in ['NOT_REQUIRED', 'PENDING', 'APPROVED', 'REJECTED']
+        && data.estimatedCostInr is number && data.estimatedCostInr >= 0
+        && (!(data.estimatedCostInr > 0) || data.requiresOwnerApproval == true)
+        && (!('lastErrorMessage' in data) || (data.lastErrorMessage is string && data.lastErrorMessage.size() <= 500))
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTier31Message(data) {
+      return data.keys().hasAll([
+               'messageId', 'userId', 'projectId', 'fromDepartment', 'toDepartment',
+               'messageType', 'approvedInputRefsJson', 'structuredOutputPayloadJson',
+               'acknowledged', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'messageId', 'userId', 'projectId', 'fromDepartment', 'toDepartment',
+             'messageType', 'approvedInputRefsJson', 'structuredOutputPayloadJson',
+             'acknowledged', 'updatedAt'
+           ])
+        && isValidId(data.messageId)
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.projectId)
+        && isValidTier31Department(data.fromDepartment)
+        && isValidTier31Department(data.toDepartment)
+        && data.messageType in ['HANDOFF', 'DIRECTIVE', 'QC_FEEDBACK', 'APPROVAL_ESCALATION']
+        && data.approvedInputRefsJson is string && data.approvedInputRefsJson.size() <= 2000
+        && data.structuredOutputPayloadJson is string && data.structuredOutputPayloadJson.size() >= 1 && data.structuredOutputPayloadJson.size() <= 4000
+        && data.acknowledged is bool
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTier31GraphNode(data) {
+      return data.keys().hasAll([
+               'nodeId', 'userId', 'projectId', 'nodeType', 'refId',
+               'label', 'ownerDepartment', 'status', 'lockedFromDeletion', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'nodeId', 'userId', 'projectId', 'nodeType', 'refId',
+             'label', 'ownerDepartment', 'status', 'lockedFromDeletion', 'updatedAt'
+           ])
+        && isValidId(data.nodeId)
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.projectId)
+        && data.nodeType in [
+             'PROJECT', 'STORY', 'CHARACTER', 'SCENE', 'SHOT',
+             'ASSET', 'TASK', 'RENDER_JOB', 'QUALITY_REPORT', 'FINAL_MOVIE'
+           ]
+        && data.refId is string && data.refId.size() >= 1 && data.refId.size() <= 120
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 160
+        && isValidTier31Department(data.ownerDepartment)
+        && data.status is string && data.status.size() >= 1 && data.status.size() <= 48
+        && data.lockedFromDeletion is bool
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExportPreset(data) {
+      return data.keys().hasAll([
+               'userId', 'presetId', 'name', 'resolution', 'frameRate',
+               'aspectRatio', 'width', 'height', 'bitrateMbps', 'codec',
+               'isDefault', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'presetId', 'name', 'resolution', 'frameRate',
+             'aspectRatio', 'width', 'height', 'bitrateMbps', 'codec',
+             'colorProfile', 'includeSubtitles', 'includeTitleCard',
+             'isDefault', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.presetId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.resolution in ['4K', '1080p']
+        && data.frameRate in [24, 30, 60]
+        && data.aspectRatio in ['2.39:1', '1.85:1', '16:9', '1.90:1', '9:16']
+        && data.width is int && data.width >= 640 && data.width <= 4096
+        && data.height is int && data.height >= 480 && data.height <= 4096
+        && data.bitrateMbps is int && data.bitrateMbps >= 4 && data.bitrateMbps <= 150
+        && data.codec in ['H.264', 'H.265 (HEVC)', 'AV1 10-bit']
+        && (!('colorProfile' in data) || (data.colorProfile is string && data.colorProfile.size() <= 60))
+        && (!('includeSubtitles' in data) || data.includeSubtitles is bool)
+        && (!('includeTitleCard' in data) || data.includeTitleCard is bool)
+        && data.isDefault is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidScriptDraft(data) {
+      return data.keys().hasAll([
+               'userId', 'draftId', 'title', 'prompt', 'logline',
+               'acts', 'status', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'draftId', 'projectId', 'title', 'prompt', 'genre',
+             'visualStyle', 'language', 'logline', 'theme',
+             'targetDurationMinutes', 'actsCount', 'scenesCount',
+             'characterRoster', 'acts', 'scriptBody', 'status', 'modelUsed',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.draftId)
+        && (!('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128))
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 4000
+        && (!('genre' in data) || (data.genre is string && data.genre.size() <= 100))
+        && (!('visualStyle' in data) || (data.visualStyle is string && data.visualStyle.size() <= 100))
+        && (!('language' in data) || (data.language is string && data.language.size() <= 80))
+        && data.logline is string && data.logline.size() >= 1 && data.logline.size() <= 1200
+        && (!('theme' in data) || (data.theme is string && data.theme.size() <= 600))
+        && (!('targetDurationMinutes' in data) || (data.targetDurationMinutes is number && data.targetDurationMinutes >= 1 && data.targetDurationMinutes <= 300))
+        && (!('actsCount' in data) || (data.actsCount is number && data.actsCount >= 1 && data.actsCount <= 10))
+        && (!('scenesCount' in data) || (data.scenesCount is number && data.scenesCount >= 1 && data.scenesCount <= 100))
+        && (!('characterRoster' in data) || (data.characterRoster is list && data.characterRoster.size() <= 30 && (data.characterRoster.size() == 0 || data.characterRoster[0] is string)))
+        && data.acts is list && data.acts.size() >= 1 && data.acts.size() <= 10 && data.acts[0] is map
+        && (!('scriptBody' in data) || (data.scriptBody is string && data.scriptBody.size() <= 100000))
+        && data.status in ['Draft', 'Refined', 'Sent to Studio']
+        && (!('modelUsed' in data) || (data.modelUsed is string && data.modelUsed.size() <= 80))
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCharacterDnaProfile(data) {
+      return data.keys().hasAll([
+               'userId', 'profileId', 'name', 'facialFeatures',
+               'signatureWardrobe', 'scenePromptAnchor', 'consistencySeed',
+               'identityLocked', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'profileId', 'projectId', 'name', 'role',
+             'ageAppearance', 'facialFeatures', 'eyeDetails', 'hairStyle',
+             'skinTone', 'buildAndHeight', 'signatureWardrobe', 'accessories',
+             'lightingStyle', 'colorPalette', 'personality', 'voiceTimbre',
+             'consistencySeed', 'identityLocked', 'scenePromptAnchor',
+             'styleTags', 'referenceImageUri', 'sceneUsageCount',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.profileId)
+        && (!('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128))
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && (!('role' in data) || (data.role is string && data.role.size() <= 100))
+        && (!('ageAppearance' in data) || (data.ageAppearance is string && data.ageAppearance.size() <= 160))
+        && data.facialFeatures is string && data.facialFeatures.size() >= 1 && data.facialFeatures.size() <= 1000
+        && (!('eyeDetails' in data) || (data.eyeDetails is string && data.eyeDetails.size() <= 240))
+        && (!('hairStyle' in data) || (data.hairStyle is string && data.hairStyle.size() <= 300))
+        && (!('skinTone' in data) || (data.skinTone is string && data.skinTone.size() <= 160))
+        && (!('buildAndHeight' in data) || (data.buildAndHeight is string && data.buildAndHeight.size() <= 240))
+        && data.signatureWardrobe is string && data.signatureWardrobe.size() >= 1 && data.signatureWardrobe.size() <= 1000
+        && (!('accessories' in data) || (data.accessories is string && data.accessories.size() <= 400))
+        && (!('lightingStyle' in data) || (data.lightingStyle is string && data.lightingStyle.size() <= 240))
+        && (!('colorPalette' in data) || (data.colorPalette is string && data.colorPalette.size() <= 240))
+        && (!('personality' in data) || (data.personality is string && data.personality.size() <= 600))
+        && (!('voiceTimbre' in data) || (data.voiceTimbre is string && data.voiceTimbre.size() <= 300))
+        && data.consistencySeed is number && data.consistencySeed >= 1 && data.consistencySeed <= 2147483647
+        && data.identityLocked is bool
+        && data.scenePromptAnchor is string && data.scenePromptAnchor.size() >= 1 && data.scenePromptAnchor.size() <= 2000
+        && (!('styleTags' in data) || (data.styleTags is list && data.styleTags.size() <= 12 && (data.styleTags.size() == 0 || data.styleTags[0] is string)))
+        && (!('referenceImageUri' in data) || data.referenceImageUri == null || (data.referenceImageUri is string && data.referenceImageUri.size() <= 1000))
+        && (!('sceneUsageCount' in data) || (data.sceneUsageCount is number && data.sceneUsageCount >= 0 && data.sceneUsageCount <= 10000))
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiDepartment(data) {
+      return data.keys().hasAll([
+               'userId', 'departmentId', 'code', 'departmentName',
+               'assignedAgentName', 'status', 'permissionBoundary',
+               'healthScorePercent', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'departmentId', 'code', 'departmentName',
+             'assignedAgentName', 'status', 'permissionBoundary',
+             'healthScorePercent', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.departmentId)
+        && data.code in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L']
+        && data.departmentName is string && data.departmentName.size() >= 1 && data.departmentName.size() <= 120
+        && data.assignedAgentName is string && data.assignedAgentName.size() >= 1 && data.assignedAgentName.size() <= 120
+        && data.status in ['ACTIVE', 'PAUSED', 'DEGRADED', 'STOPPED']
+        && data.permissionBoundary == 'ROUTINE_OPERATIONS_ONLY'
+        && data.healthScorePercent is number && data.healthScorePercent >= 0 && data.healthScorePercent <= 100
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiAgentRecord(data) {
+      return data.keys().hasAll([
+               'userId', 'agentId', 'departmentId', 'agentName',
+               'roleTitle', 'status', 'canSelfEscalate', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'agentId', 'departmentId', 'agentName',
+             'roleTitle', 'status', 'canSelfEscalate', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.agentId)
+        && isValidId(data.departmentId)
+        && data.agentName is string && data.agentName.size() >= 1 && data.agentName.size() <= 120
+        && data.roleTitle is string && data.roleTitle.size() >= 1 && data.roleTitle.size() <= 160
+        && data.status in ['READY', 'RUNNING', 'PAUSED', 'ERROR']
+        && data.canSelfEscalate is bool && data.canSelfEscalate == false
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiCeoTask(data) {
+      return data.keys().hasAll([
+               'userId', 'taskId', 'dedupKey', 'departmentId', 'title',
+               'priority', 'status', 'retryCount', 'requiresOwnerApproval',
+               'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'taskId', 'dedupKey', 'departmentId', 'title',
+             'priority', 'status', 'retryCount', 'requiresOwnerApproval',
+             'resultSummary', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.taskId)
+        && data.dedupKey is string && data.dedupKey.size() >= 1 && data.dedupKey.size() <= 160
+        && isValidId(data.departmentId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.priority in ['CRITICAL', 'HIGH', 'NORMAL', 'LOW']
+        && data.status in ['QUEUED', 'RUNNING', 'WAITING_DEPENDENCY', 'AWAITING_OWNER_APPROVAL', 'COMPLETED', 'FAILED', 'RETRYING', 'CANCELLED']
+        && data.retryCount is number && data.retryCount >= 0 && data.retryCount <= 10
+        && data.requiresOwnerApproval is bool
+        && (!('resultSummary' in data) || (data.resultSummary is string && data.resultSummary.size() <= 4000))
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiTaskLog(data) {
+      return data.keys().hasAll([
+               'userId', 'logId', 'taskId', 'departmentId',
+               'action', 'summary', 'severity', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'logId', 'taskId', 'departmentId',
+             'action', 'summary', 'severity', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.logId)
+        && isValidId(data.taskId)
+        && isValidId(data.departmentId)
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 100
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 2000
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAiOwnerApproval(data) {
+      return data.keys().hasAll([
+               'userId', 'approvalId', 'category', 'requestedByDepartmentId',
+               'title', 'riskLevel', 'status', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'approvalId', 'category', 'requestedByDepartmentId',
+             'title', 'riskLevel', 'status', 'ownerDecisionNote',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.approvalId)
+        && data.category in [
+             'FINANCIAL_TRANSACTION', 'AD_SPEND_ABOVE_LIMIT', 'SHARE_ISSUANCE',
+             'LEGAL_AGREEMENT', 'CONTRACT_ACCEPTANCE', 'PRODUCTION_DEPLOYMENT',
+             'OWNERSHIP_CHANGE', 'SENSITIVE_PERMISSION',
+             'PUBLIC_COMMITMENT_COMMUNICATION', 'DESTRUCTIVE_DATABASE_OPERATION'
+           ]
+        && isValidId(data.requestedByDepartmentId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.riskLevel in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']
+        && data.status in ['PENDING', 'APPROVED', 'REJECTED']
+        && (!('ownerDecisionNote' in data) || (data.ownerDecisionNote is string && data.ownerDecisionNote.size() <= 1000))
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiBusinessReport(data) {
+      return data.keys().hasAll([
+               'userId', 'reportId', 'periodType', 'dataProvenance',
+               'summary', 'verifiedRevenueUsd', 'operatingExpensesUsd',
+               'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'reportId', 'periodType', 'dataProvenance',
+             'summary', 'verifiedRevenueUsd', 'operatingExpensesUsd',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.reportId)
+        && data.periodType in ['DAILY', 'MONTHLY', 'EXECUTIVE_AUDIT']
+        && data.dataProvenance in ['VERIFIED_ACTUAL', 'ESTIMATE', 'FORECAST']
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 6000
+        && data.verifiedRevenueUsd is number && data.verifiedRevenueUsd >= 0
+        && data.operatingExpensesUsd is number && data.operatingExpensesUsd >= 0
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiPerformanceMetric(data) {
+      return data.keys().hasAll([
+               'userId', 'metricId', 'departmentId', 'metricKey',
+               'metricValue', 'dataProvenance', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'metricId', 'departmentId', 'metricKey',
+             'metricValue', 'dataProvenance', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.metricId)
+        && isValidId(data.departmentId)
+        && data.metricKey is string && data.metricKey.size() >= 1 && data.metricKey.size() <= 100
+        && data.metricValue is number
+        && data.dataProvenance in ['VERIFIED_ACTUAL', 'ESTIMATE', 'FORECAST']
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiCompanySettings(data) {
+      return data.keys().hasAll([
+               'userId', 'settingId', 'ownerName', 'operatingMode',
+               'globalAiPaused', 'emergencyStopped', 'monthlyAdBudgetLimitUsd',
+               'maxTasksPerHour', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'settingId', 'ownerName', 'operatingMode',
+             'globalAiPaused', 'emergencyStopped', 'monthlyAdBudgetLimitUsd',
+             'maxTasksPerHour', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.settingId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 120
+        && data.operatingMode in ['MANUAL', 'SUPERVISED', 'AUTONOMOUS']
+        && data.globalAiPaused is bool
+        && data.emergencyStopped is bool
+        && data.monthlyAdBudgetLimitUsd is number && data.monthlyAdBudgetLimitUsd >= 0 && data.monthlyAdBudgetLimitUsd <= 1000000
+        && data.maxTasksPerHour is number && data.maxTasksPerHour >= 1 && data.maxTasksPerHour <= 200
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSocialOAuthIntegration(data) {
+      return data.keys().hasAll([
+               'userId', 'platformId', 'displayName', 'connectionStatus',
+               'accountHandle', 'grantedScopesCsv', 'ownerApprovalRequiredBeforePublish',
+               'hasRawTokenOrSecret', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'platformId', 'displayName', 'connectionStatus',
+             'accountHandle', 'grantedScopesCsv', 'ownerApprovalRequiredBeforePublish',
+             'hasRawTokenOrSecret', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && data.platformId in ['youtube', 'facebook', 'instagram', 'tiktok', 'x_twitter', 'linkedin']
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.connectionStatus in ['NOT_CONNECTED', 'OAUTH_INITIATED', 'VERIFIED_CONNECTED', 'TOKEN_EXPIRED', 'REVOKED']
+        && data.accountHandle is string && data.accountHandle.size() <= 160
+        && data.grantedScopesCsv is string && data.grantedScopesCsv.size() <= 500
+        && data.ownerApprovalRequiredBeforePublish is bool && data.ownerApprovalRequiredBeforePublish == true
+        && data.hasRawTokenOrSecret is bool && data.hasRawTokenOrSecret == false
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPaymentGatewayIntegration(data) {
+      return data.keys().hasAll([
+               'userId', 'gatewayId', 'displayName', 'connectionStatus',
+               'liveBillingEnabledByOwner', 'duplicatePaymentProtectionEnabled',
+               'hasRawTokenOrSecret', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'gatewayId', 'displayName', 'connectionStatus',
+             'liveBillingEnabledByOwner', 'duplicatePaymentProtectionEnabled',
+             'hasRawTokenOrSecret', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && data.gatewayId in ['razorpay', 'stripe', 'google_play_billing']
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.connectionStatus in ['NOT_CONFIGURED', 'SANDBOX_CONFIGURED', 'LIVE_VERIFIED', 'DISABLED']
+        && data.liveBillingEnabledByOwner is bool
+        && data.duplicatePaymentProtectionEnabled is bool && data.duplicatePaymentProtectionEnabled == true
+        && data.hasRawTokenOrSecret is bool && data.hasRawTokenOrSecret == false
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDepartmentExecutionRun(data) {
+      return data.keys().hasAll([
+               'userId', 'runId', 'departmentId', 'actionTitle',
+               'executionType', 'status', 'retryCount', 'resultSummary',
+               'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'runId', 'departmentId', 'actionTitle',
+             'executionType', 'status', 'retryCount', 'resultSummary',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.runId)
+        && isValidId(data.departmentId)
+        && data.actionTitle is string && data.actionTitle.size() >= 1 && data.actionTitle.size() <= 200
+        && data.executionType in ['REAL_LOCAL_ENGINE', 'REAL_BACKEND_VERIFIED', 'SIMULATED_DRY_RUN']
+        && data.status in ['QUEUED', 'RUNNING', 'SUCCEEDED', 'RETRYING', 'FAILED', 'BLOCKED_AWAITING_OWNER']
+        && data.retryCount is number && data.retryCount >= 0 && data.retryCount <= 10
+        && data.resultSummary is string && data.resultSummary.size() <= 4000
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidVisionModelRecord(data) {
+      return data.keys().hasAll([
+               'userId', 'recordId', 'category', 'title',
+               'readinessStatus', 'isProprietaryModelTrained',
+               'isProprietaryModelDeployed', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'recordId', 'category', 'title',
+             'readinessStatus', 'isProprietaryModelTrained',
+             'isProprietaryModelDeployed', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.recordId)
+        && data.category in [
+             'OPEN_WEIGHT_EVALUATION', 'GPU_CLUSTER_MONITOR', 'DATASET_LICENSE',
+             'TRAINING_EXPERIMENT', 'EVALUATION_BENCHMARK', 'INFERENCE_API_ARCHITECTURE'
+           ]
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.readinessStatus in [
+             'RESEARCH_DOCUMENTED', 'OPEN_WEIGHT_BENCHMARKED', 'REQUIRES_PAID_GPU',
+             'LICENSE_PENDING', 'ARCHITECTURE_READY'
+           ]
+        && data.isProprietaryModelTrained is bool && data.isProprietaryModelTrained == false
+        && data.isProprietaryModelDeployed is bool && data.isProprietaryModelDeployed == false
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMayaviProductionSession(data) {
+      return data.keys().hasAll([
+               'userId', 'sessionId', 'title', 'productionType',
+               'languageCode', 'operatingMode', 'completedStagesCount',
+               'qcScorePercent', 'exportStatus', 'isProprietaryModelClaimed',
+               'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'sessionId', 'title', 'productionType',
+             'languageCode', 'operatingMode', 'completedStagesCount',
+             'qcScorePercent', 'exportStatus', 'isProprietaryModelClaimed',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.sessionId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.productionType in [
+             'HOLLYWOOD_FILM', 'BOLLYWOOD_FILM', 'SHORT_FILM', 'FEATURE_FILM',
+             'MUSIC_VIDEO', 'SONG', 'ANIMATED_FILM', 'TRAILER',
+             'COMMERCIAL_VIDEO', 'DOCUMENTARY'
+           ]
+        && data.languageCode is string && data.languageCode.size() >= 2 && data.languageCode.size() <= 16
+        && data.operatingMode in ['MANUAL', 'SUPERVISED', 'AUTONOMOUS']
+        && data.completedStagesCount is number && data.completedStagesCount >= 0 && data.completedStagesCount <= 18
+        && data.qcScorePercent is number && data.qcScorePercent >= 0 && data.qcScorePercent <= 100
+        && data.exportStatus in ['PLAN_READY', 'LOCAL_ASSEMBLY_READY', 'REQUIRES_GPU_RENDER', 'BLOCKED_AWAITING_OWNER']
+        && data.isProprietaryModelClaimed is bool && data.isProprietaryModelClaimed == false
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSelfEvolvingProposal(data) {
+      return data.keys().hasAll([
+               'userId', 'featureId', 'title', 'permissionLevel',
+               'pipelineStage', 'requiresOwnerApprovalForProd',
+               'silentProductionReplacement', 'dynamicCodeLoadingUsed',
+               'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'featureId', 'title', 'permissionLevel',
+             'pipelineStage', 'requiresOwnerApprovalForProd',
+             'silentProductionReplacement', 'dynamicCodeLoadingUsed',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.featureId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.permissionLevel in ['LEVEL_1_AUTONOMOUS', 'LEVEL_2_SUPERVISED', 'LEVEL_3_OWNER_APPROVAL']
+        && data.pipelineStage in [
+             'DETECT_IMPROVEMENT', 'CREATE_PROPOSAL', 'GENERATE_CODE', 'CREATE_TESTS',
+             'ISOLATED_BUILD', 'SECURITY_REVIEW', 'REGRESSION_TEST', 'OWNER_APPROVAL',
+             'BACKUP', 'STAGED_RELEASE', 'HEALTH_MONITORING', 'ROLLED_BACK'
+           ]
+        && data.requiresOwnerApprovalForProd is bool && data.requiresOwnerApprovalForProd == true
+        && data.silentProductionReplacement is bool && data.silentProductionReplacement == false
+        && data.dynamicCodeLoadingUsed is bool && data.dynamicCodeLoadingUsed == false
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMayaviResearchProject(data) {
+      return data.keys().hasAll([
+               'userId', 'projectId', 'capabilityDomainCode', 'title',
+               'completedStepsCount', 'status', 'respectsPatentsAndLicenses',
+               'copiesProprietaryCode', 'bypassesSubscriptions', 'stealsCredentials',
+               'dynamicCodeLoadingUsed', 'requiresOwnerApprovalForProd',
+               'isProprietaryModelClaimed', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'projectId', 'capabilityDomainCode', 'title',
+             'completedStepsCount', 'status', 'respectsPatentsAndLicenses',
+             'copiesProprietaryCode', 'bypassesSubscriptions', 'stealsCredentials',
+             'dynamicCodeLoadingUsed', 'requiresOwnerApprovalForProd',
+             'isProprietaryModelClaimed', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.projectId)
+        && data.capabilityDomainCode is string && data.capabilityDomainCode.size() >= 2 && data.capabilityDomainCode.size() <= 60
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.completedStepsCount is number && data.completedStepsCount >= 1 && data.completedStepsCount <= 8
+        && data.status in ['IN_PROGRESS', 'AWAITING_OWNER_APPROVAL', 'APPROVED_FOR_RELEASE', 'REJECTED']
+        && data.respectsPatentsAndLicenses is bool && data.respectsPatentsAndLicenses == true
+        && data.copiesProprietaryCode is bool && data.copiesProprietaryCode == false
+        && data.bypassesSubscriptions is bool && data.bypassesSubscriptions == false
+        && data.stealsCredentials is bool && data.stealsCredentials == false
+        && data.dynamicCodeLoadingUsed is bool && data.dynamicCodeLoadingUsed == false
+        && data.requiresOwnerApprovalForProd is bool && data.requiresOwnerApprovalForProd == true
+        && data.isProprietaryModelClaimed is bool && data.isProprietaryModelClaimed == false
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPhase39MovieProduction(data) {
+      return data.keys().hasAll([
+               'userId', 'productionId', 'movieTitle', 'genre', 'language',
+               'studioStyle', 'operatingMode', 'currentStageIndex', 'totalStagesCount',
+               'status', 'requiresOwnerApprovalForSpend', 'fakeVideoGenerated',
+               'proprietaryModelClaimed', 'dynamicCodeLoadingUsed',
+               'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'productionId', 'movieTitle', 'genre', 'language',
+             'studioStyle', 'operatingMode', 'currentStageIndex', 'totalStagesCount',
+             'status', 'requiresOwnerApprovalForSpend', 'fakeVideoGenerated',
+             'proprietaryModelClaimed', 'dynamicCodeLoadingUsed',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.productionId)
+        && data.movieTitle is string && data.movieTitle.size() >= 1 && data.movieTitle.size() <= 140
+        && data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 60
+        && data.language is string && data.language.size() >= 1 && data.language.size() <= 40
+        && data.studioStyle in ['BOLLYWOOD_HOLLYWOOD_HYBRID', 'HOLLYWOOD_CINEMA', 'BOLLYWOOD_CINEMA']
+        && data.operatingMode in ['MANUAL', 'SUPERVISED', 'AUTONOMOUS']
+        && data.currentStageIndex is number && data.currentStageIndex >= 1 && data.currentStageIndex <= 15
+        && data.totalStagesCount is number && data.totalStagesCount == 15
+        && data.status in ['PRE_PRODUCTION_READY', 'IN_PROGRESS', 'AWAITING_EXTERNAL_GPU_OR_API', 'PIPELINE_VERIFIED_WITH_BACKEND']
+        && data.requiresOwnerApprovalForSpend is bool && data.requiresOwnerApprovalForSpend == true
+        && data.fakeVideoGenerated is bool && data.fakeVideoGenerated == false
+        && data.proprietaryModelClaimed is bool && data.proprietaryModelClaimed == false
+        && data.dynamicCodeLoadingUsed is bool && data.dynamicCodeLoadingUsed == false
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- Phase 40 PAABXSTREEM OTT Validators ---
+
+    function isValidOttMovie(data) {
+      return data.keys().hasAll([
+               'userId', 'movieId', 'title', 'formatType', 'styleCategory',
+               'genre', 'primaryLanguageCode', 'ageRating', 'premiereStageIndex',
+               'productionStatus', 'monetizationModel', 'rightsVerified',
+               'liveStreamAvailable', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'movieId', 'title', 'formatType', 'styleCategory',
+             'genre', 'primaryLanguageCode', 'ageRating', 'premiereStageIndex',
+             'productionStatus', 'monetizationModel', 'rightsVerified',
+             'liveStreamAvailable', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.movieId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.formatType in [
+             'FEATURE_FILM', 'MICRO_DRAMA', 'DAILY_SERIAL', 'WEB_SERIES',
+             'SHORT_FILM', 'MINI_SERIES', 'DOCUMENTARY', 'ANIMATED_ENTERTAINMENT',
+             'TRAILER_TEASER', 'BEHIND_THE_SCENES'
+           ]
+        && data.styleCategory in ['HOLLYWOOD', 'BOLLYWOOD', 'REGIONAL', 'ORIGINAL']
+        && data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 60
+        && data.primaryLanguageCode is string && data.primaryLanguageCode.size() >= 2 && data.primaryLanguageCode.size() <= 16
+        && data.ageRating in ['U', 'UA_7', 'UA_13', 'UA_16', 'A']
+        && data.premiereStageIndex is number && data.premiereStageIndex >= 1 && data.premiereStageIndex <= 10
+        && data.productionStatus in [
+             'PLANNED', 'IN_PRODUCTION', 'QC_PENDING', 'QC_PASSED', 'QC_FAILED', 'PUBLISHED_LOCAL_CATALOG'
+           ]
+        && data.monetizationModel in [
+             'AVOD_FREE', 'SVOD_PREMIUM', 'MONTHLY_MEMBERSHIP', 'ANNUAL_MEMBERSHIP',
+             'PPV', 'DIGITAL_PREMIERE_ACCESS', 'SPONSORED', 'BRAND_PARTNERSHIP'
+           ]
+        && data.rightsVerified is bool
+        && data.liveStreamAvailable is bool && data.liveStreamAvailable == false
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOttSeries(data) {
+      return data.keys().hasAll([
+               'userId', 'seriesId', 'title', 'seriesFormat', 'genre',
+               'primaryLanguageCode', 'defaultEpisodeMinutes', 'plannedEpisodesCount',
+               'releaseTimezone', 'dailyReleaseTimeLocal', 'productionStatus',
+               'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'seriesId', 'title', 'seriesFormat', 'genre',
+             'primaryLanguageCode', 'defaultEpisodeMinutes', 'plannedEpisodesCount',
+             'releaseTimezone', 'dailyReleaseTimeLocal', 'productionStatus',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.seriesId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.seriesFormat in ['MICRO_DRAMA', 'DAILY_SERIAL', 'WEB_SERIES', 'MINI_SERIES']
+        && data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 60
+        && data.primaryLanguageCode is string && data.primaryLanguageCode.size() >= 2 && data.primaryLanguageCode.size() <= 16
+        && data.defaultEpisodeMinutes is number && data.defaultEpisodeMinutes >= 1 && data.defaultEpisodeMinutes <= 240
+        && data.plannedEpisodesCount is number && data.plannedEpisodesCount >= 1 && data.plannedEpisodesCount <= 1000
+        && data.releaseTimezone is string && data.releaseTimezone.size() >= 2 && data.releaseTimezone.size() <= 60
+        && data.dailyReleaseTimeLocal is string && data.dailyReleaseTimeLocal.size() >= 3 && data.dailyReleaseTimeLocal.size() <= 16
+        && data.productionStatus in ['PLANNED', 'IN_PRODUCTION', 'QC_PENDING', 'PUBLISHED_LOCAL_CATALOG', 'PAUSED']
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOttReleaseCalendar(data) {
+      return data.keys().hasAll([
+               'userId', 'calendarId', 'calendarType', 'contentId', 'contentTitle',
+               'timezoneId', 'status', 'releaseMode', 'ownerApproved',
+               'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'calendarId', 'calendarType', 'contentId', 'contentTitle',
+             'timezoneId', 'status', 'releaseMode', 'ownerApproved',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.calendarId)
+        && data.calendarType in [
+             'FILM_PREMIERE_CALENDAR', 'DAILY_SERIAL_CALENDAR', 'MICRO_DRAMA_CALENDAR', 'WEB_SERIES_CALENDAR'
+           ]
+        && isValidId(data.contentId)
+        && data.contentTitle is string && data.contentTitle.size() >= 1 && data.contentTitle.size() <= 140
+        && data.timezoneId is string && data.timezoneId.size() >= 2 && data.timezoneId.size() <= 60
+        && data.status in ['SCHEDULED', 'DELAYED', 'EMERGENCY_RESCHEDULED', 'RELEASED_LOCAL', 'PAUSED']
+        && data.releaseMode in ['MANUAL', 'SUPERVISED_AI', 'APPROVED_AUTONOMOUS']
+        && data.ownerApproved is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOttContentRights(data) {
+      return data.keys().hasAll([
+               'userId', 'rightsId', 'contentId', 'rightsHolderName',
+               'originalContentDeclared', 'copyrightVerified', 'ageRating',
+               'allowedRegionsCsv', 'ownerSignedOff', 'status',
+               'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'rightsId', 'contentId', 'rightsHolderName',
+             'originalContentDeclared', 'copyrightVerified', 'ageRating',
+             'allowedRegionsCsv', 'ownerSignedOff', 'status',
+             'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.rightsId)
+        && isValidId(data.contentId)
+        && data.rightsHolderName is string && data.rightsHolderName.size() >= 1 && data.rightsHolderName.size() <= 120
+        && data.originalContentDeclared is bool
+        && data.copyrightVerified is bool
+        && data.ageRating in ['U', 'UA_7', 'UA_13', 'UA_16', 'A']
+        && data.allowedRegionsCsv is string && data.allowedRegionsCsv.size() >= 1 && data.allowedRegionsCsv.size() <= 200
+        && data.ownerSignedOff is bool
+        && data.status in ['PENDING_VERIFICATION', 'VERIFIED_ORIGINAL', 'BLOCKED_COPYRIGHT_RISK']
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOttWatchlist(data) {
+      return data.keys().hasAll([
+               'userId', 'watchlistId', 'contentId', 'contentType',
+               'contentTitle', 'notifyNewEpisodes', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'watchlistId', 'contentId', 'contentType',
+             'contentTitle', 'notifyNewEpisodes', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.watchlistId)
+        && isValidId(data.contentId)
+        && data.contentType in ['MOVIE', 'SERIES', 'EPISODE']
+        && data.contentTitle is string && data.contentTitle.size() >= 1 && data.contentTitle.size() <= 140
+        && data.notifyNewEpisodes is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOttAuditLog(data) {
+      return data.keys().hasAll([
+               'userId', 'auditId', 'actor', 'actionCategory',
+               'summary', 'severity', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'auditId', 'actor', 'actionCategory',
+             'summary', 'severity', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.auditId)
+        && data.actor is string && data.actor.size() >= 1 && data.actor.size() <= 80
+        && data.actionCategory in [
+             'PRODUCTION', 'RELEASE', 'RIGHTS', 'MONETIZATION',
+             'MARKETING', 'GOVERNANCE', 'PRIVACY'
+           ]
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1000
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidEmpireSubCeo(data) {
+      return data.keys().hasAll([
+               'userId', 'subCeoCode', 'displayTitle', 'operationalStatus',
+               'delegatedTasksCount', 'lastDirectiveSummary',
+               'requiresExternalBackendForLive', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'subCeoCode', 'displayTitle', 'operationalStatus',
+             'delegatedTasksCount', 'lastDirectiveSummary',
+             'requiresExternalBackendForLive', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && data.subCeoCode in [
+             'PRODUCTION_CEO', 'OTT_CEO', 'MARKETING_CEO', 'REVENUE_CEO',
+             'TECHNOLOGY_CEO', 'DISTRIBUTION_CEO', 'RESEARCH_CEO', 'QUALITY_CEO'
+           ]
+        && data.displayTitle is string && data.displayTitle.size() >= 2 && data.displayTitle.size() <= 80
+        && data.operationalStatus in [
+             'ACTIVE_SUPERVISED', 'PAUSED_BY_OWNER', 'AWAITING_OWNER_APPROVAL', 'AWAITING_EXTERNAL_INFRA'
+           ]
+        && data.delegatedTasksCount is number && data.delegatedTasksCount >= 0 && data.delegatedTasksCount <= 1000000
+        && data.lastDirectiveSummary is string && data.lastDirectiveSummary.size() <= 400
+        && data.requiresExternalBackendForLive is bool
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEmpireDailyCycle(data) {
+      return data.keys().hasAll([
+               'userId', 'cycleId', 'cycleTitle', 'contentFormatCode',
+               'primaryLanguageCode', 'stepsCompletedLocal', 'stepsBlockedOwnerOrExternal',
+               'overallStatus', 'executiveSummary', 'createdAt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'cycleId', 'cycleTitle', 'contentFormatCode',
+             'primaryLanguageCode', 'stepsCompletedLocal', 'stepsBlockedOwnerOrExternal',
+             'overallStatus', 'executiveSummary', 'createdAt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.cycleId)
+        && data.cycleTitle is string && data.cycleTitle.size() >= 1 && data.cycleTitle.size() <= 180
+        && data.contentFormatCode is string && data.contentFormatCode.size() >= 2 && data.contentFormatCode.size() <= 40
+        && data.primaryLanguageCode is string && data.primaryLanguageCode.size() >= 2 && data.primaryLanguageCode.size() <= 16
+        && data.stepsCompletedLocal is number && data.stepsCompletedLocal >= 0 && data.stepsCompletedLocal <= 10
+        && data.stepsBlockedOwnerOrExternal is number && data.stepsBlockedOwnerOrExternal >= 0 && data.stepsBlockedOwnerOrExternal <= 10
+        && (data.stepsCompletedLocal + data.stepsBlockedOwnerOrExternal) <= 10
+        && data.overallStatus in ['COMPLETED_LOCAL_WITH_GATES', 'BLOCKED_BY_EMERGENCY_STOP', 'PAUSED']
+        && data.executiveSummary is string && data.executiveSummary.size() >= 1 && data.executiveSummary.size() <= 600
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEmpireOwnerGate(data) {
+      return data.keys().hasAll([
+               'userId', 'gateId', 'authorityDomain', 'requestedBySubCeoCode',
+               'title', 'justification', 'estimatedFinancialImpactUsd',
+               'status', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'gateId', 'authorityDomain', 'requestedBySubCeoCode',
+             'title', 'justification', 'estimatedFinancialImpactUsd',
+             'status', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.gateId)
+        && data.authorityDomain in [
+             'LARGE_SPENDING', 'LEGAL_AGREEMENTS', 'COPYRIGHT_CLEARANCE',
+             'REAL_PAYMENTS', 'EXTERNAL_ACTIVITIES'
+           ]
+        && data.requestedBySubCeoCode in [
+             'PRODUCTION_CEO', 'OTT_CEO', 'MARKETING_CEO', 'REVENUE_CEO',
+             'TECHNOLOGY_CEO', 'DISTRIBUTION_CEO', 'RESEARCH_CEO', 'QUALITY_CEO'
+           ]
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.justification is string && data.justification.size() >= 1 && data.justification.size() <= 500
+        && data.estimatedFinancialImpactUsd is number && data.estimatedFinancialImpactUsd >= 0
+        && data.status in ['PENDING_OWNER_APPROVAL', 'APPROVED_BY_OWNER', 'REJECTED_BY_OWNER']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidEmpireGovernance(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'empireMode',
+               'empireEmergencyStop', 'autonomousLoopPaused', 'externalActionsLocked',
+               'financialSpendingLocked', 'dailyAutoBudgetCapUsd',
+               'totalCyclesExecuted', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'empireMode',
+             'empireEmergencyStop', 'autonomousLoopPaused', 'externalActionsLocked',
+             'financialSpendingLocked', 'dailyAutoBudgetCapUsd',
+             'totalCyclesExecuted', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.empireMode in ['MANUAL_OWNER_ONLY', 'SUPERVISED_EMPIRE', 'APPROVED_AUTONOMOUS_LOCAL']
+        && data.empireEmergencyStop is bool
+        && data.autonomousLoopPaused is bool
+        && data.externalActionsLocked is bool
+        && data.financialSpendingLocked is bool
+        && data.dailyAutoBudgetCapUsd is number && data.dailyAutoBudgetCapUsd >= 0
+        && data.totalCyclesExecuted is number && data.totalCyclesExecuted >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSupremeCeoState(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'level1RoutineAutonomyEnabled',
+               'level2LimitedBusinessEnabled', 'monthlySpendingLimitInr',
+               'verifiedActualExpensesInr', 'verifiedActualRevenueInr',
+               'operationsPaused', 'emergencyStopAllActive',
+               'currentStableVersionTag', 'totalAutonomousCyclesRun', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'level1RoutineAutonomyEnabled',
+             'level2LimitedBusinessEnabled', 'monthlySpendingLimitInr',
+             'verifiedActualExpensesInr', 'verifiedActualRevenueInr',
+             'operationsPaused', 'emergencyStopAllActive',
+             'currentStableVersionTag', 'totalAutonomousCyclesRun', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.level1RoutineAutonomyEnabled is bool
+        && data.level2LimitedBusinessEnabled is bool
+        && data.monthlySpendingLimitInr is number && data.monthlySpendingLimitInr >= 0
+        && data.verifiedActualExpensesInr is number && data.verifiedActualExpensesInr >= 0
+        && data.verifiedActualRevenueInr is number && data.verifiedActualRevenueInr >= 0
+        && data.operationsPaused is bool
+        && data.emergencyStopAllActive is bool
+        && data.currentStableVersionTag is string && data.currentStableVersionTag.size() >= 2 && data.currentStableVersionTag.size() <= 60
+        && data.totalAutonomousCyclesRun is number && data.totalAutonomousCyclesRun >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSupremeCeoApproval(data) {
+      return data.keys().hasAll([
+               'userId', 'approvalId', 'triggerType', 'title',
+               'hindiSimpleExplanation', 'riskLevel', 'estimatedCostInr',
+               'status', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'approvalId', 'triggerType', 'title',
+             'hindiSimpleExplanation', 'riskLevel', 'estimatedCostInr',
+             'status', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.approvalId)
+        && data.triggerType in [
+             'UNBUDGETED_SPENDING', 'NEW_PAID_SUBSCRIPTION', 'LOAN_OR_FINANCIAL_COMMITMENT',
+             'LEGAL_AGREEMENT', 'COPYRIGHT_OR_LICENSING', 'OWNERSHIP_OR_EQUITY_CHANGE',
+             'EXTERNAL_ACCOUNT_ACCESS', 'IRREVERSIBLE_DATA_DELETION',
+             'MAJOR_PRODUCTION_DEPLOYMENT', 'HIGH_LEGAL_OR_SECURITY_RISK'
+           ]
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.hindiSimpleExplanation is string && data.hindiSimpleExplanation.size() >= 1 && data.hindiSimpleExplanation.size() <= 500
+        && data.riskLevel in ['HIGH', 'CRITICAL']
+        && data.estimatedCostInr is number && data.estimatedCostInr >= 0
+        && data.status in ['PENDING_OWNER_APPROVAL', 'APPROVED_BY_OWNER', 'REJECTED_BY_OWNER']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSupremeCeoAuditLog(data) {
+      return data.keys().hasAll([
+               'userId', 'auditId', 'actor', 'category',
+               'summaryEnglish', 'summaryHindi', 'severity', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'auditId', 'actor', 'category',
+             'summaryEnglish', 'summaryHindi', 'severity', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.auditId)
+        && data.actor in ['SUPREME_AI_CEO', 'SELF_MONITOR', 'OWNER_BIKASH_NAIK']
+        && data.category in ['AUTONOMY', 'OWNER_APPROVAL', 'MONITORING', 'RECOVERY', 'SNAPSHOT', 'GROWTH', 'REPORT']
+        && data.summaryEnglish is string && data.summaryEnglish.size() >= 1 && data.summaryEnglish.size() <= 500
+        && data.summaryHindi is string && data.summaryHindi.size() >= 1 && data.summaryHindi.size() <= 500
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSerialNetworkShow(data) {
+      return data.keys().hasAll([
+               'userId', 'serialId', 'title', 'genre', 'primaryLanguageCode',
+               'targetEpisodeCount', 'episodesCreatedCount', 'verifiedBufferCount',
+               'isOriginalOrLicensed', 'isOwnerApprovedBackup', 'operationalStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'serialId', 'title', 'genre', 'primaryLanguageCode',
+             'targetEpisodeCount', 'episodesCreatedCount', 'verifiedBufferCount',
+             'isOriginalOrLicensed', 'isOwnerApprovedBackup', 'operationalStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.serialId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.genre is string && data.genre.size() >= 2 && data.genre.size() <= 60
+        && data.primaryLanguageCode is string && data.primaryLanguageCode.size() >= 2 && data.primaryLanguageCode.size() <= 16
+        && data.targetEpisodeCount is number && data.targetEpisodeCount >= 1 && data.targetEpisodeCount <= 1000
+        && data.episodesCreatedCount is number && data.episodesCreatedCount >= 0 && data.episodesCreatedCount <= 1000
+        && data.verifiedBufferCount is number && data.verifiedBufferCount >= 0 && data.verifiedBufferCount <= 1000
+        && data.isOriginalOrLicensed is bool && data.isOriginalOrLicensed == true
+        && data.isOwnerApprovedBackup is bool
+        && data.operationalStatus in ['ACTIVE_PRODUCTION', 'PAUSED', 'COMPLETED']
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSerialNetworkScheduleSlot(data) {
+      return data.keys().hasAll([
+               'userId', 'slotId', 'broadcastDateIst', 'slotIndex', 'timezoneId',
+               'startTimeIst', 'endTimeIst', 'serialId', 'episodeNumber',
+               'slotStatus', 'isBackupSubstituted', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'slotId', 'broadcastDateIst', 'slotIndex', 'timezoneId',
+             'startTimeIst', 'endTimeIst', 'serialId', 'episodeNumber',
+             'slotStatus', 'isBackupSubstituted', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.slotId)
+        && data.broadcastDateIst is string && data.broadcastDateIst.size() >= 8 && data.broadcastDateIst.size() <= 16
+        && data.slotIndex is number && data.slotIndex >= 0 && data.slotIndex <= 143
+        && data.timezoneId is string && data.timezoneId.size() >= 2 && data.timezoneId.size() <= 40
+        && data.startTimeIst is string && data.startTimeIst.size() >= 4 && data.startTimeIst.size() <= 8
+        && data.endTimeIst is string && data.endTimeIst.size() >= 4 && data.endTimeIst.size() <= 8
+        && isValidId(data.serialId)
+        && data.episodeNumber is number && data.episodeNumber >= 1 && data.episodeNumber <= 1000
+        && data.slotStatus in [
+             'SCHEDULED_VERIFIED', 'LIVE_NOW', 'AIRED',
+             'BACKUP_FALLBACK_ACTIVE', 'BLOCKED_UNVERIFIED_ASSET', 'PAUSED_BY_OWNER'
+           ]
+        && data.isBackupSubstituted is bool
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSerialNetworkControl(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'defaultTimezone',
+               'fullAutonomousModeEnabled', 'publishingPaused', 'emergencyStopActive',
+               'monthlyExpenseLimitInr', 'verifiedRevenueInr', 'currentLiveSlotIndex', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'defaultTimezone',
+             'fullAutonomousModeEnabled', 'publishingPaused', 'emergencyStopActive',
+             'monthlyExpenseLimitInr', 'verifiedRevenueInr', 'currentLiveSlotIndex', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.defaultTimezone is string && data.defaultTimezone.size() >= 2 && data.defaultTimezone.size() <= 40
+        && data.fullAutonomousModeEnabled is bool
+        && data.publishingPaused is bool
+        && data.emergencyStopActive is bool
+        && data.monthlyExpenseLimitInr is number && data.monthlyExpenseLimitInr >= 0
+        && data.verifiedRevenueInr is number && data.verifiedRevenueInr >= 0
+        && data.currentLiveSlotIndex is number && data.currentLiveSlotIndex >= 0 && data.currentLiveSlotIndex <= 143
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGpuGrantOpportunity(data) {
+      return data.keys().hasAll([
+               'userId', 'opportunityId', 'programCode', 'providerName',
+               'zeroCostTier', 'honestStatus', 'isEligibilityVerified',
+               'verifiedApprovedCreditUsd', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'opportunityId', 'programCode', 'providerName',
+             'zeroCostTier', 'honestStatus', 'isEligibilityVerified',
+             'verifiedApprovedCreditUsd', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.opportunityId)
+        && data.programCode is string && data.programCode.size() >= 2 && data.programCode.size() <= 60
+        && data.providerName is string && data.providerName.size() >= 2 && data.providerName.size() <= 80
+        && data.zeroCostTier is number && data.zeroCostTier >= 1 && data.zeroCostTier <= 5
+        && data.honestStatus in [
+             'FOUND', 'ELIGIBLE', 'APPLICATION_PREPARED', 'APPLICATION_SUBMITTED',
+             'APPROVED', 'CREDITS_RECEIVED', 'GPU_CONNECTED', 'LIVE_AND_VERIFIED',
+             'REJECTED', 'EXPIRED'
+           ]
+        && data.isEligibilityVerified is bool
+        && data.verifiedApprovedCreditUsd is number && data.verifiedApprovedCreditUsd >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGpuCostControl(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'officialContactEmail',
+               'zeroCostFirstEnforced', 'paidGpuActivationLocked', 'emergencyStopActive',
+               'verifiedApprovedCreditsUsd', 'verifiedMonthlyInfraCostInr', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'officialContactEmail',
+             'zeroCostFirstEnforced', 'paidGpuActivationLocked', 'emergencyStopActive',
+             'verifiedApprovedCreditsUsd', 'verifiedMonthlyInfraCostInr', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.officialContactEmail is string && data.officialContactEmail.size() >= 5 && data.officialContactEmail.size() <= 120
+        && data.zeroCostFirstEnforced is bool
+        && data.paidGpuActivationLocked is bool
+        && data.emergencyStopActive is bool
+        && data.verifiedApprovedCreditsUsd is number && data.verifiedApprovedCreditsUsd >= 0
+        && data.verifiedMonthlyInfraCostInr is number && data.verifiedMonthlyInfraCostInr >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFinanceGateway(data) {
+      return data.keys().hasAll([
+               'userId', 'gatewayId', 'providerName', 'mode', 'honestStatus',
+               'merchantKycStatus', 'productionApprovedByOwner',
+               'hasBankingCredentialsStored', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'gatewayId', 'providerName', 'mode', 'honestStatus',
+             'merchantKycStatus', 'productionApprovedByOwner',
+             'hasBankingCredentialsStored', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.gatewayId)
+        && data.providerName is string && data.providerName.size() >= 2 && data.providerName.size() <= 80
+        && data.mode in ['SANDBOX', 'PRODUCTION_LOCKED', 'PRODUCTION_LIVE']
+        && data.honestStatus in [
+             'PAYMENT_GATEWAY_NOT_CONNECTED', 'CONFIGURATION_REQUIRED',
+             'SANDBOX_VERIFIED', 'OWNER_APPROVAL_REQUIRED', 'LIVE_AND_VERIFIED'
+           ]
+        && data.merchantKycStatus in ['NOT_STARTED', 'PENDING_PROVIDER_KYC', 'VERIFIED_BY_PROVIDER']
+        && data.productionApprovedByOwner is bool
+        && data.hasBankingCredentialsStored == false
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFinanceLedgerEntry(data) {
+      return data.keys().hasAll([
+               'userId', 'entryId', 'idempotencyKey', 'ledgerType',
+               'revenueOrExpenseChannel', 'gatewayId', 'grossAmountInr',
+               'netAmountInr', 'settlementStatus', 'isSandboxOrSimulated',
+               'isVerifiedActual', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'entryId', 'idempotencyKey', 'ledgerType',
+             'revenueOrExpenseChannel', 'gatewayId', 'grossAmountInr',
+             'netAmountInr', 'settlementStatus', 'isSandboxOrSimulated',
+             'isVerifiedActual', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.entryId)
+        && data.idempotencyKey is string && data.idempotencyKey.size() >= 3 && data.idempotencyKey.size() <= 160
+        && data.ledgerType in ['INCOME', 'EXPENSE', 'REFUND', 'SETTLEMENT', 'FAILED_PAYMENT']
+        && data.revenueOrExpenseChannel is string && data.revenueOrExpenseChannel.size() >= 2 && data.revenueOrExpenseChannel.size() <= 80
+        && data.gatewayId is string && data.gatewayId.size() >= 2 && data.gatewayId.size() <= 60
+        && data.grossAmountInr is number && data.grossAmountInr >= 0
+        && data.netAmountInr is number && data.netAmountInr >= 0
+        && data.settlementStatus in [
+             'NOT_APPLICABLE', 'PENDING_SETTLEMENT', 'SETTLED_SANDBOX',
+             'SETTLED_VERIFIED', 'SETTLEMENT_FAILED', 'REFUNDED'
+           ]
+        && data.isSandboxOrSimulated is bool
+        && data.isVerifiedActual is bool
+        && !(data.isSandboxOrSimulated == true && data.isVerifiedActual == true)
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidFinanceControl(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'monthlyBudgetLimitInr',
+               'emergencyPaymentStopActive', 'nonEssentialSpendingPaused',
+               'verifiedActualRevenueInr', 'verifiedActualExpensesInr',
+               'projectedMonthlyRevenueInr', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'monthlyBudgetLimitInr',
+             'emergencyPaymentStopActive', 'nonEssentialSpendingPaused',
+             'verifiedActualRevenueInr', 'verifiedActualExpensesInr',
+             'projectedMonthlyRevenueInr', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.monthlyBudgetLimitInr is number && data.monthlyBudgetLimitInr >= 0
+        && data.emergencyPaymentStopActive is bool
+        && data.nonEssentialSpendingPaused is bool
+        && data.verifiedActualRevenueInr is number && data.verifiedActualRevenueInr >= 0
+        && data.verifiedActualExpensesInr is number && data.verifiedActualExpensesInr >= 0
+        && data.projectedMonthlyRevenueInr is number && data.projectedMonthlyRevenueInr >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFinanceAuditLog(data) {
+      return data.keys().hasAll([
+               'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.auditId)
+        && data.actor is string && data.actor.size() >= 2 && data.actor.size() <= 60
+        && data.category in [
+             'PAYMENT_SANDBOX', 'WEBHOOK_SECURITY', 'SETTLEMENT',
+             'BUDGET_GUARD', 'OWNER_APPROVAL', 'TAX_PREP', 'AI_CEO_COMMS'
+           ]
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1000
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidTreasuryMandate(data) {
+      return data.keys().hasAll([
+               'userId', 'mandateId', 'budgetMode', 'mandateActive',
+               'emergencySpendingSuspended', 'ownerVerifiedPaymentAccountConfigured',
+               'paymentProviderAutoAuthSupported', 'maxSingleTransactionInr',
+               'dailySpendingLimitInr', 'monthlySpendingLimitInr',
+               'hasBankingCredentialsStored', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'mandateId', 'budgetMode', 'mandateActive',
+             'emergencySpendingSuspended', 'ownerVerifiedPaymentAccountConfigured',
+             'paymentProviderAutoAuthSupported', 'maxSingleTransactionInr',
+             'dailySpendingLimitInr', 'monthlySpendingLimitInr',
+             'hasBankingCredentialsStored', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.mandateId)
+        && data.budgetMode in ['ZERO_COST_CAP', 'REVENUE_BASED_ACTIVE']
+        && data.mandateActive is bool
+        && data.emergencySpendingSuspended is bool
+        && data.ownerVerifiedPaymentAccountConfigured is bool
+        && data.paymentProviderAutoAuthSupported is bool
+        && data.maxSingleTransactionInr is number && data.maxSingleTransactionInr >= 0
+        && data.dailySpendingLimitInr is number && data.dailySpendingLimitInr >= 0
+        && data.monthlySpendingLimitInr is number && data.monthlySpendingLimitInr >= 0
+        && !(data.budgetMode == 'REVENUE_BASED_ACTIVE' && data.ownerVerifiedPaymentAccountConfigured == false)
+        && data.hasBankingCredentialsStored == false
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTreasuryProcurement(data) {
+      return data.keys().hasAll([
+               'userId', 'procurementId', 'idempotencyKey', 'title',
+               'categoryCode', 'selectedVendorId', 'selectedVendorName',
+               'totalAmountInr', 'executionStatus', 'refundStatus',
+               'suspiciousFlagged', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'procurementId', 'idempotencyKey', 'title',
+             'categoryCode', 'selectedVendorId', 'selectedVendorName',
+             'totalAmountInr', 'executionStatus', 'refundStatus',
+             'suspiciousFlagged', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.procurementId)
+        && data.idempotencyKey is string && data.idempotencyKey.size() >= 3 && data.idempotencyKey.size() <= 160
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.categoryCode in [
+             'GPU_COMPUTING', 'CLOUD_SERVERS', 'AI_MODEL_APIS', 'SOFTWARE_LICENSES',
+             'STORAGE_BACKUP', 'CDN_SERVICES', 'VIDEO_TRANSCODING', 'SECURITY_SERVICES',
+             'DEVELOPMENT_TOOLS', 'TESTING_INFRASTRUCTURE', 'PRODUCTION_EQUIPMENT', 'BUSINESS_OPERATIONS'
+           ]
+        && data.selectedVendorId is string && data.selectedVendorId.size() >= 2 && data.selectedVendorId.size() <= 64
+        && data.selectedVendorName is string && data.selectedVendorName.size() >= 2 && data.selectedVendorName.size() <= 80
+        && data.totalAmountInr is number && data.totalAmountInr >= 0
+        && data.executionStatus in [
+             'EVALUATED', 'EXECUTED_AUTONOMOUSLY', 'OWNER_APPROVAL_REQUIRED',
+             'BLOCKED_POLICY_VIOLATION', 'BLOCKED_INSUFFICIENT_FUNDS', 'EMERGENCY_SUSPENDED'
+           ]
+        && data.refundStatus in ['NONE', 'REQUESTED', 'REFUNDED']
+        && data.suspiciousFlagged is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidTreasuryExpansion(data) {
+      return data.keys().hasAll([
+               'userId', 'proposalId', 'areaCode', 'title',
+               'proposedInvestmentInr', 'necessityScore', 'affordabilityPassed',
+               'lawfulness18PlusVerified', 'decisionStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'proposalId', 'areaCode', 'title',
+             'proposedInvestmentInr', 'necessityScore', 'affordabilityPassed',
+             'lawfulness18PlusVerified', 'decisionStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.proposalId)
+        && data.areaCode in [
+             'AI_MOVIE_PRODUCTION', 'GLOBAL_OTT_DISTRIBUTION', 'PAABXSTREEM',
+             'MISS_U_TOO_X_18_PLUS', 'AI_VIDEO_GENERATION', 'GPU_INFRASTRUCTURE',
+             'MUSIC_PRODUCTION', 'GLOBAL_MARKETING', 'SOFTWARE_DEVELOPMENT',
+             'TECHNOLOGY_PARTNERSHIPS'
+           ]
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.proposedInvestmentInr is number && data.proposedInvestmentInr >= 0
+        && data.necessityScore is int && data.necessityScore >= 0 && data.necessityScore <= 100
+        && data.affordabilityPassed is bool
+        && data.lawfulness18PlusVerified is bool
+        && !(data.lawfulness18PlusVerified == false && data.decisionStatus in ['RECOMMENDED_WITHIN_SURPLUS', 'APPROVED'])
+        && data.decisionStatus in [
+             'RECOMMENDED_WITHIN_SURPLUS', 'DEFERRED_INSUFFICIENT_FUNDS',
+             'OWNER_APPROVAL_REQUIRED', 'APPROVED', 'REJECTED'
+           ]
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTreasuryAuditLog(data) {
+      return data.keys().hasAll([
+               'userId', 'auditId', 'actor', 'eventCategory',
+               'amountInr', 'summary', 'severity', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'auditId', 'actor', 'eventCategory',
+             'amountInr', 'summary', 'severity', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.auditId)
+        && data.actor is string && data.actor.size() >= 2 && data.actor.size() <= 60
+        && data.eventCategory in [
+             'REVENUE_RECONCILED', 'BUDGET_RESERVE', 'PROCUREMENT',
+             'EXPANSION', 'GOVERNANCE_BLOCK', 'MANDATE_CHANGE', 'FINANCIAL_REPORT'
+           ]
+        && data.amountInr is number && data.amountInr >= 0
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1000
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidBrainDepartment(data) {
+      return data.keys().hasAll([
+               'userId', 'deptCode', 'displayName', 'permissionLevel',
+               'monthlyBudgetLimitInr', 'honestStatus', 'healthPercent', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'deptCode', 'displayName', 'permissionLevel',
+             'monthlyBudgetLimitInr', 'honestStatus', 'healthPercent', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.deptCode)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
+        && data.permissionLevel in [
+             'LEVEL_1_AUTONOMOUS', 'LEVEL_2_CONTROLLED_EXECUTION', 'LEVEL_3_OWNER_APPROVAL'
+           ]
+        && data.monthlyBudgetLimitInr is number && data.monthlyBudgetLimitInr >= 0
+        && data.honestStatus in [
+             'IMPLEMENTED', 'TESTED', 'SIMULATED', 'CONFIGURATION_REQUIRED',
+             'OWNER_APPROVAL_REQUIRED', 'LIVE_AND_VERIFIED', 'FAILED'
+           ]
+        && data.healthPercent is number && data.healthPercent >= 0 && data.healthPercent <= 100
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBrainUpgrade(data) {
+      return data.keys().hasAll([
+               'userId', 'upgradeId', 'title', 'permissionLevel', 'stageCode',
+               'securityAuditPassed', 'dynamicCodeLoadingUsed',
+               'requiresOwnerApprovalForProd', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'upgradeId', 'title', 'permissionLevel', 'stageCode',
+             'securityAuditPassed', 'dynamicCodeLoadingUsed',
+             'requiresOwnerApprovalForProd', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.upgradeId)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.permissionLevel in [
+             'LEVEL_1_AUTONOMOUS', 'LEVEL_2_CONTROLLED_EXECUTION', 'LEVEL_3_OWNER_APPROVAL'
+           ]
+        && data.stageCode in [
+             'ARCH_INSPECTED', 'PROPOSAL_DESIGNED', 'ISOLATED_TEST_VERIFIED',
+             'SECURITY_CHECKED', 'ROLLBACK_READY', 'OWNER_APPROVAL_REQUIRED',
+             'APPROVED_FOR_CI_CD', 'REJECTED', 'ROLLED_BACK'
+           ]
+        && data.securityAuditPassed is bool
+        && data.dynamicCodeLoadingUsed == false
+        && data.requiresOwnerApprovalForProd == true
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBrainControl(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'level1AutonomousEnabled',
+               'level2ControlledExecutionEnabled', 'level3OwnerApprovalEnforced',
+               'emergencyStopActive', 'companyHealthScorePercent',
+               'totalOneClickRuns', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'level1AutonomousEnabled',
+             'level2ControlledExecutionEnabled', 'level3OwnerApprovalEnforced',
+             'emergencyStopActive', 'companyHealthScorePercent',
+             'totalOneClickRuns', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.level1AutonomousEnabled is bool
+        && data.level2ControlledExecutionEnabled is bool
+        && data.level3OwnerApprovalEnforced == true
+        && data.emergencyStopActive is bool
+        && data.companyHealthScorePercent is number && data.companyHealthScorePercent >= 0 && data.companyHealthScorePercent <= 100
+        && data.totalOneClickRuns is number && data.totalOneClickRuns >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGlobalPremierePlan(data) {
+      return data.keys().hasAll([
+               'userId', 'premiereId', 'contentId', 'movieTitle',
+               'currentPipelineStageIndex', 'rightsVerified',
+               'manifestAndPlaybackVerified', 'liveVerified',
+               'honestStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'premiereId', 'contentId', 'movieTitle',
+             'currentPipelineStageIndex', 'rightsVerified',
+             'manifestAndPlaybackVerified', 'liveVerified',
+             'honestStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.premiereId)
+        && isValidId(data.contentId)
+        && data.movieTitle is string && data.movieTitle.size() >= 1 && data.movieTitle.size() <= 120
+        && data.currentPipelineStageIndex is number && data.currentPipelineStageIndex >= 1 && data.currentPipelineStageIndex <= 11
+        && data.rightsVerified is bool
+        && data.manifestAndPlaybackVerified is bool
+        && data.liveVerified is bool
+        && !(data.liveVerified == true && (data.manifestAndPlaybackVerified == false || data.rightsVerified == false))
+        && data.honestStatus in [
+             'IMPLEMENTED', 'TESTED', 'SIMULATED', 'CONFIGURATION_REQUIRED',
+             'OWNER_APPROVAL_REQUIRED', 'LIVE_AND_VERIFIED', 'FAILED'
+           ]
+        && !(data.honestStatus == 'LIVE_AND_VERIFIED' && data.liveVerified == false)
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGlobalTerritoryRelease(data) {
+      return data.keys().hasAll([
+               'userId', 'territoryId', 'territoryCode', 'timezoneId',
+               'regionalAgeRating', 'rightsVerified', 'distributionAllowed',
+               'honestStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'territoryId', 'territoryCode', 'timezoneId',
+             'regionalAgeRating', 'rightsVerified', 'distributionAllowed',
+             'honestStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.territoryId)
+        && data.territoryCode in ['IN', 'US', 'UK', 'CA', 'AU', 'EU', 'ME', 'SEA', 'AF', 'GL']
+        && data.timezoneId is string && data.timezoneId.size() >= 2 && data.timezoneId.size() <= 50
+        && data.regionalAgeRating is string && data.regionalAgeRating.size() >= 1 && data.regionalAgeRating.size() <= 30
+        && data.rightsVerified is bool
+        && data.distributionAllowed is bool
+        && !(data.distributionAllowed == true && data.rightsVerified == false)
+        && data.honestStatus in [
+             'IMPLEMENTED', 'TESTED', 'SIMULATED', 'CONFIGURATION_REQUIRED',
+             'OWNER_APPROVAL_REQUIRED', 'LIVE_AND_VERIFIED', 'FAILED'
+           ]
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGlobalPremiereControl(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'defaultTimezone',
+               'emergencyReleaseSuspensionActive', 'verifiedActualPremiereRevenueInr',
+               'projectedPremiereRevenueInr', 'totalOneClickPremiereRuns', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'defaultTimezone',
+             'emergencyReleaseSuspensionActive', 'verifiedActualPremiereRevenueInr',
+             'projectedPremiereRevenueInr', 'totalOneClickPremiereRuns', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.defaultTimezone is string && data.defaultTimezone.size() >= 2 && data.defaultTimezone.size() <= 50
+        && data.emergencyReleaseSuspensionActive is bool
+        && data.verifiedActualPremiereRevenueInr is number && data.verifiedActualPremiereRevenueInr >= 0
+        && data.projectedPremiereRevenueInr is number && data.projectedPremiereRevenueInr >= 0
+        && data.totalOneClickPremiereRuns is number && data.totalOneClickPremiereRuns >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGlobalPremiereAuditLog(data) {
+      return data.keys().hasAll([
+               'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.auditId)
+        && data.actor is string && data.actor.size() >= 2 && data.actor.size() <= 60
+        && data.category in [
+             'PREMIERE_PLAN', 'RIGHTS_GUARD', 'PIPELINE', 'MARKETING',
+             'BIG_SCREEN', 'PARTNER', 'OWNER_APPROVAL', 'EMERGENCY_SUSPENSION'
+           ]
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1000
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidGlobalInfraResource(data) {
+      return data.keys().hasAll([
+               'userId', 'resourceId', 'providerCode', 'categoryCode', 'providerName',
+               'isLimitedTrial', 'claimedPermanentFree', 'accountConnectionStatus',
+               'honestStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'resourceId', 'providerCode', 'categoryCode', 'providerName',
+             'isLimitedTrial', 'claimedPermanentFree', 'accountConnectionStatus',
+             'honestStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.resourceId)
+        && data.providerCode is string && data.providerCode.size() >= 2 && data.providerCode.size() <= 60
+        && data.categoryCode in [
+             'FREE_CLOUD_STORAGE', 'OBJECT_STORAGE', 'GPU_CREDITS', 'STARTUP_GRANT',
+             'TRANSCODING', 'CDN', 'STREAMING_INFRA', 'DATABASE', 'BACKUP',
+             'MONITORING', 'DEV_PROGRAM', 'AI_TECH_GRANT', 'STARTUP_PARTNERSHIP'
+           ]
+        && data.providerName is string && data.providerName.size() >= 2 && data.providerName.size() <= 80
+        && data.isLimitedTrial is bool
+        && data.claimedPermanentFree == false
+        && data.accountConnectionStatus in ['NOT_CONNECTED', 'SANDBOX_CONFIGURED', 'CONNECTED_VERIFIED']
+        && data.honestStatus in [
+             'IMPLEMENTED_AND_TESTED', 'LOCAL_OR_SIMULATED', 'FREE_TIER_AVAILABLE',
+             'GRANT_APPLICATION_PREPARED', 'OWNER_APPROVAL_REQUIRED',
+             'CONFIGURATION_REQUIRED', 'LIVE_AND_VERIFIED', 'FAILED'
+           ]
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGlobalInfraTechModule(data) {
+      return data.keys().hasAll([
+               'userId', 'moduleId', 'moduleCode', 'displayName',
+               'cleanRoomOriginal', 'unitTested', 'honestStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'moduleId', 'moduleCode', 'displayName',
+             'cleanRoomOriginal', 'unitTested', 'honestStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.moduleId)
+        && data.moduleCode is string && data.moduleCode.size() >= 2 && data.moduleCode.size() <= 60
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
+        && data.cleanRoomOriginal == true
+        && data.unitTested is bool
+        && data.honestStatus in [
+             'IMPLEMENTED_AND_TESTED', 'LOCAL_OR_SIMULATED', 'FREE_TIER_AVAILABLE',
+             'GRANT_APPLICATION_PREPARED', 'OWNER_APPROVAL_REQUIRED',
+             'CONFIGURATION_REQUIRED', 'LIVE_AND_VERIFIED', 'FAILED'
+           ]
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGlobalInfraControl(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'zeroCostFirstEnforced',
+               'globalMonthlyInfraLimitInr', 'verifiedActualInfraSpendInr',
+               'emergencyShutdownActive', 'hasBankingSecretsStored',
+               'totalOneClickInfraRuns', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'zeroCostFirstEnforced',
+             'globalMonthlyInfraLimitInr', 'verifiedActualInfraSpendInr',
+             'emergencyShutdownActive', 'hasBankingSecretsStored',
+             'totalOneClickInfraRuns', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.zeroCostFirstEnforced is bool
+        && data.globalMonthlyInfraLimitInr is number && data.globalMonthlyInfraLimitInr >= 0
+        && data.verifiedActualInfraSpendInr is number && data.verifiedActualInfraSpendInr >= 0
+        && data.emergencyShutdownActive is bool
+        && data.hasBankingSecretsStored == false
+        && data.totalOneClickInfraRuns is number && data.totalOneClickInfraRuns >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGlobalInfraAuditLog(data) {
+      return data.keys().hasAll([
+               'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.auditId)
+        && data.actor is string && data.actor.size() >= 2 && data.actor.size() <= 60
+        && data.category in [
+             'DISCOVERY', 'STORAGE_GUARD', 'CDN_ADAPTER', 'TRANSCODING_GUARD',
+             'SMART_TV_GUARD', 'RIGHTS_PARTNER', 'COST_CONTROLLER',
+             'SAFE_RECOVERY', 'OWNER_APPROVAL', 'EMERGENCY_SHUTDOWN'
+           ]
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1000
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMayavi51LegalCompliance(data) {
+      return data.keys().hasAll([
+               'userId', 'legalId', 'topicCode', 'domainCategory',
+               'assignedAgentName', 'professionalLegalReviewRequired',
+               'impersonatesLicensedLawyerOrCourt', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'legalId', 'topicCode', 'domainCategory',
+             'assignedAgentName', 'professionalLegalReviewRequired',
+             'impersonatesLicensedLawyerOrCourt', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.legalId)
+        && data.topicCode is string && data.topicCode.size() >= 2 && data.topicCode.size() <= 60
+        && data.domainCategory in [
+             'INDIAN_LAWS', 'COPYRIGHT_IP', 'TRADEMARK', 'CONTRACT_LAW',
+             'DATA_PRIVACY', 'AI_CONTENT_REGS', 'GOOGLE_PLAY_POLICY',
+             'GOOGLE_API_CLOUD_TERMS', 'OTT_DISTRIBUTION_REGS',
+             'INTL_LICENSING', 'ADVERTISING_CONSUMER'
+           ]
+        && data.assignedAgentName is string && data.assignedAgentName.size() >= 2 && data.assignedAgentName.size() <= 80
+        && data.professionalLegalReviewRequired is bool
+        && data.impersonatesLicensedLawyerOrCourt == false
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMayavi51CharacterDna(data) {
+      return data.keys().hasAll([
+               'userId', 'characterId', 'characterCode', 'displayName',
+               'sourceType', 'isRealPersonLikeness', 'likenessConsentVerified',
+               'sensitiveAttributesInferred', 'revokedOrDeleted',
+               'honestStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'characterId', 'characterCode', 'displayName',
+             'sourceType', 'isRealPersonLikeness', 'likenessConsentVerified',
+             'sensitiveAttributesInferred', 'revokedOrDeleted',
+             'honestStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.characterId)
+        && data.characterCode is string && data.characterCode.size() >= 2 && data.characterCode.size() <= 60
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
+        && data.sourceType in [
+             'USER_UPLOAD', 'AUTHORIZED_ACTOR', 'LICENSED_ASSET',
+             'AI_GENERATED', 'FULL_BODY_CAMERA'
+           ]
+        && data.isRealPersonLikeness is bool
+        && data.likenessConsentVerified is bool
+        && data.sensitiveAttributesInferred == false
+        && data.revokedOrDeleted is bool
+        && data.honestStatus in [
+             'IMPLEMENTED_AND_TESTED', 'LOCAL_OR_SIMULATED', 'GPU_MODEL_REQUIRED',
+             'OWNER_APPROVAL_REQUIRED', 'CONFIGURATION_REQUIRED',
+             'GRANT_APPLICATION_PREPARED', 'LIVE_AND_VERIFIED', 'FAILED'
+           ]
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMayavi51Control(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'aiDisclosureEnforced',
+               'likenessConsentEnforced', 'copyrightRightsEnforced',
+               'emergencyShutdownActive', 'claimsExistingGoogle10PercentDeal',
+               'totalMasterTransformRuns', 'totalAbuseReportsLogged',
+               'totalDataDeletionsCompleted', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'aiDisclosureEnforced',
+             'likenessConsentEnforced', 'copyrightRightsEnforced',
+             'emergencyShutdownActive', 'claimsExistingGoogle10PercentDeal',
+             'totalMasterTransformRuns', 'totalAbuseReportsLogged',
+             'totalDataDeletionsCompleted', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.aiDisclosureEnforced is bool
+        && data.likenessConsentEnforced is bool
+        && data.copyrightRightsEnforced is bool
+        && data.emergencyShutdownActive is bool
+        && data.claimsExistingGoogle10PercentDeal == false
+        && data.totalMasterTransformRuns is number && data.totalMasterTransformRuns >= 0
+        && data.totalAbuseReportsLogged is number && data.totalAbuseReportsLogged >= 0
+        && data.totalDataDeletionsCompleted is number && data.totalDataDeletionsCompleted >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMayavi51AuditLog(data) {
+      return data.keys().hasAll([
+               'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.auditId)
+        && data.actor is string && data.actor.size() >= 2 && data.actor.size() <= 60
+        && data.category in [
+             'LEGAL_RESEARCH', 'RIGHTS_GUARD', 'CONSENT_GUARD', 'FULL_BODY_CAMERA',
+             'CHARACTER_REPLACE', 'SCENE_INSERT', 'COSTUME_ENV', 'STORY_SOUND',
+             'GOOGLE_PARTNERSHIP', 'PLAY_COMPLIANCE', 'ABUSE_SAFETY',
+             'DATA_DELETION', 'EMERGENCY_SHUTDOWN'
+           ]
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1000
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidZeroCost52Status(status) {
+      return status in [
+        'FREE_AND_VERIFIED', 'FREE_WITH_LIMITATIONS', 'OPEN_SOURCE_SELF_HOSTED',
+        'GRANT_APPLICATION_PREPARED', 'WAITING_FOR_APPROVAL', 'PAID_SERVICE_REQUIRED',
+        'NOT_AVAILABLE', 'LIVE_AND_VERIFIED'
+      ];
+    }
+
+    function isValidZeroCost52Control(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'officialBusinessEmail',
+               'zeroCostFirstEnforced', 'paidSubscriptionLocked', 'gpuRentalLocked',
+               'paymentBypassBlocked', 'unauthorizedAccountUseBlocked',
+               'autoPauseOnQuotaLimitEnabled', 'emergencyShutdownActive',
+               'actualVerifiedCostInr', 'estimatedMonthlyCostInr',
+               'totalOneClickRuns', 'totalProblemsSolved', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'officialBusinessEmail',
+             'zeroCostFirstEnforced', 'paidSubscriptionLocked', 'gpuRentalLocked',
+             'paymentBypassBlocked', 'unauthorizedAccountUseBlocked',
+             'autoPauseOnQuotaLimitEnabled', 'emergencyShutdownActive',
+             'actualVerifiedCostInr', 'estimatedMonthlyCostInr',
+             'totalOneClickRuns', 'totalProblemsSolved', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.officialBusinessEmail is string && data.officialBusinessEmail.size() >= 5 && data.officialBusinessEmail.size() <= 120
+        && data.zeroCostFirstEnforced is bool
+        && data.paidSubscriptionLocked is bool
+        && data.gpuRentalLocked is bool
+        && data.paymentBypassBlocked == true
+        && data.unauthorizedAccountUseBlocked == true
+        && data.autoPauseOnQuotaLimitEnabled is bool
+        && data.emergencyShutdownActive is bool
+        && data.actualVerifiedCostInr is number && data.actualVerifiedCostInr >= 0
+        && data.estimatedMonthlyCostInr is number && data.estimatedMonthlyCostInr >= 0
+        && data.totalOneClickRuns is number && data.totalOneClickRuns >= 0
+        && data.totalProblemsSolved is number && data.totalProblemsSolved >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidZeroCost52ProblemCase(data) {
+      return data.keys().hasAll([
+               'userId', 'problemId', 'problemCode', 'title', 'departmentCode',
+               'currentStepIndex', 'failureRootCauseInvestigated',
+               'deploymentPolicyApproved', 'honestStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'problemId', 'problemCode', 'title', 'departmentCode',
+             'currentStepIndex', 'failureRootCauseInvestigated',
+             'deploymentPolicyApproved', 'honestStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.problemId)
+        && data.problemCode is string && data.problemCode.size() >= 2 && data.problemCode.size() <= 80
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 60
+        && data.currentStepIndex is number && data.currentStepIndex >= 1 && data.currentStepIndex <= 12
+        && data.failureRootCauseInvestigated is bool
+        && data.deploymentPolicyApproved is bool
+        && isValidZeroCost52Status(data.honestStatus)
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidZeroCost52Partnership(data) {
+      return data.keys().hasAll([
+               'userId', 'partnerId', 'partnerCode', 'category', 'organizationName',
+               'senderEmail', 'fabricatedAgreement', 'unauthorizedContractOrEquityPromised',
+               'requiresOwnerApprovalToSign', 'honestStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'partnerId', 'partnerCode', 'category', 'organizationName',
+             'senderEmail', 'fabricatedAgreement', 'unauthorizedContractOrEquityPromised',
+             'requiresOwnerApprovalToSign', 'honestStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.partnerId)
+        && data.partnerCode is string && data.partnerCode.size() >= 2 && data.partnerCode.size() <= 80
+        && data.category in [
+             'GOOGLE', 'MICROSOFT', 'AWS', 'VIDEO_AI', 'VOICE_AI',
+             'CLOUD_INFRA', 'CDN', 'OTT_TECH', 'OPEN_SOURCE', 'FILM_TECH'
+           ]
+        && data.organizationName is string && data.organizationName.size() >= 2 && data.organizationName.size() <= 100
+        && data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 120
+        && data.fabricatedAgreement == false
+        && data.unauthorizedContractOrEquityPromised == false
+        && data.requiresOwnerApprovalToSign == true
+        && isValidZeroCost52Status(data.honestStatus)
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidZeroCost52AuditLog(data) {
+      return data.keys().hasAll([
+               'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'auditId', 'actor', 'category', 'summary', 'severity', 'createdAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.auditId)
+        && data.actor is string && data.actor.size() >= 2 && data.actor.size() <= 60
+        && data.category in [
+             'PROBLEM_SOLVER', 'FINANCIAL_PROTECTION', 'FREE_DISCOVERY',
+             'PARTNERSHIP_GUARD', 'PARTNERSHIP', 'GRANT_GUARD', 'GRANT_APPLICATION',
+             'INFRA_GUARD', 'AUTO_PAUSE_GUARD', 'SECURITY_GUARD', 'SELF_DEV',
+             'ROLLBACK', 'ONE_CLICK_MODE', 'OWNER_APPROVAL', 'EMERGENCY_SHUTDOWN'
+           ]
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1000
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL']
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMayaviSupremeControl(data) {
+      return data.keys().hasAll([
+               'userId', 'configId', 'ownerName', 'officialPartnershipEmail',
+               'autonomyMode', 'defaultMonthlyBudgetCapInr', 'paidGpuHardLocked',
+               'autoEquityTransferBlocked', 'emergencyStopActive',
+               'totalUnifiedCommandsRun', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'configId', 'ownerName', 'officialPartnershipEmail',
+             'autonomyMode', 'defaultMonthlyBudgetCapInr', 'paidGpuHardLocked',
+             'autoEquityTransferBlocked', 'emergencyStopActive',
+             'totalUnifiedCommandsRun', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.configId)
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.officialPartnershipEmail is string && data.officialPartnershipEmail.size() >= 5 && data.officialPartnershipEmail.size() <= 120
+        && data.autonomyMode in ['MANUAL', 'SUPERVISED_AI', 'OWNER_APPROVED_AUTONOMOUS']
+        && data.defaultMonthlyBudgetCapInr is number && data.defaultMonthlyBudgetCapInr >= 0
+        && data.paidGpuHardLocked is bool
+        && data.autoEquityTransferBlocked == true
+        && data.emergencyStopActive is bool
+        && data.totalUnifiedCommandsRun is number && data.totalUnifiedCommandsRun >= 0
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMayaviSharedMemory(data) {
+      return data.keys().hasAll([
+               'userId', 'memoryId', 'scopeType', 'memoryKey', 'authorDepartmentCode',
+               'title', 'contentSummary', 'honestStatus', 'version', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'memoryId', 'scopeType', 'memoryKey', 'authorDepartmentCode',
+             'title', 'contentSummary', 'honestStatus', 'version', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.memoryId)
+        && data.scopeType in ['COMPANY_MEMORY', 'MOVIE_PRODUCTION', 'WEB_SERIES', 'PARTNERSHIP', 'SECURITY_AUDIT']
+        && data.memoryKey is string && data.memoryKey.size() >= 2 && data.memoryKey.size() <= 120
+        && data.authorDepartmentCode is string && data.authorDepartmentCode.size() >= 2 && data.authorDepartmentCode.size() <= 60
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.contentSummary is string && data.contentSummary.size() >= 2 && data.contentSummary.size() <= 1000
+        && data.honestStatus is string && data.honestStatus.size() >= 2 && data.honestStatus.size() <= 80
+        && data.version is number && data.version >= 1
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMayaviGpuJob(data) {
+      return data.keys().hasAll([
+               'userId', 'jobId', 'jobCode', 'workloadType', 'providerAdapterCode',
+               'queueStatus', 'retryCount', 'isPaidProvider', 'estimatedCostInr',
+               'ownerPaidApprovalGranted', 'outputArtifactVerified', 'honestStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'jobId', 'jobCode', 'workloadType', 'providerAdapterCode',
+             'queueStatus', 'retryCount', 'isPaidProvider', 'estimatedCostInr',
+             'ownerPaidApprovalGranted', 'outputArtifactVerified', 'honestStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.jobId)
+        && data.jobCode is string && data.jobCode.size() >= 2 && data.jobCode.size() <= 80
+        && data.workloadType is string && data.workloadType.size() >= 2 && data.workloadType.size() <= 60
+        && data.providerAdapterCode is string && data.providerAdapterCode.size() >= 2 && data.providerAdapterCode.size() <= 60
+        && data.queueStatus in ['PENDING', 'RUNNING', 'COMPLETED', 'FAILED', 'PAUSED']
+        && data.retryCount is number && data.retryCount >= 0 && data.retryCount <= 10
+        && data.isPaidProvider is bool
+        && data.estimatedCostInr is number && data.estimatedCostInr >= 0
+        && data.ownerPaidApprovalGranted is bool
+        && !(data.isPaidProvider == true && data.ownerPaidApprovalGranted == false && data.queueStatus == 'RUNNING')
+        && data.outputArtifactVerified is bool
+        && data.honestStatus is string && data.honestStatus.size() >= 2 && data.honestStatus.size() <= 80
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMayaviDigitalAgreement(data) {
+      return data.keys().hasAll([
+               'userId', 'agreementId', 'agreementCode', 'partnerName', 'agreementType',
+               'officialSenderEmail', 'gmailOAuthStatus', 'emailDeliveryStatus',
+               'eSignatureProviderStatus', 'eSignatureWorkflowStatus',
+               'includesEquityProposal', 'proposedEquityPercent',
+               'legalAndCaReviewCompleted', 'ownerWrittenApprovalGranted',
+               'claimsUnlimitedFreeAccess', 'honestStatus', 'updatedAt'
+             ])
+        && data.keys().hasOnly([
+             'userId', 'agreementId', 'agreementCode', 'partnerName', 'agreementType',
+             'officialSenderEmail', 'gmailOAuthStatus', 'emailDeliveryStatus',
+             'eSignatureProviderStatus', 'eSignatureWorkflowStatus',
+             'includesEquityProposal', 'proposedEquityPercent',
+             'legalAndCaReviewCompleted', 'ownerWrittenApprovalGranted',
+             'claimsUnlimitedFreeAccess', 'honestStatus', 'updatedAt'
+           ])
+        && data.userId is string && data.userId == request.auth.uid
+        && isValidId(data.agreementId)
+        && data.agreementCode is string && data.agreementCode.size() >= 2 && data.agreementCode.size() <= 80
+        && data.partnerName is string && data.partnerName.size() >= 2 && data.partnerName.size() <= 120
+        && data.agreementType in [
+             'NDA', 'TECH_PARTNERSHIP', 'AI_MODEL_ACCESS', 'GPU_CLOUD', 'API_USAGE',
+             'DEV_COLLABORATION', 'REVENUE_SHARE', 'SOFTWARE_LICENSE', 'RESEARCH', 'STRATEGIC_BUSINESS'
+           ]
+        && data.officialSenderEmail is string && data.officialSenderEmail.size() >= 5 && data.officialSenderEmail.size() <= 120
+        && data.gmailOAuthStatus in ['PENDING_OAUTH_CONNECTION', 'OAUTH_CONNECTED']
+        && data.emailDeliveryStatus in ['DRAFT_NOT_SENT', 'PENDING_GMAIL_OAUTH_DELIVERY', 'VERIFIED_SENT_VIA_GMAIL_API']
+        && !(data.emailDeliveryStatus == 'VERIFIED_SENT_VIA_GMAIL_API' && data.gmailOAuthStatus != 'OAUTH_CONNECTED')
+        && data.eSignatureProviderStatus in ['PENDING_ESIGNATURE_PROVIDER', 'PROVIDER_CONNECTED']
+        && data.eSignatureWorkflowStatus in ['DRAFT', 'READY_FOR_OWNER_REVIEW', 'OWNER_APPROVED_AWAITING_PROVIDER', 'EXECUTED_VERIFIED']
+        && !(data.eSignatureWorkflowStatus == 'EXECUTED_VERIFIED' && data.eSignatureProviderStatus != 'PROVIDER_CONNECTED')
+        && data.includesEquityProposal is bool
+        && data.proposedEquityPercent is number && data.proposedEquityPercent >= 0 && data.proposedEquityPercent <= 5.0
+        && data.legalAndCaReviewCompleted is bool
+        && data.ownerWrittenApprovalGranted is bool
+        && !(data.includesEquityProposal == true && data.eSignatureWorkflowStatus == 'EXECUTED_VERIFIED' && (!data.legalAndCaReviewCompleted || !data.ownerWrittenApprovalGranted))
+        && data.claimsUnlimitedFreeAccess == false
+        && data.honestStatus is string && data.honestStatus.size() >= 2 && data.honestStatus.size() <= 100
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /export_presets/{presetId} {
+        allow get: if isOwner(userId) && isValidId(presetId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(presetId)
+          && isValidExportPreset(incoming())
+          && incoming().presetId == presetId;
+        allow update: if isOwner(userId)
+          && isValidId(presetId)
+          && isValidExportPreset(incoming())
+          && incoming().userId == existing().userId
+          && incoming().presetId == existing().presetId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'name', 'resolution', 'frameRate', 'aspectRatio',
+               'width', 'height', 'bitrateMbps', 'codec',
+               'colorProfile', 'includeSubtitles', 'includeTitleCard',
+               'isDefault', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(presetId);
+      }
+
+      match /script_drafts/{draftId} {
+        allow get: if isOwner(userId) && isValidId(draftId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(draftId)
+          && isValidScriptDraft(incoming())
+          && incoming().draftId == draftId;
+        allow update: if isOwner(userId)
+          && isValidId(draftId)
+          && isValidScriptDraft(incoming())
+          && incoming().userId == existing().userId
+          && incoming().draftId == existing().draftId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'projectId', 'title', 'prompt', 'genre', 'visualStyle',
+               'language', 'logline', 'theme', 'targetDurationMinutes',
+               'actsCount', 'scenesCount', 'characterRoster', 'acts',
+               'scriptBody', 'status', 'modelUsed', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(draftId);
+      }
+
+      match /character_dna_profiles/{profileId} {
+        allow get: if isOwner(userId) && isValidId(profileId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(profileId)
+          && isValidCharacterDnaProfile(incoming())
+          && incoming().profileId == profileId;
+        allow update: if isOwner(userId)
+          && isValidId(profileId)
+          && isValidCharacterDnaProfile(incoming())
+          && incoming().userId == existing().userId
+          && incoming().profileId == existing().profileId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'projectId', 'name', 'role', 'ageAppearance', 'facialFeatures',
+               'eyeDetails', 'hairStyle', 'skinTone', 'buildAndHeight',
+               'signatureWardrobe', 'accessories', 'lightingStyle',
+               'colorPalette', 'personality', 'voiceTimbre', 'consistencySeed',
+               'identityLocked', 'scenePromptAnchor', 'styleTags',
+               'referenceImageUri', 'sceneUsageCount', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(profileId);
+      }
+
+      // --- Phase 33 AI CEO Command Center Collections ---
+
+      match /departments/{departmentId} {
+        allow get: if isOwner(userId) && isValidId(departmentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(departmentId)
+          && isValidAiDepartment(incoming())
+          && incoming().departmentId == departmentId;
+        allow update: if isOwner(userId)
+          && isValidId(departmentId)
+          && isValidAiDepartment(incoming())
+          && incoming().userId == existing().userId
+          && incoming().departmentId == existing().departmentId
+          && incoming().code == existing().code
+          && incoming().permissionBoundary == existing().permissionBoundary
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'departmentName', 'assignedAgentName', 'status', 'healthScorePercent', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(departmentId);
+      }
+
+      match /agents/{agentId} {
+        allow get: if isOwner(userId) && isValidId(agentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(agentId)
+          && isValidAiAgentRecord(incoming())
+          && incoming().agentId == agentId;
+        allow update: if isOwner(userId)
+          && isValidId(agentId)
+          && isValidAiAgentRecord(incoming())
+          && incoming().userId == existing().userId
+          && incoming().agentId == existing().agentId
+          && incoming().departmentId == existing().departmentId
+          && incoming().canSelfEscalate == false
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'agentName', 'roleTitle', 'status', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(agentId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(taskId)
+          && isValidAiCeoTask(incoming())
+          && incoming().taskId == taskId;
+        allow update: if isOwner(userId)
+          && isValidId(taskId)
+          && isValidAiCeoTask(incoming())
+          && incoming().userId == existing().userId
+          && incoming().taskId == existing().taskId
+          && incoming().dedupKey == existing().dedupKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'priority', 'status', 'retryCount', 'requiresOwnerApproval', 'resultSummary', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /task_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(logId)
+          && isValidAiTaskLog(incoming())
+          && incoming().logId == logId;
+        allow update: if false; // Audit & task logs are strictly immutable
+        allow delete: if false;
+      }
+
+      match /approvals/{approvalId} {
+        allow get: if isOwner(userId) && isValidId(approvalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(approvalId)
+          && isValidAiOwnerApproval(incoming())
+          && incoming().approvalId == approvalId
+          && incoming().status == 'PENDING';
+        allow update: if isOwner(userId)
+          && isValidId(approvalId)
+          && isValidAiOwnerApproval(incoming())
+          && existing().status == 'PENDING'
+          && incoming().userId == existing().userId
+          && incoming().approvalId == existing().approvalId
+          && incoming().category == existing().category
+          && incoming().requestedByDepartmentId == existing().requestedByDepartmentId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'status', 'ownerDecisionNote', 'updatedAt'
+             ]);
+        allow delete: if false; // Approval decisions are preserved for audit trail
+      }
+
+      match /business_reports/{reportId} {
+        allow get: if isOwner(userId) && isValidId(reportId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(reportId)
+          && isValidAiBusinessReport(incoming())
+          && incoming().reportId == reportId;
+        allow update: if isOwner(userId)
+          && isValidId(reportId)
+          && isValidAiBusinessReport(incoming())
+          && incoming().userId == existing().userId
+          && incoming().reportId == existing().reportId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'summary', 'verifiedRevenueUsd', 'operatingExpensesUsd', 'dataProvenance', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(reportId);
+      }
+
+      match /performance_metrics/{metricId} {
+        allow get: if isOwner(userId) && isValidId(metricId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(metricId)
+          && isValidAiPerformanceMetric(incoming())
+          && incoming().metricId == metricId;
+        allow update: if isOwner(userId)
+          && isValidId(metricId)
+          && isValidAiPerformanceMetric(incoming())
+          && incoming().userId == existing().userId
+          && incoming().metricId == existing().metricId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'metricValue', 'dataProvenance', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(metricId);
+      }
+
+      match /company_settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(settingId)
+          && isValidAiCompanySettings(incoming())
+          && incoming().settingId == settingId;
+        allow update: if isOwner(userId)
+          && isValidId(settingId)
+          && isValidAiCompanySettings(incoming())
+          && incoming().userId == existing().userId
+          && incoming().settingId == existing().settingId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'ownerName', 'operatingMode', 'globalAiPaused', 'emergencyStopped',
+               'monthlyAdBudgetLimitUsd', 'maxTasksPerHour', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+
+      // --- Phase 34 Real-World Integration & Autonomous Operations Collections ---
+
+      match /social_integrations/{platformId} {
+        allow get: if isOwner(userId) && isValidId(platformId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(platformId)
+          && isValidSocialOAuthIntegration(incoming())
+          && incoming().platformId == platformId;
+        allow update: if isOwner(userId)
+          && isValidId(platformId)
+          && isValidSocialOAuthIntegration(incoming())
+          && incoming().userId == existing().userId
+          && incoming().platformId == existing().platformId
+          && incoming().hasRawTokenOrSecret == false
+          && incoming().ownerApprovalRequiredBeforePublish == true
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'connectionStatus', 'accountHandle', 'grantedScopesCsv', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(platformId);
+      }
+
+      match /payment_gateways/{gatewayId} {
+        allow get: if isOwner(userId) && isValidId(gatewayId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(gatewayId)
+          && isValidPaymentGatewayIntegration(incoming())
+          && incoming().gatewayId == gatewayId
+          && incoming().liveBillingEnabledByOwner == false;
+        allow update: if isOwner(userId)
+          && isValidId(gatewayId)
+          && isValidPaymentGatewayIntegration(incoming())
+          && incoming().userId == existing().userId
+          && incoming().gatewayId == existing().gatewayId
+          && incoming().hasRawTokenOrSecret == false
+          && incoming().duplicatePaymentProtectionEnabled == true
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'connectionStatus', 'liveBillingEnabledByOwner', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(gatewayId);
+      }
+
+      match /execution_runs/{runId} {
+        allow get: if isOwner(userId) && isValidId(runId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(runId)
+          && isValidDepartmentExecutionRun(incoming())
+          && incoming().runId == runId;
+        allow update: if isOwner(userId)
+          && isValidId(runId)
+          && isValidDepartmentExecutionRun(incoming())
+          && incoming().userId == existing().userId
+          && incoming().runId == existing().runId
+          && incoming().departmentId == existing().departmentId
+          && incoming().executionType == existing().executionType
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'status', 'retryCount', 'resultSummary', 'updatedAt'
+             ]);
+        allow delete: if false; // Preserve execution audit history
+      }
+
+      match /vision_model_records/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(recordId)
+          && isValidVisionModelRecord(incoming())
+          && incoming().recordId == recordId;
+        allow update: if isOwner(userId)
+          && isValidId(recordId)
+          && isValidVisionModelRecord(incoming())
+          && incoming().userId == existing().userId
+          && incoming().recordId == existing().recordId
+          && incoming().isProprietaryModelTrained == false
+          && incoming().isProprietaryModelDeployed == false
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'title', 'readinessStatus', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      // --- Phase 35 Mayavi Cinema Ecosystem & Phase 36 Self-Evolving Intelligence ---
+
+      match /mayavi_productions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(sessionId)
+          && isValidMayaviProductionSession(incoming())
+          && incoming().sessionId == sessionId;
+        allow update: if isOwner(userId)
+          && isValidId(sessionId)
+          && isValidMayaviProductionSession(incoming())
+          && incoming().userId == existing().userId
+          && incoming().sessionId == existing().sessionId
+          && incoming().isProprietaryModelClaimed == false
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'operatingMode', 'completedStagesCount', 'qcScorePercent', 'exportStatus', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /self_evolving_proposals/{featureId} {
+        allow get: if isOwner(userId) && isValidId(featureId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(featureId)
+          && isValidSelfEvolvingProposal(incoming())
+          && incoming().featureId == featureId
+          && incoming().pipelineStage in ['DETECT_IMPROVEMENT', 'CREATE_PROPOSAL'];
+        allow update: if isOwner(userId)
+          && isValidId(featureId)
+          && isValidSelfEvolvingProposal(incoming())
+          && incoming().userId == existing().userId
+          && incoming().featureId == existing().featureId
+          && incoming().requiresOwnerApprovalForProd == true
+          && incoming().silentProductionReplacement == false
+          && incoming().dynamicCodeLoadingUsed == false
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'pipelineStage', 'updatedAt'
+             ]);
+        allow delete: if false; // Preserve software evolution audit trail
+      }
+
+      // --- Phase 38 Mayavi Supreme Digital Intelligence Clean-Room Research ---
+
+      match /mayavi38_research_projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidMayaviResearchProject(incoming())
+          && incoming().projectId == projectId
+          && incoming().status == 'IN_PROGRESS';
+        allow update: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidMayaviResearchProject(incoming())
+          && incoming().userId == existing().userId
+          && incoming().projectId == existing().projectId
+          && incoming().respectsPatentsAndLicenses == true
+          && incoming().copiesProprietaryCode == false
+          && incoming().bypassesSubscriptions == false
+          && incoming().stealsCredentials == false
+          && incoming().dynamicCodeLoadingUsed == false
+          && incoming().requiresOwnerApprovalForProd == true
+          && incoming().isProprietaryModelClaimed == false
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'completedStepsCount', 'status', 'updatedAt'
+             ]);
+        allow delete: if false; // Preserve clean-room IP & research audit trail
+      }
+
+      // --- Phase 39 Supreme Autonomous World-Class Movie Production System ---
+
+      match /phase39_movie_productions/{productionId} {
+        allow get: if isOwner(userId) && isValidId(productionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(productionId)
+          && isValidPhase39MovieProduction(incoming())
+          && incoming().productionId == productionId
+          && incoming().status == 'PRE_PRODUCTION_READY';
+        allow update: if isOwner(userId)
+          && isValidId(productionId)
+          && isValidPhase39MovieProduction(incoming())
+          && incoming().userId == existing().userId
+          && incoming().productionId == existing().productionId
+          && incoming().requiresOwnerApprovalForSpend == true
+          && incoming().fakeVideoGenerated == false
+          && incoming().proprietaryModelClaimed == false
+          && incoming().dynamicCodeLoadingUsed == false
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'operatingMode', 'currentStageIndex', 'status', 'updatedAt'
+             ]);
+        allow delete: if false; // Preserve film production governance audit trail
+      }
+
+      // --- Phase 40 PAABXSTREEM OTT Streaming & Entertainment Network Collections ---
+
+      match /ott_movies/{movieId} {
+        allow get: if isOwner(userId) && isValidId(movieId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(movieId)
+          && isValidOttMovie(incoming())
+          && incoming().movieId == movieId;
+        allow update: if isOwner(userId)
+          && isValidId(movieId)
+          && isValidOttMovie(incoming())
+          && incoming().userId == existing().userId
+          && incoming().movieId == existing().movieId
+          && incoming().liveStreamAvailable == false
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'title', 'ageRating', 'premiereStageIndex', 'productionStatus',
+               'monetizationModel', 'rightsVerified', 'updatedAt'
+             ]);
+        allow delete: if false; // Preserve OTT catalog & premiere audit trail
+      }
+
+      match /ott_series/{seriesId} {
+        allow get: if isOwner(userId) && isValidId(seriesId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(seriesId)
+          && isValidOttSeries(incoming())
+          && incoming().seriesId == seriesId;
+        allow update: if isOwner(userId)
+          && isValidId(seriesId)
+          && isValidOttSeries(incoming())
+          && incoming().userId == existing().userId
+          && incoming().seriesId == existing().seriesId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'title', 'defaultEpisodeMinutes', 'plannedEpisodesCount',
+               'releaseTimezone', 'dailyReleaseTimeLocal', 'productionStatus', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(seriesId);
+      }
+
+      match /ott_release_calendar/{calendarId} {
+        allow get: if isOwner(userId) && isValidId(calendarId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(calendarId)
+          && isValidOttReleaseCalendar(incoming())
+          && incoming().calendarId == calendarId;
+        allow update: if isOwner(userId)
+          && isValidId(calendarId)
+          && isValidOttReleaseCalendar(incoming())
+          && incoming().userId == existing().userId
+          && incoming().calendarId == existing().calendarId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'timezoneId', 'status', 'releaseMode', 'ownerApproved', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(calendarId);
+      }
+
+      match /ott_content_rights/{rightsId} {
+        allow get: if isOwner(userId) && isValidId(rightsId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(rightsId)
+          && isValidOttContentRights(incoming())
+          && incoming().rightsId == rightsId;
+        allow update: if isOwner(userId)
+          && isValidId(rightsId)
+          && isValidOttContentRights(incoming())
+          && incoming().userId == existing().userId
+          && incoming().rightsId == existing().rightsId
+          && incoming().contentId == existing().contentId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'originalContentDeclared', 'copyrightVerified', 'ageRating',
+               'allowedRegionsCsv', 'ownerSignedOff', 'status', 'updatedAt'
+             ]);
+        allow delete: if false; // Preserve copyright & legal compliance audit trail
+      }
+
+      match /ott_watchlists/{watchlistId} {
+        allow get: if isOwner(userId) && isValidId(watchlistId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(watchlistId)
+          && isValidOttWatchlist(incoming())
+          && incoming().watchlistId == watchlistId;
+        allow update: if isOwner(userId)
+          && isValidId(watchlistId)
+          && isValidOttWatchlist(incoming())
+          && incoming().userId == existing().userId
+          && incoming().watchlistId == existing().watchlistId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'notifyNewEpisodes', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(watchlistId);
+      }
+
+      match /ott_audit_logs/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(auditId)
+          && isValidOttAuditLog(incoming())
+          && incoming().auditId == auditId;
+        allow update: if false; // OTT governance audit logs are strictly immutable
+        allow delete: if false;
+      }
+
+      // --- Phase 41 Global Autonomous Entertainment Empire OS Collections ---
+
+      match /empire_sub_ceos/{subCeoCode} {
+        allow get: if isOwner(userId) && isValidId(subCeoCode);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(subCeoCode)
+          && isValidEmpireSubCeo(incoming())
+          && incoming().subCeoCode == subCeoCode;
+        allow update: if isOwner(userId)
+          && isValidId(subCeoCode)
+          && isValidEmpireSubCeo(incoming())
+          && incoming().userId == existing().userId
+          && incoming().subCeoCode == existing().subCeoCode;
+        allow delete: if false; // Preserve Executive Sub-CEO registry
+      }
+
+      match /empire_daily_cycles/{cycleId} {
+        allow get: if isOwner(userId) && isValidId(cycleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(cycleId)
+          && isValidEmpireDailyCycle(incoming())
+          && incoming().cycleId == cycleId;
+        allow update: if isOwner(userId)
+          && isValidId(cycleId)
+          && isValidEmpireDailyCycle(incoming())
+          && incoming().userId == existing().userId
+          && incoming().cycleId == existing().cycleId
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if false; // Preserve Autonomous Daily Operations audit history
+      }
+
+      match /empire_owner_gates/{gateId} {
+        allow get: if isOwner(userId) && isValidId(gateId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(gateId)
+          && isValidEmpireOwnerGate(incoming())
+          && incoming().gateId == gateId
+          && incoming().status == 'PENDING_OWNER_APPROVAL';
+        allow update: if isOwner(userId)
+          && isValidId(gateId)
+          && isValidEmpireOwnerGate(incoming())
+          && incoming().userId == existing().userId
+          && incoming().gateId == existing().gateId
+          && incoming().authorityDomain == existing().authorityDomain
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+        allow delete: if false; // Preserve immutable Owner Final Authority record
+      }
+
+      match /empire_governance/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidEmpireGovernance(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidEmpireGovernance(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve Empire OS governance record
+      }
+
+      // --- Phase 42 Supreme Autonomous AI CEO & Owner Protection Collections ---
+
+      match /supreme_ceo_state/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidSupremeCeoState(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidSupremeCeoState(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve Owner governance state
+      }
+
+      match /supreme_ceo_approvals/{approvalId} {
+        allow get: if isOwner(userId) && isValidId(approvalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(approvalId)
+          && isValidSupremeCeoApproval(incoming())
+          && incoming().approvalId == approvalId
+          && incoming().status == 'PENDING_OWNER_APPROVAL';
+        allow update: if isOwner(userId)
+          && isValidId(approvalId)
+          && isValidSupremeCeoApproval(incoming())
+          && incoming().userId == existing().userId
+          && incoming().approvalId == existing().approvalId
+          && incoming().triggerType == existing().triggerType
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+        allow delete: if false; // Preserve immutable Level-3 Owner Approval records
+      }
+
+      match /supreme_ceo_audit_logs/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(auditId)
+          && isValidSupremeCeoAuditLog(incoming())
+          && incoming().auditId == auditId;
+        allow update: if false; // Supreme AI CEO audit logs are strictly immutable
+        allow delete: if false;
+      }
+
+      // --- Phase 43 PAABXSTREEM Global Serial Television Network Collections ---
+
+      match /serial_network_shows/{serialId} {
+        allow get: if isOwner(userId) && isValidId(serialId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(serialId)
+          && isValidSerialNetworkShow(incoming())
+          && incoming().serialId == serialId;
+        allow update: if isOwner(userId)
+          && isValidId(serialId)
+          && isValidSerialNetworkShow(incoming())
+          && incoming().userId == existing().userId
+          && incoming().serialId == existing().serialId;
+        allow delete: if false; // Preserve 1,000-episode serial catalog audit trail
+      }
+
+      match /serial_network_schedule/{slotId} {
+        allow get: if isOwner(userId) && isValidId(slotId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(slotId)
+          && isValidSerialNetworkScheduleSlot(incoming())
+          && incoming().slotId == slotId;
+        allow update: if isOwner(userId)
+          && isValidId(slotId)
+          && isValidSerialNetworkScheduleSlot(incoming())
+          && incoming().userId == existing().userId
+          && incoming().slotId == existing().slotId
+          && incoming().broadcastDateIst == existing().broadcastDateIst
+          && incoming().slotIndex == existing().slotIndex;
+        allow delete: if false; // Preserve broadcast schedule audit history
+      }
+
+      match /serial_network_control/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidSerialNetworkControl(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidSerialNetworkControl(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve Owner broadcast governance state
+      }
+
+      match /gpu_grant_opportunities/{opportunityId} {
+        allow get: if isOwner(userId) && isValidId(opportunityId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(opportunityId)
+          && isValidGpuGrantOpportunity(incoming())
+          && incoming().opportunityId == opportunityId;
+        allow update: if isOwner(userId)
+          && isValidId(opportunityId)
+          && isValidGpuGrantOpportunity(incoming())
+          && incoming().userId == existing().userId
+          && incoming().opportunityId == existing().opportunityId
+          && incoming().programCode == existing().programCode;
+        allow delete: if false; // Preserve grant discovery & application audit trail
+      }
+
+      match /gpu_cost_control/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidGpuCostControl(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidGpuCostControl(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve Zero-Cost Policy governance state
+      }
+
+      match /finance_gateways/{gatewayId} {
+        allow get: if isOwner(userId) && isValidId(gatewayId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(gatewayId)
+          && isValidFinanceGateway(incoming())
+          && incoming().gatewayId == gatewayId
+          && incoming().productionApprovedByOwner == false;
+        allow update: if isOwner(userId)
+          && isValidId(gatewayId)
+          && isValidFinanceGateway(incoming())
+          && incoming().userId == existing().userId
+          && incoming().gatewayId == existing().gatewayId;
+        allow delete: if false; // Preserve payment gateway compliance audit trail
+      }
+
+      match /finance_ledger/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(entryId)
+          && isValidFinanceLedgerEntry(incoming())
+          && incoming().entryId == entryId;
+        allow update: if isOwner(userId)
+          && isValidId(entryId)
+          && isValidFinanceLedgerEntry(incoming())
+          && incoming().userId == existing().userId
+          && incoming().entryId == existing().entryId
+          && incoming().idempotencyKey == existing().idempotencyKey
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if false; // Preserve financial accounting ledger integrity
+      }
+
+      match /finance_control/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidFinanceControl(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidFinanceControl(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve Owner financial control state
+      }
+
+      match /finance_audit_logs/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(auditId)
+          && isValidFinanceAuditLog(incoming())
+          && incoming().auditId == auditId;
+        allow update: if false; // Strictly immutable financial audit log
+        allow delete: if false;
+      }
+
+      match /treasury_mandate/{mandateId} {
+        allow get: if isOwner(userId) && isValidId(mandateId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(mandateId)
+          && isValidTreasuryMandate(incoming())
+          && incoming().mandateId == mandateId;
+        allow update: if isOwner(userId)
+          && isValidId(mandateId)
+          && isValidTreasuryMandate(incoming())
+          && incoming().userId == existing().userId
+          && incoming().mandateId == existing().mandateId;
+        allow delete: if false; // Preserve Owner treasury mandate governance history
+      }
+
+      match /treasury_procurements/{procurementId} {
+        allow get: if isOwner(userId) && isValidId(procurementId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(procurementId)
+          && isValidTreasuryProcurement(incoming())
+          && incoming().procurementId == procurementId;
+        allow update: if isOwner(userId)
+          && isValidId(procurementId)
+          && isValidTreasuryProcurement(incoming())
+          && incoming().userId == existing().userId
+          && incoming().procurementId == existing().procurementId
+          && incoming().idempotencyKey == existing().idempotencyKey
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if false; // Preserve procurement financial integrity
+      }
+
+      match /treasury_expansions/{proposalId} {
+        allow get: if isOwner(userId) && isValidId(proposalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(proposalId)
+          && isValidTreasuryExpansion(incoming())
+          && incoming().proposalId == proposalId;
+        allow update: if isOwner(userId)
+          && isValidId(proposalId)
+          && isValidTreasuryExpansion(incoming())
+          && incoming().userId == existing().userId
+          && incoming().proposalId == existing().proposalId
+          && incoming().areaCode == existing().areaCode;
+        allow delete: if false; // Preserve strategic expansion evaluation history
+      }
+
+      match /treasury_audit_logs/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(auditId)
+          && isValidTreasuryAuditLog(incoming())
+          && incoming().auditId == auditId;
+        allow update: if false; // Strictly immutable treasury audit log
+        allow delete: if false;
+      }
+
+      match /brain_departments/{deptCode} {
+        allow get: if isOwner(userId) && isValidId(deptCode);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(deptCode)
+          && isValidBrainDepartment(incoming())
+          && incoming().deptCode == deptCode;
+        allow update: if isOwner(userId)
+          && isValidId(deptCode)
+          && isValidBrainDepartment(incoming())
+          && incoming().userId == existing().userId
+          && incoming().deptCode == existing().deptCode;
+        allow delete: if false; // Preserve 16-department operational directory
+      }
+
+      match /brain_upgrades/{upgradeId} {
+        allow get: if isOwner(userId) && isValidId(upgradeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(upgradeId)
+          && isValidBrainUpgrade(incoming())
+          && incoming().upgradeId == upgradeId
+          && incoming().stageCode != 'APPROVED_FOR_CI_CD';
+        allow update: if isOwner(userId)
+          && isValidId(upgradeId)
+          && isValidBrainUpgrade(incoming())
+          && incoming().userId == existing().userId
+          && incoming().upgradeId == existing().upgradeId;
+        allow delete: if false; // Preserve software evolution & rollback audit history
+      }
+
+      match /brain_control/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidBrainControl(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidBrainControl(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve AI Company Brain governance state
+      }
+
+      match /global_premiere_plans/{premiereId} {
+        allow get: if isOwner(userId) && isValidId(premiereId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(premiereId)
+          && isValidGlobalPremierePlan(incoming())
+          && incoming().premiereId == premiereId;
+        allow update: if isOwner(userId)
+          && isValidId(premiereId)
+          && isValidGlobalPremierePlan(incoming())
+          && incoming().userId == existing().userId
+          && incoming().premiereId == existing().premiereId;
+        allow delete: if false; // Preserve global release compliance history
+      }
+
+      match /global_territory_releases/{territoryId} {
+        allow get: if isOwner(userId) && isValidId(territoryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(territoryId)
+          && isValidGlobalTerritoryRelease(incoming())
+          && incoming().territoryId == territoryId;
+        allow update: if isOwner(userId)
+          && isValidId(territoryId)
+          && isValidGlobalTerritoryRelease(incoming())
+          && incoming().userId == existing().userId
+          && incoming().territoryId == existing().territoryId;
+        allow delete: if false; // Preserve territory rights compliance records
+      }
+
+      match /global_premiere_control/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidGlobalPremiereControl(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidGlobalPremiereControl(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve Emergency Release Suspension & revenue audit state
+      }
+
+      match /global_premiere_audit_logs/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(auditId)
+          && isValidGlobalPremiereAuditLog(incoming())
+          && incoming().auditId == auditId;
+        allow update: if false; // Strictly immutable global premiere audit log
+        allow delete: if false;
+      }
+
+      match /global_infra_resources/{resourceId} {
+        allow get: if isOwner(userId) && isValidId(resourceId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(resourceId)
+          && isValidGlobalInfraResource(incoming())
+          && incoming().resourceId == resourceId;
+        allow update: if isOwner(userId)
+          && isValidId(resourceId)
+          && isValidGlobalInfraResource(incoming())
+          && incoming().userId == existing().userId
+          && incoming().resourceId == existing().resourceId;
+        allow delete: if false; // Preserve Global Resource Intelligence audit trail
+      }
+
+      match /global_infra_tech_modules/{moduleId} {
+        allow get: if isOwner(userId) && isValidId(moduleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(moduleId)
+          && isValidGlobalInfraTechModule(incoming())
+          && incoming().moduleId == moduleId;
+        allow update: if isOwner(userId)
+          && isValidId(moduleId)
+          && isValidGlobalInfraTechModule(incoming())
+          && incoming().userId == existing().userId
+          && incoming().moduleId == existing().moduleId;
+        allow delete: if false; // Preserve clean-room independent technology records
+      }
+
+      match /global_infra_control/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidGlobalInfraControl(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidGlobalInfraControl(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve Emergency Shutdown & Zero-Cost-First governance state
+      }
+
+      match /global_infra_audit_logs/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(auditId)
+          && isValidGlobalInfraAuditLog(incoming())
+          && incoming().auditId == auditId;
+        allow update: if false; // Strictly immutable global infrastructure audit log
+        allow delete: if false;
+      }
+
+      // --- Phase 51 Supreme Legal Intelligence & Mayavi Creative Transformation Collections ---
+
+      match /mayavi51_legal_compliance/{legalId} {
+        allow get: if isOwner(userId) && isValidId(legalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(legalId)
+          && isValidMayavi51LegalCompliance(incoming())
+          && incoming().legalId == legalId;
+        allow update: if isOwner(userId)
+          && isValidId(legalId)
+          && isValidMayavi51LegalCompliance(incoming())
+          && incoming().userId == existing().userId
+          && incoming().legalId == existing().legalId;
+        allow delete: if false; // Preserve legal compliance knowledge records
+      }
+
+      match /mayavi51_character_dna/{characterId} {
+        allow get: if isOwner(userId) && isValidId(characterId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(characterId)
+          && isValidMayavi51CharacterDna(incoming())
+          && incoming().characterId == characterId;
+        allow update: if isOwner(userId)
+          && isValidId(characterId)
+          && isValidMayavi51CharacterDna(incoming())
+          && incoming().userId == existing().userId
+          && incoming().characterId == existing().characterId;
+        allow delete: if false; // Preserve DPDP consent revocation & deletion trail
+      }
+
+      match /mayavi51_control/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidMayavi51Control(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidMayavi51Control(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve ethical safety & emergency shutdown state
+      }
+
+      match /mayavi51_audit_logs/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(auditId)
+          && isValidMayavi51AuditLog(incoming())
+          && incoming().auditId == auditId;
+        allow update: if false; // Strictly immutable Phase 51 legal & ethical audit log
+        allow delete: if false;
+      }
+
+      // --- Phase 52 Zero-Cost Supreme Genius Collections ---
+
+      match /zerocost52_control/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidZeroCost52Control(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidZeroCost52Control(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve financial protection & zero-cost control state
+      }
+
+      match /zerocost52_problem_cases/{problemId} {
+        allow get: if isOwner(userId) && isValidId(problemId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(problemId)
+          && isValidZeroCost52ProblemCase(incoming())
+          && incoming().problemId == problemId;
+        allow update: if isOwner(userId)
+          && isValidId(problemId)
+          && isValidZeroCost52ProblemCase(incoming())
+          && incoming().userId == existing().userId
+          && incoming().problemId == existing().problemId;
+        allow delete: if false; // Preserve permanent technical knowledge base
+      }
+
+      match /zerocost52_partnerships/{partnerId} {
+        allow get: if isOwner(userId) && isValidId(partnerId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(partnerId)
+          && isValidZeroCost52Partnership(incoming())
+          && incoming().partnerId == partnerId;
+        allow update: if isOwner(userId)
+          && isValidId(partnerId)
+          && isValidZeroCost52Partnership(incoming())
+          && incoming().userId == existing().userId
+          && incoming().partnerId == existing().partnerId;
+        allow delete: if false; // Preserve partnership compliance records
+      }
+
+      match /zerocost52_audit_logs/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(auditId)
+          && isValidZeroCost52AuditLog(incoming())
+          && incoming().auditId == auditId;
+        allow update: if false; // Strictly immutable Phase 52 zero-cost audit log
+        allow delete: if false;
+      }
+
+      // --- MAYAVI Supreme Intelligence Unified Ecosystem Collections ---
+
+      match /mayavi_supreme_control/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(configId)
+          && isValidMayaviSupremeControl(incoming())
+          && incoming().configId == configId;
+        allow update: if isOwner(userId)
+          && isValidId(configId)
+          && isValidMayaviSupremeControl(incoming())
+          && incoming().userId == existing().userId
+          && incoming().configId == existing().configId;
+        allow delete: if false; // Preserve MAYAVI Supreme control & budget guardrails
+      }
+
+      match /mayavi_supercrew_memory/{memoryId} {
+        allow get: if isOwner(userId) && isValidId(memoryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(memoryId)
+          && isValidMayaviSharedMemory(incoming())
+          && incoming().memoryId == memoryId;
+        allow update: if isOwner(userId)
+          && isValidId(memoryId)
+          && isValidMayaviSharedMemory(incoming())
+          && incoming().userId == existing().userId
+          && incoming().memoryId == existing().memoryId;
+        allow delete: if false; // Preserve shared company & production memory trail
+      }
+
+      match /mayavi_gpu_jobs/{jobId} {
+        allow get: if isOwner(userId) && isValidId(jobId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(jobId)
+          && isValidMayaviGpuJob(incoming())
+          && incoming().jobId == jobId;
+        allow update: if isOwner(userId)
+          && isValidId(jobId)
+          && isValidMayaviGpuJob(incoming())
+          && incoming().userId == existing().userId
+          && incoming().jobId == existing().jobId;
+        allow delete: if false; // Preserve GPU orchestration & spend audit trail
+      }
+
+      match /mayavi_digital_agreements/{agreementId} {
+        allow get: if isOwner(userId) && isValidId(agreementId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(agreementId)
+          && isValidMayaviDigitalAgreement(incoming())
+          && incoming().agreementId == agreementId;
+        allow update: if isOwner(userId)
+          && isValidId(agreementId)
+          && isValidMayaviDigitalAgreement(incoming())
+          && incoming().userId == existing().userId
+          && incoming().agreementId == existing().agreementId;
+        allow delete: if false; // Preserve partnership & digital agreement audit records
+      }
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidProject(incoming())
+          && incoming().projectId == projectId;
+        allow update: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidProject(incoming())
+          && incoming().userId == existing().userId
+          && incoming().projectId == existing().projectId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+               'title', 'genre', 'visualStyle', 'synopsis',
+               'videoQuality', 'status', 'durationMinutes',
+               'completionPercent', 'scenesCount', 'director',
+               'language', 'updatedAt'
+             ]);
+        allow delete: if isOwner(userId) && isValidId(projectId);
+
+        match /engine_states/{engineNumber} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidEngineState(request.resource.data);
+          allow update: if isOwner(userId) && isValidEngineState(request.resource.data);
+          allow delete: if isOwner(userId);
+        }
+
+        match /phase2_content/{document} {
+          allow read, write: if isOwner(userId);
+        }
+
+        match /screenplay_scenes/{document} {
+          allow read, write: if isOwner(userId);
+        }
+
+        match /character_dna/{document} {
+          allow read, write: if isOwner(userId);
+        }
+
+        match /storyboard_shots/{document} {
+          allow read, write: if isOwner(userId);
+        }
+
+        match /generation_jobs/{jobId} {
+          allow get: if isOwner(userId) && isValidId(jobId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && isValidId(jobId)
+            && isValidTier2GenerationJob(incoming())
+            && incoming().jobId == jobId
+            && incoming().projectId == projectId;
+          allow update: if isOwner(userId)
+            && isValidId(jobId)
+            && isValidTier2GenerationJob(incoming())
+            && incoming().userId == existing().userId
+            && incoming().jobId == existing().jobId
+            && incoming().projectId == existing().projectId;
+          allow delete: if isOwner(userId) && isValidId(jobId);
+        }
+
+        match /generated_assets/{document} {
+          allow read, write: if isOwner(userId);
+        }
+
+        match /provider_configs/{document} {
+          allow read, write: if isOwner(userId);
+        }
+
+        // --- Tier 3.1: Central AI Company Brain Project-Scoped Collections ---
+        match /company_brain_memory/{memoryId} {
+          allow get: if isOwner(userId) && isValidId(memoryId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && isValidId(memoryId)
+            && isValidTier31Memory(incoming())
+            && incoming().memoryId == memoryId
+            && incoming().projectId == projectId;
+          allow update: if isOwner(userId)
+            && isValidId(memoryId)
+            && isValidTier31Memory(incoming())
+            && incoming().userId == existing().userId
+            && incoming().memoryId == existing().memoryId
+            && incoming().projectId == existing().projectId
+            && incoming().version >= existing().version;
+          allow delete: if false; // Preserve versioned company memory audit trail
+        }
+
+        match /company_brain_tasks/{taskId} {
+          allow get: if isOwner(userId) && isValidId(taskId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && isValidId(taskId)
+            && isValidTier31Task(incoming())
+            && incoming().taskId == taskId
+            && incoming().projectId == projectId
+            && (!incoming().requiresOwnerApproval || incoming().ownerApprovalStatus == 'PENDING');
+          allow update: if isOwner(userId)
+            && isValidId(taskId)
+            && isValidTier31Task(incoming())
+            && incoming().userId == existing().userId
+            && incoming().taskId == existing().taskId
+            && incoming().projectId == existing().projectId
+            && incoming().dedupKey == existing().dedupKey
+            && (!(incoming().requiresOwnerApproval && incoming().status == 'COMPLETED') || incoming().ownerApprovalStatus == 'APPROVED');
+          allow delete: if false; // Preserve autonomous task history & auditability
+        }
+
+        match /company_brain_messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(messageId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && isValidId(messageId)
+            && isValidTier31Message(incoming())
+            && incoming().messageId == messageId
+            && incoming().projectId == projectId;
+          allow update: if isOwner(userId)
+            && isValidId(messageId)
+            && isValidTier31Message(incoming())
+            && incoming().userId == existing().userId
+            && incoming().messageId == existing().messageId
+            && incoming().projectId == existing().projectId;
+          allow delete: if false; // Preserve department-to-department communication trail
+        }
+
+        match /company_brain_graph/{nodeId} {
+          allow get: if isOwner(userId) && isValidId(nodeId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && isValidId(nodeId)
+            && isValidTier31GraphNode(incoming())
+            && incoming().nodeId == nodeId
+            && incoming().projectId == projectId;
+          allow update: if isOwner(userId)
+            && isValidId(nodeId)
+            && isValidTier31GraphNode(incoming())
+            && incoming().userId == existing().userId
+            && incoming().nodeId == existing().nodeId
+            && incoming().projectId == existing().projectId;
+          allow delete: if isOwner(userId)
+            && isValidId(nodeId)
+            && existing().lockedFromDeletion != true;
+        }
+      }
+    }
+  }
+}

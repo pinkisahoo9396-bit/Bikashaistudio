@@ -1,0 +1,55 @@
+{
+  "schema_version": "mission69_phase2_live_activation_v1",
+  "generated_at_utc": "2026-12-19T09:35:13.326785+00:00",
+  "project": "BIKASH AI STUDIO \u2013 ADYA SUPREME CINEMA ENGINE",
+  "package_name": "com.aistudio.bikashcinema.kmp",
+  "modules_preserved": "1-69",
+  "room_database_version": 40,
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "paabxstreem_and_miss_u_too_x_isolation": "PRESERVED",
+  "zero_cost_cap_inr": 0.0,
+  "actual_expenditure_inr": 0.0,
+  "detection_state": {
+    "hf_space_url_detected": false,
+    "worker_auth_configured": false,
+    "worker_health": "OWNER_SETUP_REQUIRED",
+    "gpu_available": false,
+    "gpu_model": "NONE",
+    "vram_total_mb": 0,
+    "preferred_video_model": "wan_2_1_1_3b",
+    "model_loading_errors": [],
+    "inference_ready": false,
+    "blocker": "OWNER_SETUP_REQUIRED: Set TIER2_WORKER_URL (https://...) and TIER2_WORKER_AUTH_TOKENS (>=16 chars)."
+  },
+  "verification_passed": {
+    "python_tier2_zerogpu_tests": "34/34 OK",
+    "android_owner_setup_tests": "7/7 PASSED",
+    "android_mission69_global_tests": "4/4 PASSED",
+    "previously_verified_full_android_suite": "832/832 PASSED (152 suites)",
+    "previously_verified_firestore_rules": "76/76 PASSED",
+    "fresh_debug_apk_assembled": true
+  },
+  "artifacts": {
+    "debug_apk": {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 50572814,
+      "mb": 48.23,
+      "sha256": "2e9d7b766cfb1cdb1290aaab620f7954ad6069657e97c50f5f80d5828148073c"
+    },
+    "zerogpu_bundle": {
+      "path": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+      "bytes": 92213,
+      "sha256": "7207230c84f2fe6042faadaf0d0e999f1480a251c4ff063dabfb978dee3c35dd"
+    },
+    "clean_export_zip": {
+      "path": "BIKASH_AI_STUDIO_CLEAN_EXPORT.zip",
+      "bytes": 5676375,
+      "entries": 836,
+      "sha256": "1d48459f53ac55e4d3e337aa6bac076ba42969bd9bf69e69f5b86d01f6179731"
+    },
+    "mission69_live_probe_evidence": "acceptance_evidence/mission69/tier323_live_gpu_evidence.json"
+  },
+  "secrets_exposed": false,
+  "final_status": "OWNER_SETUP_REQUIRED",
+  "mission_69_genuine_ai_film_accepted": false
+}

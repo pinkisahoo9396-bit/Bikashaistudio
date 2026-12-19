@@ -1,0 +1,606 @@
+package com.example.mayavi38
+
+import com.example.data.local.Phase38AiTechProfileEntity
+import com.example.data.local.Phase38CapabilityBenchmarkEntity
+import com.example.data.local.Phase38OpenModelEntity
+import com.example.data.local.Phase38ProprietaryLabEntity
+
+enum class CleanRoomStep(val index: Int, val label: String) {
+    STUDY_PUBLIC_DOCS(1, "1. Study Public Documentation"),
+    FUNCTIONAL_REQUIREMENTS(2, "2. Identify Functional Requirements"),
+    INDEPENDENT_DESIGN(3, "3. Design Independent Implementation"),
+    ORIGINAL_ARCHITECTURE(4, "4. Generate Original Architecture"),
+    ORIGINAL_CODE_SPEC(5, "5. Develop Original Code Module"),
+    AUTOMATED_TESTS(6, "6. Create Automated Tests"),
+    BENCHMARK_PERFORMANCE(7, "7. Benchmark Performance"),
+    RECOMMEND_IMPROVEMENTS(8, "8. Recommend Improvements")
+}
+
+enum class OpenModelCategory(val code: String, val displayName: String) {
+    VIDEO("VIDEO", "Open-Weight Video"),
+    IMAGE("IMAGE", "Image Generation"),
+    MUSIC("MUSIC", "Music Generation"),
+    SPEECH("SPEECH", "Speech & Voice"),
+    LANGUAGE("LANGUAGE", "Language Models"),
+    ANIMATION("ANIMATION", "Animation & Motion"),
+    VFX("VFX", "VFX & 3D Tools")
+}
+
+enum class SecurityAuditCategory(val code: String, val displayName: String) {
+    APP_SECURITY("APP_SECURITY", "Application Security Scan"),
+    DEPENDENCY_AUDIT("DEPENDENCY_AUDIT", "Dependency Vulnerability Check"),
+    API_BOUNDARY("API_BOUNDARY", "API Security & SSRF Boundary"),
+    FIRESTORE_RULES("FIRESTORE_RULES", "Firebase Security Rules Audit"),
+    SECRET_LEAKAGE("SECRET_LEAKAGE", "Secret Leakage Detection"),
+    PERMISSION_AUDIT("PERMISSION_AUDIT", "Android Permission Audit"),
+    SECURE_CODING("SECURE_CODING", "Secure Coding Recommendations"),
+    AUTHORIZED_PENTEST("AUTHORIZED_PENTEST", "Authorized Local Pen-Test")
+}
+
+data class SecurityScanResult(
+    val allowed: Boolean,
+    val severity: String,
+    val summary: String,
+    val recommendation: String,
+    val blockedReason: String? = null
+)
+
+object Mayavi38Catalog {
+
+    const val ETHICAL_CHARTER_NOTE =
+        "Clean-Room & Ethical Charter: Studies publicly available docs only. Strictly blocks API key theft, subscription bypass, unauthorized system access, proprietary code copying, and license violations."
+
+    fun buildGlobalAiTechProfiles(nowMs: Long): List<Phase38AiTechProfileEntity> = listOf(
+        Phase38AiTechProfileEntity(
+            profileId = "tech_01_openai",
+            organizationName = "OpenAI",
+            technologyName = "GPT / Sora / Audio Research Ecosystem",
+            category = "MULTIMODAL_AND_VIDEO",
+            officialPublicDocUrl = "https://platform.openai.com/docs",
+            publicCapabilitiesSummary = "Multimodal reasoning, structured JSON outputs, realtime voice APIs, and diffusion-transformer video research.",
+            architectureDescription = "Publicly documented autoregressive multimodal transformers paired with spacetime patch diffusion models.",
+            publicPerformanceClaim = "Vendor-published benchmark claims for multimodal reasoning and video consistency (not locally executed).",
+            integrationRequirements = "Authorized HTTPS API key via backend proxy, usage billing, and terms compliance.",
+            evidenceReferenceNote = "Public OpenAI API docs & published technical reports (clean-room reference only).",
+            researchStatus = "PUBLIC_DOCS_CATALOGED",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_02_google_gemini",
+            organizationName = "Google DeepMind",
+            technologyName = "Google Gemini Multimodal Family",
+            category = "FOUNDATION_MULTIMODAL",
+            officialPublicDocUrl = "https://ai.google.dev/gemini-api/docs",
+            publicCapabilitiesSummary = "Long-context text, image, audio, video understanding, function calling, and Firebase AI Logic Android integration.",
+            architectureDescription = "Natively multimodal sparse mixture-of-experts transformer architecture.",
+            publicPerformanceClaim = "Public Google technical reports on long-context multimodal comprehension.",
+            integrationRequirements = "Authorized Firebase AI Logic (App Check) or server-side Vertex AI credentials.",
+            evidenceReferenceNote = "Official Google AI for Developers & Firebase AI Logic documentation.",
+            researchStatus = "AUTHORIZED_INTEGRATION_PATH",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_03_google_veo",
+            organizationName = "Google DeepMind",
+            technologyName = "Google Veo Cinematic Video Generation",
+            category = "VIDEO_GENERATION",
+            officialPublicDocUrl = "https://deepmind.google/technologies/veo/",
+            publicCapabilitiesSummary = "High-definition cinematic video synthesis, camera motion prompts, and synchronized audio research.",
+            architectureDescription = "Publicly described latent video diffusion architecture trained for cinematic motion coherence.",
+            publicPerformanceClaim = "Public showcase demos for 1080p/4K cinematic clips (requires paid cloud inference).",
+            integrationRequirements = "Authorized Google Cloud Vertex AI / Gemini video API access and paid quota.",
+            evidenceReferenceNote = "Official Google DeepMind Veo public overview & Vertex AI documentation.",
+            researchStatus = "PUBLIC_DOCS_CATALOGED",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_04_bytedance_seedance",
+            organizationName = "ByteDance Seed",
+            technologyName = "ByteDance Seedance Video Generation",
+            category = "VIDEO_GENERATION",
+            officialPublicDocUrl = "https://seed.bytedance.com/",
+            publicCapabilitiesSummary = "Multi-shot narrative video synthesis, character motion dynamics, and cinematic camera framing.",
+            architectureDescription = "Publicly described multi-shot video diffusion architecture with spatio-temporal attention.",
+            publicPerformanceClaim = "Public Seed research benchmark tables for multi-shot consistency.",
+            integrationRequirements = "Authorized BytePlus / Volcano Engine commercial API agreement.",
+            evidenceReferenceNote = "Official ByteDance Seed public research pages.",
+            researchStatus = "PUBLIC_DOCS_CATALOGED",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_05_runway",
+            organizationName = "Runway",
+            technologyName = "Runway Gen-Series & Motion Brush",
+            category = "VIDEO_AND_VFX",
+            officialPublicDocUrl = "https://docs.dev.runwayml.com/",
+            publicCapabilitiesSummary = "Image-to-video, camera path control, motion brush, and character performance transfer.",
+            architectureDescription = "Publicly documented controllable latent video diffusion models with conditioning tracks.",
+            publicPerformanceClaim = "Public developer documentation & cinematic creator reels.",
+            integrationRequirements = "Authorized Runway Developer API key and credit balance.",
+            evidenceReferenceNote = "Official Runway Developer API reference.",
+            researchStatus = "PUBLIC_DOCS_CATALOGED",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_06_luma_ai",
+            organizationName = "Luma AI",
+            technologyName = "Luma Dream Machine & Ray Video",
+            category = "VIDEO_GENERATION",
+            officialPublicDocUrl = "https://docs.lumalabs.ai/",
+            publicCapabilitiesSummary = "Keyframe-anchored video transitions, camera orbit concepts, and start/end frame interpolation.",
+            architectureDescription = "Publicly described scalable multimodal transformer for physically plausible video generation.",
+            publicPerformanceClaim = "Public Luma Labs developer documentation and sample benchmarks.",
+            integrationRequirements = "Authorized Luma API key and paid generation credits.",
+            evidenceReferenceNote = "Official Luma Labs API documentation.",
+            researchStatus = "PUBLIC_DOCS_CATALOGED",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_07_kling_ai",
+            organizationName = "Kuaishou / Kling AI",
+            technologyName = "Kling AI Cinema Video & Lip-Sync",
+            category = "VIDEO_AND_LIPSYNC",
+            officialPublicDocUrl = "https://klingai.com/",
+            publicCapabilitiesSummary = "3D spatio-temporal motion modeling, expressive facial animation, and lip-sync workflows.",
+            architectureDescription = "Publicly described 3D VAE plus Diffusion Transformer (DiT) for long-range motion.",
+            publicPerformanceClaim = "Publicly shared motion simulation showcases (vendor-reported).",
+            integrationRequirements = "Authorized Kling API developer subscription and enterprise compliance.",
+            evidenceReferenceNote = "Official Kling AI public technical overview.",
+            researchStatus = "PUBLIC_DOCS_CATALOGED",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_08_anthropic",
+            organizationName = "Anthropic",
+            technologyName = "Claude Agentic & Safety Architecture",
+            category = "AGENT_AND_REASONING",
+            officialPublicDocUrl = "https://docs.anthropic.com/",
+            publicCapabilitiesSummary = "Structured tool use, multi-step coding workflows, prompt caching, and constitutional safety patterns.",
+            architectureDescription = "Publicly documented large transformer with RLHF/Constitutional AI alignment and MCP tool standards.",
+            publicPerformanceClaim = "Public coding & reasoning evaluations published by Anthropic.",
+            integrationRequirements = "Authorized Anthropic API key and usage tier.",
+            evidenceReferenceNote = "Official Anthropic docs and Model Context Protocol (MCP) open specification.",
+            researchStatus = "PUBLIC_DOCS_CATALOGED",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_09_meta_ai",
+            organizationName = "Meta AI",
+            technologyName = "Llama, SAM 2, Movie Gen Research & AudioCraft",
+            category = "OPEN_RESEARCH_ECOSYSTEM",
+            officialPublicDocUrl = "https://ai.meta.com/research/",
+            publicCapabilitiesSummary = "Open-weight LLMs, video object segmentation (SAM 2), music/SFX research (AudioCraft), and video papers.",
+            architectureDescription = "Openly published transformer, flow-matching, and streaming memory segmentation architectures.",
+            publicPerformanceClaim = "Peer-reviewed papers and open benchmark scripts.",
+            integrationRequirements = "Review per-model license (Llama Community License, Apache 2.0 for SAM 2, CC-BY-NC where applicable).",
+            evidenceReferenceNote = "Official Meta AI Research publications and GitHub repositories.",
+            researchStatus = "OPEN_RESEARCH_ANALYZED",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_10_opensource_ecosystems",
+            organizationName = "Open-Source AI Ecosystems",
+            technologyName = "Hugging Face Diffusers, ComfyUI, Blender, FFmpeg",
+            category = "OPEN_INFRASTRUCTURE",
+            officialPublicDocUrl = "https://huggingface.co/docs/diffusers",
+            publicCapabilitiesSummary = "Modular node-graph inference, open-weight diffusion pipelines, 3D CGI rendering, and deterministic video assembly.",
+            architectureDescription = "Composable Python/C++/Rust pipelines with swappable LoRAs, ControlNets, VAEs, and CLI rendering.",
+            publicPerformanceClaim = "Reproducible community benchmarks on consumer and datacenter GPUs.",
+            integrationRequirements = "Self-hosted GPU cluster or authorized cloud worker; strict compliance with Apache 2.0 / GPLv3 / LGPL licenses.",
+            evidenceReferenceNote = "Official Hugging Face, Blender Foundation, and FFmpeg documentation.",
+            researchStatus = "CLEAN_ROOM_READY",
+            updatedAt = nowMs
+        ),
+        Phase38AiTechProfileEntity(
+            profileId = "tech_11_emerging_research",
+            organizationName = "Global Academic & Emerging AI Labs",
+            technologyName = "Flow Matching, 3D Gaussian Splatting, Neural Relighting",
+            category = "EMERGING_RESEARCH",
+            officialPublicDocUrl = "https://arxiv.org/list/cs.CV/recent",
+            publicCapabilitiesSummary = "Real-time 3D scene reconstruction, physics-consistent motion priors, and low-step distilled video samplers.",
+            architectureDescription = "Rectified flow transformers, explicit 3D Gaussian primitives, and differentiable rendering.",
+            publicPerformanceClaim = "Published academic papers (requires independent reproduction before product claims).",
+            integrationRequirements = "Open research review, patent check, and clean-room re-implementation.",
+            evidenceReferenceNote = "Public arXiv cs.CV / cs.CL / cs.SD preprints.",
+            researchStatus = "CONTINUOUS_MONITORING",
+            updatedAt = nowMs
+        )
+    )
+
+    fun buildCapabilityBenchmarks(nowMs: Long): List<Phase38CapabilityBenchmarkEntity> = listOf(
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_01_text",
+            domainCode = "TEXT_INTELLIGENCE",
+            domainDisplayName = "Text Intelligence",
+            publicReferenceLeaders = "Google Gemini, OpenAI GPT, Anthropic Claude, Meta Llama",
+            publicLeaderStrengthSummary = "Long-context story reasoning, multilingual scripts, structured tool execution.",
+            bikashCurrentCapability = "Local structured screenplay/story orchestration + Firebase AI Logic integration path.",
+            bikashReadinessScore = 76,
+            identifiedGapSummary = "Needs domain-specialized Hindi/Odia/Bollywood screenplay fine-tuning & multi-turn continuity memory.",
+            cleanRoomOpportunity = "Build Cinema Story-Graph Memory & Multilingual Dialogue Evaluator in Bikash AI Studio.",
+            evidenceSourceUrl = "https://ai.google.dev/gemini-api/docs",
+            verificationProvenance = "ARCHITECTURE_AUDIT_VERIFIED",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_02_video",
+            domainCode = "VIDEO_GENERATION",
+            domainDisplayName = "Video Generation",
+            publicReferenceLeaders = "Google Veo, ByteDance Seedance, Runway, Luma AI, Kling AI, Wan 2.1",
+            publicLeaderStrengthSummary = "High-resolution latent video diffusion with camera motion and temporal coherence.",
+            bikashCurrentCapability = "Independent 9-module video software architecture + FFmpeg command engine; live GPU model NOT TRAINED/DEPLOYED.",
+            bikashReadinessScore = 34,
+            identifiedGapSummary = "Requires self-hosted open-weight GPU worker (e.g. Wan 2.1 / Mochi 1) or authorized API keys.",
+            cleanRoomOpportunity = "Deploy clean-room Shot-to-Video Worker Adapter supporting Apache 2.0 open-weight video models.",
+            evidenceSourceUrl = "https://huggingface.co/docs/diffusers",
+            verificationProvenance = "HONEST_CAPABILITY_AUDIT",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_03_image",
+            domainCode = "IMAGE_GENERATION",
+            domainDisplayName = "Image Generation",
+            publicReferenceLeaders = "Imagen, FLUX.1 Schnell/Dev, SD 3.5",
+            publicLeaderStrengthSummary = "Photorealistic keyframe synthesis, typography accuracy, and ControlNet composition.",
+            bikashCurrentCapability = "Prompt compiler, Visual Production Studio metadata, and reference asset vault ready; remote GPU pending.",
+            bikashReadinessScore = 48,
+            identifiedGapSummary = "Needs self-hosted Apache 2.0 image worker (FLUX.1-schnell) for real offline/cloud keyframe rendering.",
+            cleanRoomOpportunity = "Create Independent Keyframe Composition Pipeline with deterministic seed & aspect locks.",
+            evidenceSourceUrl = "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
+            verificationProvenance = "HONEST_CAPABILITY_AUDIT",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_04_music",
+            domainCode = "MUSIC_GENERATION",
+            domainDisplayName = "Music Generation",
+            publicReferenceLeaders = "Suno, Udio, Meta AudioCraft/MusicGen, ACE-Step",
+            publicLeaderStrengthSummary = "Full-arrangement vocals, stems, and genre-accurate background scores.",
+            bikashCurrentCapability = "Phase 17/24 Music & Motif Planner, cue sheet timelines, and DAW timeline structures.",
+            bikashReadinessScore = 44,
+            identifiedGapSummary = "Needs live stem synthesis worker (open-weight Apache 2.0 music model or licensed API).",
+            cleanRoomOpportunity = "Build Scene-Mood Stem Cue Orchestrator & Royalty-Safe Music Licensing Verifier.",
+            evidenceSourceUrl = "https://huggingface.co/ACE-Step/ACE-Step-v1-3.5B",
+            verificationProvenance = "HONEST_CAPABILITY_AUDIT",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_05_voice",
+            domainCode = "VOICE_GENERATION",
+            domainDisplayName = "Voice Generation",
+            publicReferenceLeaders = "ElevenLabs, Google Cloud TTS, Kokoro-82M, Chatterbox",
+            publicLeaderStrengthSummary = "Expressive multilingual dialogue synthesis with emotional cadence control.",
+            bikashCurrentCapability = "Phase 16/24 Character Voice DNA, consent tracking, Hindi/English/Odia dialogue mapping.",
+            bikashReadinessScore = 55,
+            identifiedGapSummary = "Needs self-hosted Apache 2.0 TTS microservice or authorized cloud TTS credentials.",
+            cleanRoomOpportunity = "Integrate lightweight Apache 2.0 Kokoro/Indic TTS worker with strict voice-consent verification.",
+            evidenceSourceUrl = "https://huggingface.co/hexgrad/Kokoro-82M",
+            verificationProvenance = "HONEST_CAPABILITY_AUDIT",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_06_lipsync",
+            domainCode = "LIP_SYNCHRONIZATION",
+            domainDisplayName = "Lip Synchronization",
+            publicReferenceLeaders = "Kling Lip-Sync, Sync Labs, LatentSync, MuseTalk",
+            publicLeaderStrengthSummary = "Frame-accurate phoneme-to-viseme alignment on moving character faces.",
+            bikashCurrentCapability = "Phase 16/24 Lip-Sync session versioning, timing offsets, and QC schemas.",
+            bikashReadinessScore = 40,
+            identifiedGapSummary = "Needs GPU inference bridge for Apache/MIT open-weight audio-driven face alignment.",
+            cleanRoomOpportunity = "Design Clean-Room Phoneme Timing & Viseme Alignment Verifier for post-render QC.",
+            evidenceSourceUrl = "https://github.com/TMElyralab/MuseTalk",
+            verificationProvenance = "HONEST_CAPABILITY_AUDIT",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_07_character",
+            domainCode = "CHARACTER_CONSISTENCY",
+            domainDisplayName = "Character Consistency",
+            publicReferenceLeaders = "IP-Adapter, InstantID, PuLID, Reference-to-Video pipelines",
+            publicLeaderStrengthSummary = "Identity preservation across lighting, angles, and multi-scene wardrobes.",
+            bikashCurrentCapability = "Character DNA Studio, 7-attribute identity locks, costume timeline, and honest verification guard.",
+            bikashReadinessScore = 68,
+            identifiedGapSummary = "Requires live image/video embedding comparison after real GPU frames are rendered.",
+            cleanRoomOpportunity = "Build Multi-Angle Character Embedding Drift Scorer using clean-room feature extraction.",
+            evidenceSourceUrl = "https://huggingface.co/docs/diffusers",
+            verificationProvenance = "ARCHITECTURE_AUDIT_VERIFIED",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_08_storyboard",
+            domainCode = "STORYBOARD_GENERATION",
+            domainDisplayName = "Storyboard Generation",
+            publicReferenceLeaders = "Boords, LTX Studio, Runway Storyboards",
+            publicLeaderStrengthSummary = "Shot-by-shot visual panels with camera lenses, blocking arrows, and timing.",
+            bikashCurrentCapability = "Storyboard Studio, Scene Breakdown Matrix, and 18-stage Mayavi pre-production pipeline.",
+            bikashReadinessScore = 74,
+            identifiedGapSummary = "Needs automated on-device vector animatic preview before paid GPU rendering.",
+            cleanRoomOpportunity = "Create Local Compose Animatic Previewer with camera framing overlays and pacing timer.",
+            evidenceSourceUrl = "https://developer.android.com/develop/ui/compose/graphics/draw/overview",
+            verificationProvenance = "ARCHITECTURE_AUDIT_VERIFIED",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_09_agents",
+            domainCode = "AI_AGENT_ORCHESTRATION",
+            domainDisplayName = "AI Agent Orchestration",
+            publicReferenceLeaders = "LangGraph, CrewAI, AutoGen, Anthropic MCP",
+            publicLeaderStrengthSummary = "Deterministic DAG state machines, retries, structured handoffs, and human-in-the-loop gates.",
+            bikashCurrentCapability = "46 Mayavi Cinema Agents + 12 AI CEO Departments + WorkManager + Owner Approval Center.",
+            bikashReadinessScore = 88,
+            identifiedGapSummary = "Can expand cross-agent benchmark telemetry and automated regression gates.",
+            cleanRoomOpportunity = "Evolve Bikash Cinema Agent Framework with versioned handoff contracts and latency SLAs.",
+            evidenceSourceUrl = "https://modelcontextprotocol.io/introduction",
+            verificationProvenance = "ARCHITECTURE_AUDIT_VERIFIED",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_10_editing",
+            domainCode = "CINEMATIC_EDITING",
+            domainDisplayName = "Cinematic Editing",
+            publicReferenceLeaders = "DaVinci Resolve, Premiere Pro, CapCut, FFmpeg/Media3",
+            publicLeaderStrengthSummary = "Multi-track NLE cutting, transitions, color LUTs, audio ducking, and hardware-accelerated export.",
+            bikashCurrentCapability = "Phase 19/35 Timeline Editor, Color Grade Studio, Media3/Transformer & FFmpeg filtergraph builder.",
+            bikashReadinessScore = 78,
+            identifiedGapSummary = "Expand automated beat-sync cutting and real-time LUT shader preview on-device.",
+            cleanRoomOpportunity = "Build Beat-Aligned Auto-Cut Engine & Zero-Copy Media3 Export Pipeline.",
+            evidenceSourceUrl = "https://developer.android.com/media/media3/transformer",
+            verificationProvenance = "ARCHITECTURE_AUDIT_VERIFIED",
+            updatedAt = nowMs
+        ),
+        Phase38CapabilityBenchmarkEntity(
+            domainId = "cap_11_vfx",
+            domainCode = "VFX_CAPABILITIES",
+            domainDisplayName = "VFX Capabilities",
+            publicReferenceLeaders = "Blender Cycles/EEVEE, Nuke, SAM 2 Rotoscoping, Depth Anything",
+            publicLeaderStrengthSummary = "3D CGI compositing, automatic rotoscoping masks, depth maps, and particle physics.",
+            bikashCurrentCapability = "Phase 18 VFX Control Room, composite layer schemas, CGI asset catalog, and render job planner.",
+            bikashReadinessScore = 52,
+            identifiedGapSummary = "Needs headless Blender worker bridge + SAM 2 matte extraction microservice.",
+            cleanRoomOpportunity = "Build Headless Blender + SAM 2 Mask Compositing Bridge with clean Apache/GPL isolation.",
+            evidenceSourceUrl = "https://docs.blender.org/manual/en/latest/",
+            verificationProvenance = "HONEST_CAPABILITY_AUDIT",
+            updatedAt = nowMs
+        )
+    )
+
+    fun buildOpenModelsCatalog(nowMs: Long): List<Phase38OpenModelEntity> = listOf(
+        Phase38OpenModelEntity(
+            modelId = "om_video_wan21",
+            categoryCode = OpenModelCategory.VIDEO.code,
+            modelName = "Wan 2.1 (1.3B / 14B)",
+            maintainerOrg = "Alibaba Wan Team",
+            officialRepoUrl = "https://huggingface.co/Wan-AI",
+            licenseName = "Apache-2.0",
+            commercialLicenseStatus = "COMMERCIALLY_PERMISSIVE",
+            minGpuVramGb = 24,
+            estimatedInferenceCostTier = "MEDIUM_CLOUD_GPU",
+            deploymentFeasibility = "CLOUD_GPU_REQUIRED",
+            cinemaUseCaseSummary = "Text-to-video and image-to-video generation for independent shot synthesis.",
+            licenseRestrictionNote = "Apache-2.0 allows commercial deployment with attribution and NOTICE preservation.",
+            updatedAt = nowMs
+        ),
+        Phase38OpenModelEntity(
+            modelId = "om_video_mochi1",
+            categoryCode = OpenModelCategory.VIDEO.code,
+            modelName = "Mochi 1 Preview",
+            maintainerOrg = "Genmo",
+            officialRepoUrl = "https://huggingface.co/genmo/mochi-1-preview",
+            licenseName = "Apache-2.0",
+            commercialLicenseStatus = "COMMERCIALLY_PERMISSIVE",
+            minGpuVramGb = 48,
+            estimatedInferenceCostTier = "HIGH_CLOUD_GPU",
+            deploymentFeasibility = "CLOUD_GPU_REQUIRED",
+            cinemaUseCaseSummary = "High-motion cinematic video generation with Asymmetric Diffusion Transformer.",
+            licenseRestrictionNote = "Apache-2.0 permissive; requires A100/H100 48GB+ VRAM for full precision.",
+            updatedAt = nowMs
+        ),
+        Phase38OpenModelEntity(
+            modelId = "om_image_flux_schnell",
+            categoryCode = OpenModelCategory.IMAGE.code,
+            modelName = "FLUX.1 [schnell]",
+            maintainerOrg = "Black Forest Labs",
+            officialRepoUrl = "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
+            licenseName = "Apache-2.0",
+            commercialLicenseStatus = "COMMERCIALLY_PERMISSIVE",
+            minGpuVramGb = 16,
+            estimatedInferenceCostTier = "LOW_CLOUD_GPU",
+            deploymentFeasibility = "CLOUD_GPU_REQUIRED",
+            cinemaUseCaseSummary = "Fast 4-step storyboard keyframe and concept art synthesis.",
+            licenseRestrictionNote = "Apache-2.0 permissive (unlike FLUX.1-dev which is non-commercial).",
+            updatedAt = nowMs
+        ),
+        Phase38OpenModelEntity(
+            modelId = "om_music_acestep",
+            categoryCode = OpenModelCategory.MUSIC.code,
+            modelName = "ACE-Step v1 3.5B",
+            maintainerOrg = "ACE Studio & StepFun",
+            officialRepoUrl = "https://huggingface.co/ACE-Step/ACE-Step-v1-3.5B",
+            licenseName = "Apache-2.0",
+            commercialLicenseStatus = "COMMERCIALLY_PERMISSIVE",
+            minGpuVramGb = 12,
+            estimatedInferenceCostTier = "LOW_CLOUD_GPU",
+            deploymentFeasibility = "CLOUD_GPU_REQUIRED",
+            cinemaUseCaseSummary = "Fast multilingual film background score and song generation.",
+            licenseRestrictionNote = "Apache-2.0 commercial use allowed; verify lyric/composition copyright originality.",
+            updatedAt = nowMs
+        ),
+        Phase38OpenModelEntity(
+            modelId = "om_speech_kokoro",
+            categoryCode = OpenModelCategory.SPEECH.code,
+            modelName = "Kokoro-82M TTS",
+            maintainerOrg = "Hexgrad Open Weights",
+            officialRepoUrl = "https://huggingface.co/hexgrad/Kokoro-82M",
+            licenseName = "Apache-2.0",
+            commercialLicenseStatus = "COMMERCIALLY_PERMISSIVE",
+            minGpuVramGb = 2,
+            estimatedInferenceCostTier = "ULTRA_LOW_CPU_OR_GPU",
+            deploymentFeasibility = "ON_DEVICE_OR_EDGE_FEASIBLE",
+            cinemaUseCaseSummary = "Lightweight natural dialogue synthesis suitable for fast draft voiceovers.",
+            licenseRestrictionNote = "Apache-2.0 commercial use allowed; enforce explicit speaker voice consent.",
+            updatedAt = nowMs
+        ),
+        Phase38OpenModelEntity(
+            modelId = "om_speech_whisper",
+            categoryCode = OpenModelCategory.SPEECH.code,
+            modelName = "Whisper Large v3 Turbo",
+            maintainerOrg = "OpenAI Open Weights",
+            officialRepoUrl = "https://huggingface.co/openai/whisper-large-v3-turbo",
+            licenseName = "MIT",
+            commercialLicenseStatus = "COMMERCIALLY_PERMISSIVE",
+            minGpuVramGb = 6,
+            estimatedInferenceCostTier = "LOW_CLOUD_GPU",
+            deploymentFeasibility = "EDGE_OR_CLOUD_FEASIBLE",
+            cinemaUseCaseSummary = "Hindi, English, and Odia subtitle transcription and audio-to-dialogue timing alignment.",
+            licenseRestrictionNote = "MIT License; permissive for commercial products with copyright notice.",
+            updatedAt = nowMs
+        ),
+        Phase38OpenModelEntity(
+            modelId = "om_llm_qwen25",
+            categoryCode = OpenModelCategory.LANGUAGE.code,
+            modelName = "Qwen 2.5 (7B / 32B Instruct)",
+            maintainerOrg = "Qwen Team",
+            officialRepoUrl = "https://huggingface.co/Qwen",
+            licenseName = "Apache-2.0",
+            commercialLicenseStatus = "COMMERCIALLY_PERMISSIVE",
+            minGpuVramGb = 16,
+            estimatedInferenceCostTier = "LOW_CLOUD_GPU",
+            deploymentFeasibility = "CLOUD_GPU_REQUIRED",
+            cinemaUseCaseSummary = "Multilingual story planning, structured JSON screenplay formatting, and agent routing.",
+            licenseRestrictionNote = "Apache-2.0 for 7B/14B/32B weights (verify per-checkpoint LICENSE file).",
+            updatedAt = nowMs
+        ),
+        Phase38OpenModelEntity(
+            modelId = "om_llm_gemma3",
+            categoryCode = OpenModelCategory.LANGUAGE.code,
+            modelName = "Gemma 3 (4B / 12B / 27B)",
+            maintainerOrg = "Google Open Weights",
+            officialRepoUrl = "https://ai.google.dev/gemma",
+            licenseName = "Gemma Terms of Use",
+            commercialLicenseStatus = "RESTRICTED_COMMERCIAL_TERMS",
+            minGpuVramGb = 8,
+            estimatedInferenceCostTier = "LOW_EDGE_OR_CLOUD",
+            deploymentFeasibility = "ON_DEVICE_OR_CLOUD_FEASIBLE",
+            cinemaUseCaseSummary = "On-device / edge multimodal script assistance and shot description.",
+            licenseRestrictionNote = "Requires compliance with Gemma Terms of Use & Prohibited Use Policy.",
+            updatedAt = nowMs
+        ),
+        Phase38OpenModelEntity(
+            modelId = "om_anim_musetalk",
+            categoryCode = OpenModelCategory.ANIMATION.code,
+            modelName = "MuseTalk / LivePortrait Research",
+            maintainerOrg = "Open Animation Community",
+            officialRepoUrl = "https://github.com/TMElyralab/MuseTalk",
+            licenseName = "MIT",
+            commercialLicenseStatus = "COMMERCIALLY_PERMISSIVE",
+            minGpuVramGb = 8,
+            estimatedInferenceCostTier = "LOW_CLOUD_GPU",
+            deploymentFeasibility = "CLOUD_GPU_REQUIRED",
+            cinemaUseCaseSummary = "Real-time lip synchronization and facial expression animation.",
+            licenseRestrictionNote = "Verify third-party checkpoint dependency licenses before commercial deployment.",
+            updatedAt = nowMs
+        ),
+        Phase38OpenModelEntity(
+            modelId = "om_vfx_blender_sam2",
+            categoryCode = OpenModelCategory.VFX.code,
+            modelName = "Blender 4.x + Meta SAM 2",
+            maintainerOrg = "Blender Foundation & Meta AI",
+            officialRepoUrl = "https://www.blender.org/about/license/",
+            licenseName = "GPLv3 (Blender) + Apache-2.0 (SAM 2)",
+            commercialLicenseStatus = "SEPARATE_PROCESS_COMPLIANT",
+            minGpuVramGb = 12,
+            estimatedInferenceCostTier = "LOW_SERVER_RENDER",
+            deploymentFeasibility = "DESKTOP_SERVER_RENDER",
+            cinemaUseCaseSummary = "3D CGI scenes, Cycles rendering, and automatic video object rotoscoping mattes.",
+            licenseRestrictionNote = "Run Blender as an isolated CLI server process to honor GPLv3 boundaries; SAM 2 is Apache-2.0.",
+            updatedAt = nowMs
+        )
+    )
+
+    fun buildProprietaryLabsCatalog(nowMs: Long): List<Phase38ProprietaryLabEntity> = listOf(
+        Phase38ProprietaryLabEntity(
+            labId = "lab_01_bvm",
+            programCode = "BIKASH_VISION_VIDEO_MODEL",
+            programName = "BIKASH VISION VIDEO MODEL (BVM)",
+            researchStage = "ARCHITECTURE_AND_DATASET_PLANNING",
+            datasetStrategyAndLicensing = "Requires licensed cinema footage + public-domain/CC0 clips + verified creator opt-in datasets.",
+            gpuClusterRequirement = "Minimum 8x–64x H100 80GB GPUs (fine-tuning) to 256x+ H100 (foundation pre-training); NOT provisioned.",
+            experimentsLoggedCount = 0,
+            latestBenchmarkNote = "Baseline target: FVD, temporal coherence, and 1080p/24fps motion smoothness once GPU cluster is acquired.",
+            isModelTrained = false,
+            isModelDeployed = false,
+            honestyStatusBanner = "NOT TRAINED / NOT DEPLOYED — Research Roadmap Only",
+            updatedAt = nowMs
+        ),
+        Phase38ProprietaryLabEntity(
+            labId = "lab_02_image",
+            programCode = "BIKASH_IMAGE_INTELLIGENCE",
+            programName = "BIKASH IMAGE INTELLIGENCE",
+            researchStage = "ARCHITECTURE_AND_DATASET_PLANNING",
+            datasetStrategyAndLicensing = "Requires licensed photography, Indian/global cinema framing datasets, and clean caption metadata.",
+            gpuClusterRequirement = "Minimum 8x A100/H100 80GB GPUs for LoRA/distillation; NOT provisioned.",
+            experimentsLoggedCount = 0,
+            latestBenchmarkNote = "Target metrics: FID, prompt adherence, and multi-angle character identity retention.",
+            isModelTrained = false,
+            isModelDeployed = false,
+            honestyStatusBanner = "NOT TRAINED / NOT DEPLOYED — Research Roadmap Only",
+            updatedAt = nowMs
+        ),
+        Phase38ProprietaryLabEntity(
+            labId = "lab_03_music",
+            programCode = "BIKASH_MUSIC_ENGINE",
+            programName = "BIKASH MUSIC ENGINE",
+            researchStage = "DATASET_LICENSING_DESIGN",
+            datasetStrategyAndLicensing = "Requires 100% royalty-free / studio-recorded Indian & orchestral stem recordings with written rights.",
+            gpuClusterRequirement = "Minimum 4x–8x A100 80GB GPUs for audio diffusion/flow-matching; NOT provisioned.",
+            experimentsLoggedCount = 0,
+            latestBenchmarkNote = "Target metrics: FAD audio quality, tempo/key adherence, and clean stem separation.",
+            isModelTrained = false,
+            isModelDeployed = false,
+            honestyStatusBanner = "NOT TRAINED / NOT DEPLOYED — Research Roadmap Only",
+            updatedAt = nowMs
+        ),
+        Phase38ProprietaryLabEntity(
+            labId = "lab_04_voice",
+            programCode = "BIKASH_VOICE_ENGINE",
+            programName = "BIKASH VOICE ENGINE",
+            researchStage = "CONSENT_AND_PHONEME_DESIGN",
+            datasetStrategyAndLicensing = "Requires explicit voice-actor signed consent datasets across Hindi, English, and Odia phonemes.",
+            gpuClusterRequirement = "Minimum 2x–4x A100 40GB/80GB GPUs for multilingual neural TTS; NOT provisioned.",
+            experimentsLoggedCount = 0,
+            latestBenchmarkNote = "Target metrics: MOS naturalness score, zero unauthorized cloning, and lip-sync phoneme accuracy.",
+            isModelTrained = false,
+            isModelDeployed = false,
+            honestyStatusBanner = "NOT TRAINED / NOT DEPLOYED — Research Roadmap Only",
+            updatedAt = nowMs
+        ),
+        Phase38ProprietaryLabEntity(
+            labId = "lab_05_llm",
+            programCode = "BIKASH_SUPREME_LLM",
+            programName = "BIKASH SUPREME LLM",
+            researchStage = "CURATED_CORPUS_SPECIFICATION",
+            datasetStrategyAndLicensing = "Curated public-domain screenplays, permissively licensed code, and original studio dialogues.",
+            gpuClusterRequirement = "Minimum 8x H100 80GB GPUs for domain post-training on Apache 2.0 base weights; NOT provisioned.",
+            experimentsLoggedCount = 0,
+            latestBenchmarkNote = "Target metrics: Hindi/Odia/English screenplay formatting accuracy & JSON tool reliability.",
+            isModelTrained = false,
+            isModelDeployed = false,
+            honestyStatusBanner = "NOT TRAINED / NOT DEPLOYED — Research Roadmap Only",
+            updatedAt = nowMs
+        ),
+        Phase38ProprietaryLabEntity(
+            labId = "lab_06_agent_framework",
+            programCode = "BIKASH_CINEMA_AGENT_FRAMEWORK",
+            programName = "BIKASH CINEMA AGENT FRAMEWORK",
+            researchStage = "LOCAL_SOFTWARE_ORCHESTRATION_ACTIVE",
+            datasetStrategyAndLicensing = "100% original Kotlin/Room/Compose multi-agent orchestration code authored inside BIKASH AI STUDIO.",
+            gpuClusterRequirement = "Runs locally on Android CPU/JVM (0 GPU required for orchestration; GPU only for remote media inference).",
+            experimentsLoggedCount = 46,
+            latestBenchmarkNote = "Verified locally: 46 Cinema Agents + 12 AI CEO Departments + deterministic DAG & Owner Approval gates.",
+            isModelTrained = false,
+            isModelDeployed = false,
+            honestyStatusBanner = "SOFTWARE FRAMEWORK ACTIVE LOCALLY (No proprietary neural weights trained)",
+            updatedAt = nowMs
+        )
+    )
+}

@@ -1,0 +1,132 @@
+{
+  "package_result": {
+    "content_id": "adya_first_dawn_m69",
+    "packaged": true,
+    "hls_manifest_url": "/v1/ott/manifests/adya_first_dawn_m69/stream.m3u8",
+    "dash_manifest_url": "/v1/ott/manifests/adya_first_dawn_m69/manifest.mpd",
+    "honest_status": "HLS_DASH_PACKAGED",
+    "message": "Packaged verified MP4 into real HLS + DASH manifests."
+  },
+  "token_checks": {
+    "valid_token_accepted": true,
+    "wrong_content_rejected": true,
+    "expired_token_rejected": true,
+    "tampered_sig_rejected": true
+  },
+  "file_count": 24,
+  "total_bytes": 2370859,
+  "files": [
+    {
+      "name": "chunk-stream0-00001.m4s",
+      "bytes": 144826
+    },
+    {
+      "name": "chunk-stream0-00002.m4s",
+      "bytes": 140763
+    },
+    {
+      "name": "chunk-stream0-00003.m4s",
+      "bytes": 154036
+    },
+    {
+      "name": "chunk-stream0-00004.m4s",
+      "bytes": 143020
+    },
+    {
+      "name": "chunk-stream1-00001.m4s",
+      "bytes": 82099
+    },
+    {
+      "name": "chunk-stream1-00002.m4s",
+      "bytes": 81613
+    },
+    {
+      "name": "chunk-stream1-00003.m4s",
+      "bytes": 81499
+    },
+    {
+      "name": "chunk-stream1-00004.m4s",
+      "bytes": 81679
+    },
+    {
+      "name": "chunk-stream1-00005.m4s",
+      "bytes": 81594
+    },
+    {
+      "name": "chunk-stream1-00006.m4s",
+      "bytes": 81577
+    },
+    {
+      "name": "chunk-stream1-00007.m4s",
+      "bytes": 31801
+    },
+    {
+      "name": "init-stream0.m4s",
+      "bytes": 817
+    },
+    {
+      "name": "init-stream1.m4s",
+      "bytes": 765
+    },
+    {
+      "name": "manifest.mpd",
+      "bytes": 1964
+    },
+    {
+      "name": "seg_000.ts",
+      "bytes": 314148
+    },
+    {
+      "name": "seg_001.ts",
+      "bytes": 310012
+    },
+    {
+      "name": "seg_002.ts",
+      "bytes": 324676
+    },
+    {
+      "name": "seg_003.ts",
+      "bytes": 313208
+    },
+    {
+      "name": "stream.m3u8",
+      "bytes": 204
+    },
+    {
+      "name": "stream0.vtt",
+      "bytes": 79
+    },
+    {
+      "name": "stream1.vtt",
+      "bytes": 93
+    },
+    {
+      "name": "stream2.vtt",
+      "bytes": 83
+    },
+    {
+      "name": "stream3.vtt",
+      "bytes": 95
+    },
+    {
+      "name": "stream_vtt.m3u8",
+      "bytes": 208
+    }
+  ],
+  "hls_has_extm3u": true,
+  "dash_has_mpd": true,
+  "hls_ffprobe_verified": true,
+  "hls_duration_sec": 32.0,
+  "hls_video": "h264 1280x720",
+  "hls_audio": "aac 48000Hz",
+  "hls_decode_rc": 0,
+  "hls_decode_errors": "",
+  "dash_ffprobe_verified": true,
+  "dash_duration_sec": 32.0,
+  "dash_video": "h264 1280x720",
+  "dash_audio": "aac 48000Hz",
+  "dash_decode_rc": 0,
+  "dash_decode_note": "Minor FFmpeg 4.4.2 null-muxer audio boundary warning (239616 >= 239616); rc=0.",
+  "external_cdn_drm_payments_status": "OWNER_SETUP_REQUIRED",
+  "local_ffmpeg_ott_package_status": "LIVE_VERIFIED"
+}

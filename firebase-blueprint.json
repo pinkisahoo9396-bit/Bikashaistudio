@@ -1,0 +1,1108 @@
+{
+  "entities": {
+    "Project": {
+      "collection": "users/{userId}/projects",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner Google User ID" },
+        "projectId": { "type": "string", "description": "Unique Project Identifier" },
+        "title": { "type": "string", "description": "Cinematic Film Title" },
+        "genre": { "type": "string", "description": "Film Genre" },
+        "visualStyle": { "type": "string", "description": "Director visual style" },
+        "synopsis": { "type": "string", "description": "Plot summary and story premise" },
+        "videoQuality": { "type": "string", "description": "Video resolution and color grade" },
+        "status": { "type": "string", "description": "Production pipeline stage" },
+        "durationMinutes": { "type": "number", "description": "Film duration in minutes" },
+        "completionPercent": { "type": "number", "description": "Project completion 0 to 100" },
+        "scenesCount": { "type": "number", "description": "Total scenes storyboarded" },
+        "director": { "type": "string", "description": "Director name credit" },
+        "language": { "type": "string", "description": "Audio and dubbing language" },
+        "createdAt": { "type": "timestamp", "description": "Creation timestamp" },
+        "updatedAt": { "type": "timestamp", "description": "Last modified timestamp" }
+      }
+    },
+    "EngineProjectState": {
+      "collection": "users/{userId}/projects/{projectId}/engine_states",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner Google User ID" },
+        "projectId": { "type": "string", "description": "Project ID reference" },
+        "engineNumber": { "type": "number", "description": "Engine index (1 to 20)" },
+        "engineTitle": { "type": "string", "description": "Engine display title" },
+        "status": { "type": "string", "description": "Engine operation status" },
+        "inputPrompt": { "type": "string", "description": "Input prompt or screenplay parameters" },
+        "outputLog": { "type": "string", "description": "Synthesis logs and output results" },
+        "parametersJson": { "type": "string", "description": "Serialized parameters" },
+        "progress": { "type": "number", "description": "Current processing progress 0.0 to 1.0" },
+        "executionCount": { "type": "number", "description": "Total runs or generations executed" },
+        "createdAt": { "type": "timestamp", "description": "Record creation timestamp" },
+        "updatedAt": { "type": "timestamp", "description": "Last updated timestamp" }
+      }
+    },
+    "ExportPreset": {
+      "collection": "users/{userId}/export_presets",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner Google User ID" },
+        "presetId": { "type": "string", "description": "Unique preset identifier" },
+        "name": { "type": "string", "description": "Display name of the cinema export preset" },
+        "resolution": { "type": "string", "enum": ["4K", "1080p"], "description": "Target export resolution tier" },
+        "frameRate": { "type": "number", "enum": [24, 30, 60], "description": "Target frame rate in FPS" },
+        "aspectRatio": { "type": "string", "enum": ["2.39:1", "1.85:1", "16:9", "1.90:1", "9:16"], "description": "Cinematic aspect ratio" },
+        "width": { "type": "number", "description": "Computed horizontal output width in pixels" },
+        "height": { "type": "number", "description": "Computed vertical output height in pixels" },
+        "bitrateMbps": { "type": "number", "description": "Target encoding bitrate in Mbps" },
+        "codec": { "type": "string", "enum": ["H.264", "H.265 (HEVC)", "AV1 10-bit"], "description": "Video compression codec" },
+        "colorProfile": { "type": "string", "description": "Color space and dynamic range profile" },
+        "includeSubtitles": { "type": "boolean", "description": "Burn-in multilingual dialogue subtitles" },
+        "includeTitleCard": { "type": "boolean", "description": "Prepend studio title card sequence" },
+        "isDefault": { "type": "boolean", "description": "Whether preset is active studio default" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "ScriptDraft": {
+      "collection": "users/{userId}/script_drafts",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner Google User ID" },
+        "draftId": { "type": "string", "description": "Unique screenplay structure draft identifier" },
+        "projectId": { "type": "string", "description": "Optional associated Cinema Project ID" },
+        "title": { "type": "string", "description": "Working film screenplay title" },
+        "prompt": { "type": "string", "description": "User prompt submitted to Gemini" },
+        "genre": { "type": "string", "description": "Film genre" },
+        "visualStyle": { "type": "string", "description": "Director visual style" },
+        "language": { "type": "string", "description": "Dialogue language" },
+        "logline": { "type": "string", "description": "Generated cinematic logline" },
+        "theme": { "type": "string", "description": "Core thematic premise" },
+        "targetDurationMinutes": { "type": "number", "description": "Target runtime in minutes" },
+        "actsCount": { "type": "number", "description": "Number of acts in screenplay structure" },
+        "scenesCount": { "type": "number", "description": "Total scene beats generated" },
+        "characterRoster": { "type": "array", "description": "Bounded list of character names" },
+        "acts": { "type": "array", "description": "Structured acts and scene beats" },
+        "scriptBody": { "type": "string", "description": "Formatted film screenplay text auto-saved from Script-to-Cinema editor" },
+        "status": { "type": "string", "enum": ["Draft", "Refined", "Sent to Studio"], "description": "Draft lifecycle stage" },
+        "modelUsed": { "type": "string", "description": "Gemini model identifier used for generation" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "CharacterDnaProfile": {
+      "collection": "users/{userId}/character_dna_profiles",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner Google User ID" },
+        "profileId": { "type": "string", "description": "Unique Character DNA profile identifier" },
+        "projectId": { "type": "string", "description": "Optional associated Cinema Project ID" },
+        "name": { "type": "string", "description": "Character display name" },
+        "role": { "type": "string", "description": "Story role (Protagonist, Antagonist, Supporting, etc.)" },
+        "ageAppearance": { "type": "string", "description": "Apparent age and demeanor" },
+        "facialFeatures": { "type": "string", "description": "Facial geometry, jawline, scars, distinguishing marks" },
+        "eyeDetails": { "type": "string", "description": "Eye color, shape, and expression" },
+        "hairStyle": { "type": "string", "description": "Hair color, cut, texture, and styling" },
+        "skinTone": { "type": "string", "description": "Skin tone and complexion lighting cues" },
+        "buildAndHeight": { "type": "string", "description": "Body physique, posture, and height" },
+        "signatureWardrobe": { "type": "string", "description": "Consistent costume, fabrics, and colors across scenes" },
+        "accessories": { "type": "string", "description": "Signature props, jewelry, eyewear, or tactical gear" },
+        "lightingStyle": { "type": "string", "description": "Preferred cinematography lighting treatment" },
+        "colorPalette": { "type": "string", "description": "Signature wardrobe and grading color palette" },
+        "personality": { "type": "string", "description": "Psychological traits and emotional demeanor" },
+        "voiceTimbre": { "type": "string", "description": "Voice timbre and vocal delivery cues" },
+        "consistencySeed": { "type": "number", "description": "Deterministic visual seed anchor (1 to 2147483647)" },
+        "identityLocked": { "type": "boolean", "description": "Whether this visual profile is locked for automatic scene injection" },
+        "scenePromptAnchor": { "type": "string", "description": "Compiled canonical visual identity prompt injected into generated scenes" },
+        "styleTags": { "type": "array", "description": "Bounded list of up to 12 cinematic style/trait tags" },
+        "referenceImageUri": { "type": "string", "description": "Optional reference photo URI picked via Android Photo Picker" },
+        "sceneUsageCount": { "type": "number", "description": "Number of generated scenes referencing this DNA profile" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "AiDepartment": {
+      "collection": "users/{userId}/departments",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "departmentId": { "type": "string", "description": "Unique department ID" },
+        "code": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"], "description": "Department letter code A-L" },
+        "departmentName": { "type": "string", "description": "Department display name" },
+        "assignedAgentName": { "type": "string", "description": "Assigned AI agent label" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAUSED", "DEGRADED", "STOPPED"], "description": "Department operational status" },
+        "permissionBoundary": { "type": "string", "enum": ["ROUTINE_OPERATIONS_ONLY"], "description": "Immutable agent permission ceiling" },
+        "healthScorePercent": { "type": "number", "description": "Health score 0 to 100" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "AiAgentRecord": {
+      "collection": "users/{userId}/agents",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "agentId": { "type": "string", "description": "Unique agent identifier" },
+        "departmentId": { "type": "string", "description": "Parent department identifier" },
+        "agentName": { "type": "string", "description": "Agent display name" },
+        "roleTitle": { "type": "string", "description": "Agent operational role" },
+        "status": { "type": "string", "enum": ["READY", "RUNNING", "PAUSED", "ERROR"], "description": "Agent state" },
+        "canSelfEscalate": { "type": "boolean", "description": "Always false; privilege escalation forbidden" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "AiCeoTask": {
+      "collection": "users/{userId}/tasks",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "taskId": { "type": "string", "description": "Unique task ID" },
+        "dedupKey": { "type": "string", "description": "Deduplication key preventing conflicting tasks" },
+        "departmentId": { "type": "string", "description": "Target department ID" },
+        "title": { "type": "string", "description": "Task headline" },
+        "priority": { "type": "string", "enum": ["CRITICAL", "HIGH", "NORMAL", "LOW"], "description": "Execution priority" },
+        "status": { "type": "string", "enum": ["QUEUED", "RUNNING", "WAITING_DEPENDENCY", "AWAITING_OWNER_APPROVAL", "COMPLETED", "FAILED", "RETRYING", "CANCELLED"], "description": "Task lifecycle status" },
+        "retryCount": { "type": "number", "description": "Retry attempts count" },
+        "requiresOwnerApproval": { "type": "boolean", "description": "Whether owner approval is required" },
+        "resultSummary": { "type": "string", "description": "Optional execution result" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "AiTaskLog": {
+      "collection": "users/{userId}/task_logs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "logId": { "type": "string", "description": "Unique immutable log entry ID" },
+        "taskId": { "type": "string", "description": "Related task ID" },
+        "departmentId": { "type": "string", "description": "Department ID" },
+        "action": { "type": "string", "description": "Execution or audit action" },
+        "summary": { "type": "string", "description": "Log summary" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"], "description": "Log severity" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Immutable creation timestamp" }
+      }
+    },
+    "AiOwnerApproval": {
+      "collection": "users/{userId}/approvals",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "approvalId": { "type": "string", "description": "Unique approval ID" },
+        "category": { "type": "string", "enum": ["FINANCIAL_TRANSACTION", "AD_SPEND_ABOVE_LIMIT", "SHARE_ISSUANCE", "LEGAL_AGREEMENT", "CONTRACT_ACCEPTANCE", "PRODUCTION_DEPLOYMENT", "OWNERSHIP_CHANGE", "SENSITIVE_PERMISSION", "PUBLIC_COMMITMENT_COMMUNICATION", "DESTRUCTIVE_DATABASE_OPERATION"], "description": "Mandatory approval category" },
+        "requestedByDepartmentId": { "type": "string", "description": "Requesting department" },
+        "title": { "type": "string", "description": "Approval request title" },
+        "riskLevel": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"], "description": "Risk rating" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"], "description": "Owner decision state" },
+        "ownerDecisionNote": { "type": "string", "description": "Optional owner decision rationale" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "AiBusinessReport": {
+      "collection": "users/{userId}/business_reports",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "reportId": { "type": "string", "description": "Unique report ID" },
+        "periodType": { "type": "string", "enum": ["DAILY", "MONTHLY", "EXECUTIVE_AUDIT"], "description": "Reporting cadence" },
+        "dataProvenance": { "type": "string", "enum": ["VERIFIED_ACTUAL", "ESTIMATE", "FORECAST"], "description": "Honest data provenance label" },
+        "summary": { "type": "string", "description": "Executive summary" },
+        "verifiedRevenueUsd": { "type": "number", "description": "Verified actual revenue in USD" },
+        "operatingExpensesUsd": { "type": "number", "description": "Verified expenses in USD" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "AiPerformanceMetric": {
+      "collection": "users/{userId}/performance_metrics",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "metricId": { "type": "string", "description": "Unique metric snapshot ID" },
+        "departmentId": { "type": "string", "description": "Department or COMPANY scope" },
+        "metricKey": { "type": "string", "description": "Metric identifier" },
+        "metricValue": { "type": "number", "description": "Numeric value" },
+        "dataProvenance": { "type": "string", "enum": ["VERIFIED_ACTUAL", "ESTIMATE", "FORECAST"], "description": "Provenance tag" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "AiCompanySettings": {
+      "collection": "users/{userId}/company_settings",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "settingId": { "type": "string", "description": "Settings document ID" },
+        "ownerName": { "type": "string", "description": "Founder/Owner name" },
+        "operatingMode": { "type": "string", "enum": ["MANUAL", "SUPERVISED", "AUTONOMOUS"], "description": "AI CEO operating mode" },
+        "globalAiPaused": { "type": "boolean", "description": "Global AI pause flag" },
+        "emergencyStopped": { "type": "boolean", "description": "Emergency stop flag" },
+        "monthlyAdBudgetLimitUsd": { "type": "number", "description": "Monthly advertising budget cap" },
+        "maxTasksPerHour": { "type": "number", "description": "Hourly task rate limit" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "SocialOAuthIntegration": {
+      "collection": "users/{userId}/social_integrations",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "platformId": { "type": "string", "enum": ["youtube", "facebook", "instagram", "tiktok", "x_twitter", "linkedin"], "description": "Official social platform ID" },
+        "displayName": { "type": "string", "description": "Platform display name" },
+        "connectionStatus": { "type": "string", "enum": ["NOT_CONNECTED", "OAUTH_INITIATED", "VERIFIED_CONNECTED", "TOKEN_EXPIRED", "REVOKED"], "description": "Verified OAuth connection state" },
+        "accountHandle": { "type": "string", "description": "Non-secret handle" },
+        "grantedScopesCsv": { "type": "string", "description": "Authorized OAuth scopes" },
+        "ownerApprovalRequiredBeforePublish": { "type": "boolean", "description": "Always enforces owner approval before publishing" },
+        "hasRawTokenOrSecret": { "type": "boolean", "description": "Must always be false; tokens stored on backend only" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "PaymentGatewayIntegration": {
+      "collection": "users/{userId}/payment_gateways",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "gatewayId": { "type": "string", "enum": ["razorpay", "stripe", "google_play_billing"], "description": "Payment gateway identifier" },
+        "displayName": { "type": "string", "description": "Gateway display name" },
+        "connectionStatus": { "type": "string", "enum": ["NOT_CONFIGURED", "SANDBOX_CONFIGURED", "LIVE_VERIFIED", "DISABLED"], "description": "Verified gateway state" },
+        "liveBillingEnabledByOwner": { "type": "boolean", "description": "Requires explicit owner approval to enable" },
+        "duplicatePaymentProtectionEnabled": { "type": "boolean", "description": "Idempotency protection enabled" },
+        "hasRawTokenOrSecret": { "type": "boolean", "description": "Must always be false; payment secrets live on backend only" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "DepartmentExecutionRun": {
+      "collection": "users/{userId}/execution_runs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "runId": { "type": "string", "description": "Unique execution run ID" },
+        "departmentId": { "type": "string", "description": "Department or AI CEO scope" },
+        "actionTitle": { "type": "string", "description": "Executed action title" },
+        "executionType": { "type": "string", "enum": ["REAL_LOCAL_ENGINE", "REAL_BACKEND_VERIFIED", "SIMULATED_DRY_RUN"], "description": "Explicit distinction between real and simulated execution" },
+        "status": { "type": "string", "enum": ["QUEUED", "RUNNING", "SUCCEEDED", "RETRYING", "FAILED", "BLOCKED_AWAITING_OWNER"], "description": "Execution status" },
+        "retryCount": { "type": "number", "description": "Retry attempts count" },
+        "resultSummary": { "type": "string", "description": "Execution outcome summary" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "BikashVisionModelRecord": {
+      "collection": "users/{userId}/vision_model_records",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "recordId": { "type": "string", "description": "Unique research record ID" },
+        "category": { "type": "string", "enum": ["OPEN_WEIGHT_EVALUATION", "GPU_CLUSTER_MONITOR", "DATASET_LICENSE", "TRAINING_EXPERIMENT", "EVALUATION_BENCHMARK", "INFERENCE_API_ARCHITECTURE"], "description": "Research roadmap domain" },
+        "title": { "type": "string", "description": "Record title" },
+        "readinessStatus": { "type": "string", "enum": ["RESEARCH_DOCUMENTED", "OPEN_WEIGHT_BENCHMARKED", "REQUIRES_PAID_GPU", "LICENSE_PENDING", "ARCHITECTURE_READY"], "description": "Honest readiness status" },
+        "isProprietaryModelTrained": { "type": "boolean", "description": "Must remain false until real external GPU training occurs" },
+        "isProprietaryModelDeployed": { "type": "boolean", "description": "Must remain false until real production deployment occurs" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "MayaviProductionSession": {
+      "collection": "users/{userId}/mayavi_productions",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "sessionId": { "type": "string", "description": "Unique 18-stage production session ID" },
+        "title": { "type": "string", "description": "Movie or content production title" },
+        "productionType": { "type": "string", "enum": ["HOLLYWOOD_FILM", "BOLLYWOOD_FILM", "SHORT_FILM", "FEATURE_FILM", "MUSIC_VIDEO", "SONG", "ANIMATED_FILM", "TRAILER", "COMMERCIAL_VIDEO", "DOCUMENTARY"], "description": "Production type" },
+        "languageCode": { "type": "string", "description": "Language code (hi, en, or, etc.)" },
+        "operatingMode": { "type": "string", "enum": ["MANUAL", "SUPERVISED", "AUTONOMOUS"], "description": "Governance mode" },
+        "completedStagesCount": { "type": "number", "description": "Completed stages (0..18)" },
+        "qcScorePercent": { "type": "number", "description": "10-point objective QC score (0..100)" },
+        "exportStatus": { "type": "string", "enum": ["PLAN_READY", "LOCAL_ASSEMBLY_READY", "REQUIRES_GPU_RENDER", "BLOCKED_AWAITING_OWNER"], "description": "Honest export readiness status" },
+        "isProprietaryModelClaimed": { "type": "boolean", "description": "Must remain false until BVM is legitimately trained and deployed" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "SelfEvolvingProposal": {
+      "collection": "users/{userId}/self_evolving_proposals",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "featureId": { "type": "string", "description": "Unique feature proposal ID" },
+        "title": { "type": "string", "description": "Feature proposal title" },
+        "permissionLevel": { "type": "string", "enum": ["LEVEL_1_AUTONOMOUS", "LEVEL_2_SUPERVISED", "LEVEL_3_OWNER_APPROVAL"], "description": "Autonomous development permission level" },
+        "pipelineStage": { "type": "string", "enum": ["DETECT_IMPROVEMENT", "CREATE_PROPOSAL", "GENERATE_CODE", "CREATE_TESTS", "ISOLATED_BUILD", "SECURITY_REVIEW", "REGRESSION_TEST", "OWNER_APPROVAL", "BACKUP", "STAGED_RELEASE", "HEALTH_MONITORING", "ROLLED_BACK"], "description": "12-stage release pipeline state" },
+        "requiresOwnerApprovalForProd": { "type": "boolean", "description": "Must always be true" },
+        "silentProductionReplacement": { "type": "boolean", "description": "Must always be false" },
+        "dynamicCodeLoadingUsed": { "type": "boolean", "description": "Must always be false (Google Play System Integrity)" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "MayaviResearchProject": {
+      "collection": "users/{userId}/mayavi38_research_projects",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "projectId": { "type": "string", "description": "Unique clean-room innovation project ID" },
+        "capabilityDomainCode": { "type": "string", "description": "Evaluated AI capability domain code" },
+        "title": { "type": "string", "description": "Clean-room innovation project title" },
+        "completedStepsCount": { "type": "number", "description": "Clean-room steps completed (1..8)" },
+        "status": { "type": "string", "enum": ["IN_PROGRESS", "AWAITING_OWNER_APPROVAL", "APPROVED_FOR_RELEASE", "REJECTED"], "description": "Clean-room pipeline status" },
+        "respectsPatentsAndLicenses": { "type": "boolean", "description": "Must always be true" },
+        "copiesProprietaryCode": { "type": "boolean", "description": "Must always be false" },
+        "bypassesSubscriptions": { "type": "boolean", "description": "Must always be false" },
+        "stealsCredentials": { "type": "boolean", "description": "Must always be false" },
+        "dynamicCodeLoadingUsed": { "type": "boolean", "description": "Must always be false" },
+        "requiresOwnerApprovalForProd": { "type": "boolean", "description": "Must always be true" },
+        "isProprietaryModelClaimed": { "type": "boolean", "description": "Must always be false until legitimate training occurs" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "Phase39MovieProduction": {
+      "collection": "users/{userId}/phase39_movie_productions",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "productionId": { "type": "string", "description": "Unique autonomous film production ID" },
+        "movieTitle": { "type": "string", "description": "Movie title" },
+        "genre": { "type": "string", "description": "Film genre" },
+        "language": { "type": "string", "description": "Primary language" },
+        "studioStyle": { "type": "string", "enum": ["BOLLYWOOD_HOLLYWOOD_HYBRID", "HOLLYWOOD_CINEMA", "BOLLYWOOD_CINEMA"], "description": "Digital cinema production style" },
+        "operatingMode": { "type": "string", "enum": ["MANUAL", "SUPERVISED", "AUTONOMOUS"], "description": "Self-operating governance mode" },
+        "currentStageIndex": { "type": "number", "description": "Current 15-stage pipeline index (1..15)" },
+        "totalStagesCount": { "type": "number", "description": "Total stages (must be 15)" },
+        "status": { "type": "string", "enum": ["PRE_PRODUCTION_READY", "IN_PROGRESS", "AWAITING_EXTERNAL_GPU_OR_API", "PIPELINE_VERIFIED_WITH_BACKEND"], "description": "Honest production status" },
+        "requiresOwnerApprovalForSpend": { "type": "boolean", "description": "Must always be true" },
+        "fakeVideoGenerated": { "type": "boolean", "description": "Must always be false" },
+        "proprietaryModelClaimed": { "type": "boolean", "description": "Must always be false until real GPU training occurs" },
+        "dynamicCodeLoadingUsed": { "type": "boolean", "description": "Must always be false" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "OttMovie": {
+      "collection": "users/{userId}/ott_movies",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "movieId": { "type": "string", "description": "Unique OTT movie ID" },
+        "title": { "type": "string", "description": "Movie or standalone OTT title" },
+        "formatType": { "type": "string", "enum": ["FEATURE_FILM", "MICRO_DRAMA", "DAILY_SERIAL", "WEB_SERIES", "SHORT_FILM", "MINI_SERIES", "DOCUMENTARY", "ANIMATED_ENTERTAINMENT", "TRAILER_TEASER", "BEHIND_THE_SCENES"], "description": "OTT content format" },
+        "styleCategory": { "type": "string", "enum": ["HOLLYWOOD", "BOLLYWOOD", "REGIONAL", "ORIGINAL"], "description": "Catalog style category" },
+        "genre": { "type": "string", "description": "Content genre" },
+        "primaryLanguageCode": { "type": "string", "description": "Primary ISO language code" },
+        "ageRating": { "type": "string", "enum": ["U", "UA_7", "UA_13", "UA_16", "A"], "description": "Age certification rating" },
+        "premiereStageIndex": { "type": "number", "description": "10-stage Film Premiere index (1..10)" },
+        "productionStatus": { "type": "string", "enum": ["PLANNED", "IN_PRODUCTION", "QC_PENDING", "QC_PASSED", "QC_FAILED", "PUBLISHED_LOCAL_CATALOG"], "description": "Honest production status" },
+        "monetizationModel": { "type": "string", "enum": ["AVOD_FREE", "SVOD_PREMIUM", "MONTHLY_MEMBERSHIP", "ANNUAL_MEMBERSHIP", "PPV", "DIGITAL_PREMIERE_ACCESS", "SPONSORED", "BRAND_PARTNERSHIP"], "description": "Monetization tier model" },
+        "rightsVerified": { "type": "boolean", "description": "Whether copyright and original rights are verified" },
+        "liveStreamAvailable": { "type": "boolean", "description": "Must remain false until verified cloud CDN/HLS backend is connected" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "OttSeries": {
+      "collection": "users/{userId}/ott_series",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "seriesId": { "type": "string", "description": "Unique OTT series ID" },
+        "title": { "type": "string", "description": "Series title" },
+        "seriesFormat": { "type": "string", "enum": ["MICRO_DRAMA", "DAILY_SERIAL", "WEB_SERIES", "MINI_SERIES"], "description": "Series format" },
+        "genre": { "type": "string", "description": "Series genre" },
+        "primaryLanguageCode": { "type": "string", "description": "Primary ISO language code" },
+        "defaultEpisodeMinutes": { "type": "number", "description": "Default episode duration in minutes (1..240)" },
+        "plannedEpisodesCount": { "type": "number", "description": "Planned episode count (1..1000)" },
+        "releaseTimezone": { "type": "string", "description": "IANA release timezone (default Asia/Kolkata)" },
+        "dailyReleaseTimeLocal": { "type": "string", "description": "Local daily release time (HH:mm)" },
+        "productionStatus": { "type": "string", "enum": ["PLANNED", "IN_PRODUCTION", "QC_PENDING", "PUBLISHED_LOCAL_CATALOG", "PAUSED"], "description": "Series production status" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "OttReleaseCalendar": {
+      "collection": "users/{userId}/ott_release_calendar",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "calendarId": { "type": "string", "description": "Unique release calendar entry ID" },
+        "calendarType": { "type": "string", "enum": ["FILM_PREMIERE_CALENDAR", "DAILY_SERIAL_CALENDAR", "MICRO_DRAMA_CALENDAR", "WEB_SERIES_CALENDAR"], "description": "Dedicated calendar stream" },
+        "contentId": { "type": "string", "description": "Target movie, series, or episode ID" },
+        "contentTitle": { "type": "string", "description": "Scheduled content title" },
+        "timezoneId": { "type": "string", "description": "IANA timezone ID" },
+        "status": { "type": "string", "enum": ["SCHEDULED", "DELAYED", "EMERGENCY_RESCHEDULED", "RELEASED_LOCAL", "PAUSED"], "description": "Calendar schedule status" },
+        "releaseMode": { "type": "string", "enum": ["MANUAL", "SUPERVISED_AI", "APPROVED_AUTONOMOUS"], "description": "OTT Release Manager mode" },
+        "ownerApproved": { "type": "boolean", "description": "Owner release sign-off status" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "OttContentRights": {
+      "collection": "users/{userId}/ott_content_rights",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "rightsId": { "type": "string", "description": "Unique rights verification record ID" },
+        "contentId": { "type": "string", "description": "Target content ID" },
+        "rightsHolderName": { "type": "string", "description": "Verified rights holder" },
+        "originalContentDeclared": { "type": "boolean", "description": "Original content declaration" },
+        "copyrightVerified": { "type": "boolean", "description": "Copyright clearance status" },
+        "ageRating": { "type": "string", "enum": ["U", "UA_7", "UA_13", "UA_16", "A"], "description": "Assigned age rating" },
+        "allowedRegionsCsv": { "type": "string", "description": "Permitted distribution regions" },
+        "ownerSignedOff": { "type": "boolean", "description": "Owner compliance sign-off" },
+        "status": { "type": "string", "enum": ["PENDING_VERIFICATION", "VERIFIED_ORIGINAL", "BLOCKED_COPYRIGHT_RISK"], "description": "Compliance clearance status" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "OttWatchlist": {
+      "collection": "users/{userId}/ott_watchlists",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "watchlistId": { "type": "string", "description": "Unique watchlist entry ID" },
+        "contentId": { "type": "string", "description": "Target content ID" },
+        "contentType": { "type": "string", "enum": ["MOVIE", "SERIES", "EPISODE"], "description": "Content category" },
+        "contentTitle": { "type": "string", "description": "Saved content title" },
+        "notifyNewEpisodes": { "type": "boolean", "description": "New episode notification preference" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "OttAuditLog": {
+      "collection": "users/{userId}/ott_audit_logs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "auditId": { "type": "string", "description": "Unique immutable OTT audit log ID" },
+        "actor": { "type": "string", "description": "Acting subsystem or Owner" },
+        "actionCategory": { "type": "string", "enum": ["PRODUCTION", "RELEASE", "RIGHTS", "MONETIZATION", "MARKETING", "GOVERNANCE", "PRIVACY"], "description": "Audit category" },
+        "summary": { "type": "string", "description": "Immutable action summary" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"], "description": "Audit severity" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "EmpireSubCeo": {
+      "collection": "users/{userId}/empire_sub_ceos",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "subCeoCode": { "type": "string", "enum": ["PRODUCTION_CEO", "OTT_CEO", "MARKETING_CEO", "REVENUE_CEO", "TECHNOLOGY_CEO", "DISTRIBUTION_CEO", "RESEARCH_CEO", "QUALITY_CEO"], "description": "Executive Sub-CEO identifier" },
+        "displayTitle": { "type": "string", "description": "Sub-CEO title" },
+        "operationalStatus": { "type": "string", "enum": ["ACTIVE_SUPERVISED", "PAUSED_BY_OWNER", "AWAITING_OWNER_APPROVAL", "AWAITING_EXTERNAL_INFRA"], "description": "Operational state" },
+        "delegatedTasksCount": { "type": "number", "description": "Delegated directive counter" },
+        "lastDirectiveSummary": { "type": "string", "description": "Most recent executive directive" },
+        "requiresExternalBackendForLive": { "type": "boolean", "description": "Honest flag denoting external backend dependency" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "EmpireDailyCycle": {
+      "collection": "users/{userId}/empire_daily_cycles",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "cycleId": { "type": "string", "description": "Unique daily operations cycle ID" },
+        "cycleTitle": { "type": "string", "description": "Story or production theme" },
+        "contentFormatCode": { "type": "string", "description": "OTT content format code" },
+        "primaryLanguageCode": { "type": "string", "description": "Primary ISO language code" },
+        "stepsCompletedLocal": { "type": "number", "description": "Steps executed locally (0..10)" },
+        "stepsBlockedOwnerOrExternal": { "type": "number", "description": "Steps gated by Owner/Quality/External Infra (0..10)" },
+        "overallStatus": { "type": "string", "enum": ["COMPLETED_LOCAL_WITH_GATES", "BLOCKED_BY_EMERGENCY_STOP", "PAUSED"], "description": "Cycle status" },
+        "executiveSummary": { "type": "string", "description": "Honest execution summary" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "EmpireOwnerGate": {
+      "collection": "users/{userId}/empire_owner_gates",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "gateId": { "type": "string", "description": "Unique Owner Final Authority gate ID" },
+        "authorityDomain": { "type": "string", "enum": ["LARGE_SPENDING", "LEGAL_AGREEMENTS", "COPYRIGHT_CLEARANCE", "REAL_PAYMENTS", "EXTERNAL_ACTIVITIES"], "description": "Mandatory Owner authority domain" },
+        "requestedBySubCeoCode": { "type": "string", "description": "Requesting Sub-CEO code" },
+        "title": { "type": "string", "description": "Gate request title" },
+        "justification": { "type": "string", "description": "Detailed risk & compliance justification" },
+        "estimatedFinancialImpactUsd": { "type": "number", "description": "Estimated financial impact in USD" },
+        "status": { "type": "string", "enum": ["PENDING_OWNER_APPROVAL", "APPROVED_BY_OWNER", "REJECTED_BY_OWNER"], "description": "Owner decision status" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "EmpireGovernance": {
+      "collection": "users/{userId}/empire_governance",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Governance configuration ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "empireMode": { "type": "string", "enum": ["MANUAL_OWNER_ONLY", "SUPERVISED_EMPIRE", "APPROVED_AUTONOMOUS_LOCAL"], "description": "Empire operating mode" },
+        "empireEmergencyStop": { "type": "boolean", "description": "Global Empire Emergency Stop" },
+        "autonomousLoopPaused": { "type": "boolean", "description": "10-step autonomous loop pause switch" },
+        "externalActionsLocked": { "type": "boolean", "description": "External APIs & publishing lock" },
+        "financialSpendingLocked": { "type": "boolean", "description": "Financial spending & billing lock" },
+        "dailyAutoBudgetCapUsd": { "type": "number", "description": "Daily autonomous budget cap" },
+        "totalCyclesExecuted": { "type": "number", "description": "Total executed cycles count" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "SupremeCeoState": {
+      "collection": "users/{userId}/supreme_ceo_state",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary Supreme AI CEO configuration ID" },
+        "ownerName": { "type": "string", "description": "Owner full name (Bikash Kumar Naik)" },
+        "level1RoutineAutonomyEnabled": { "type": "boolean", "description": "Level 1 routine autonomy toggle" },
+        "level2LimitedBusinessEnabled": { "type": "boolean", "description": "Level 2 limited business autonomy toggle" },
+        "monthlySpendingLimitInr": { "type": "number", "description": "Owner-configured monthly spending cap in INR" },
+        "verifiedActualExpensesInr": { "type": "number", "description": "Verified actual expenses in INR" },
+        "verifiedActualRevenueInr": { "type": "number", "description": "Verified actual revenue in INR" },
+        "operationsPaused": { "type": "boolean", "description": "Owner pause switch" },
+        "emergencyStopAllActive": { "type": "boolean", "description": "Owner Emergency Stop All switch" },
+        "currentStableVersionTag": { "type": "string", "description": "Active stable rollback version tag" },
+        "totalAutonomousCyclesRun": { "type": "number", "description": "Total autonomous cycles executed" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "SupremeCeoApproval": {
+      "collection": "users/{userId}/supreme_ceo_approvals",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "approvalId": { "type": "string", "description": "Unique Level 3 approval request ID" },
+        "triggerType": { "type": "string", "enum": ["UNBUDGETED_SPENDING", "NEW_PAID_SUBSCRIPTION", "LOAN_OR_FINANCIAL_COMMITMENT", "LEGAL_AGREEMENT", "COPYRIGHT_OR_LICENSING", "OWNERSHIP_OR_EQUITY_CHANGE", "EXTERNAL_ACCOUNT_ACCESS", "IRREVERSIBLE_DATA_DELETION", "MAJOR_PRODUCTION_DEPLOYMENT", "HIGH_LEGAL_OR_SECURITY_RISK"], "description": "1 of 10 mandatory Level 3 Owner Approval triggers" },
+        "title": { "type": "string", "description": "Approval request title" },
+        "hindiSimpleExplanation": { "type": "string", "description": "Plain Hindi explanation for Owner" },
+        "riskLevel": { "type": "string", "enum": ["HIGH", "CRITICAL"], "description": "Risk classification" },
+        "estimatedCostInr": { "type": "number", "description": "Estimated financial impact in INR" },
+        "status": { "type": "string", "enum": ["PENDING_OWNER_APPROVAL", "APPROVED_BY_OWNER", "REJECTED_BY_OWNER"], "description": "Owner approval decision status" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "SupremeCeoAuditLog": {
+      "collection": "users/{userId}/supreme_ceo_audit_logs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "auditId": { "type": "string", "description": "Unique immutable audit log ID" },
+        "actor": { "type": "string", "enum": ["SUPREME_AI_CEO", "SELF_MONITOR", "OWNER_BIKASH_NAIK"], "description": "Acting entity" },
+        "category": { "type": "string", "enum": ["AUTONOMY", "OWNER_APPROVAL", "MONITORING", "RECOVERY", "SNAPSHOT", "GROWTH", "REPORT"], "description": "Audit category" },
+        "summaryEnglish": { "type": "string", "description": "English audit summary" },
+        "summaryHindi": { "type": "string", "description": "Simple Hindi audit summary" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"], "description": "Severity level" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "SerialNetworkShow": {
+      "collection": "users/{userId}/serial_network_shows",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "serialId": { "type": "string", "description": "Unique serial show ID" },
+        "title": { "type": "string", "description": "Serial title" },
+        "genre": { "type": "string", "description": "Serial genre" },
+        "primaryLanguageCode": { "type": "string", "description": "Primary ISO language code" },
+        "targetEpisodeCount": { "type": "number", "description": "Planned episode count (1..1000)" },
+        "episodesCreatedCount": { "type": "number", "description": "Episodes registered (0..1000)" },
+        "verifiedBufferCount": { "type": "number", "description": "Episodes verified for broadcast buffer" },
+        "isOriginalOrLicensed": { "type": "boolean", "description": "Must be true (only original or licensed serials)" },
+        "isOwnerApprovedBackup": { "type": "boolean", "description": "Whether serial serves as Owner-Approved Backup Program" },
+        "operationalStatus": { "type": "string", "enum": ["ACTIVE_PRODUCTION", "PAUSED", "COMPLETED"], "description": "Serial status" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "SerialNetworkScheduleSlot": {
+      "collection": "users/{userId}/serial_network_schedule",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "slotId": { "type": "string", "description": "Unique daily IST EPG slot ID" },
+        "broadcastDateIst": { "type": "string", "description": "Broadcast date YYYY-MM-DD in Asia/Kolkata" },
+        "slotIndex": { "type": "number", "description": "Slot index 0..143 (10-minute slots across 24 hours)" },
+        "timezoneId": { "type": "string", "description": "Timezone ID (default Asia/Kolkata)" },
+        "startTimeIst": { "type": "string", "description": "Start time HH:mm" },
+        "endTimeIst": { "type": "string", "description": "End time HH:mm" },
+        "serialId": { "type": "string", "description": "Scheduled serial ID" },
+        "episodeNumber": { "type": "number", "description": "Scheduled episode number (1..1000)" },
+        "slotStatus": { "type": "string", "enum": ["SCHEDULED_VERIFIED", "LIVE_NOW", "AIRED", "BACKUP_FALLBACK_ACTIVE", "BLOCKED_UNVERIFIED_ASSET", "PAUSED_BY_OWNER"], "description": "Broadcast slot status" },
+        "isBackupSubstituted": { "type": "boolean", "description": "Whether Owner-Approved Backup Program was substituted" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "SerialNetworkControl": {
+      "collection": "users/{userId}/serial_network_control",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary Serial TV control config ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "defaultTimezone": { "type": "string", "description": "Default schedule timezone (Asia/Kolkata)" },
+        "fullAutonomousModeEnabled": { "type": "boolean", "description": "Autonomous mode toggle" },
+        "publishingPaused": { "type": "boolean", "description": "Owner publishing pause toggle" },
+        "emergencyStopActive": { "type": "boolean", "description": "Owner emergency stop switch" },
+        "monthlyExpenseLimitInr": { "type": "number", "description": "Owner monthly spend cap in INR" },
+        "verifiedRevenueInr": { "type": "number", "description": "Verified actual revenue in INR" },
+        "currentLiveSlotIndex": { "type": "number", "description": "Current live EPG slot index (0..143)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "GpuGrantOpportunity": {
+      "collection": "users/{userId}/gpu_grant_opportunities",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "opportunityId": { "type": "string", "description": "Unique GPU/grant opportunity ID" },
+        "programCode": { "type": "string", "description": "Official program code" },
+        "providerName": { "type": "string", "description": "Cloud or GPU provider name" },
+        "zeroCostTier": { "type": "number", "description": "Zero-Cost First tier 1..5" },
+        "honestStatus": { "type": "string", "enum": ["FOUND", "ELIGIBLE", "APPLICATION_PREPARED", "APPLICATION_SUBMITTED", "APPROVED", "CREDITS_RECEIVED", "GPU_CONNECTED", "LIVE_AND_VERIFIED", "REJECTED", "EXPIRED"], "description": "Honest lifecycle status" },
+        "isEligibilityVerified": { "type": "boolean", "description": "Whether 10-point eligibility check has been evaluated" },
+        "verifiedApprovedCreditUsd": { "type": "number", "description": "Verified approved credit amount in USD (>= 0)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "GpuCostControl": {
+      "collection": "users/{userId}/gpu_cost_control",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary Phase 45 zero-cost control config ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "officialContactEmail": { "type": "string", "description": "Official business contact email" },
+        "zeroCostFirstEnforced": { "type": "boolean", "description": "Zero-Cost First Policy enforcement flag" },
+        "paidGpuActivationLocked": { "type": "boolean", "description": "Paid GPU Owner approval lock flag" },
+        "emergencyStopActive": { "type": "boolean", "description": "Emergency stop flag" },
+        "verifiedApprovedCreditsUsd": { "type": "number", "description": "Verified approved cloud credits in USD" },
+        "verifiedMonthlyInfraCostInr": { "type": "number", "description": "Verified monthly infrastructure spend in INR" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "FinanceGateway": {
+      "collection": "users/{userId}/finance_gateways",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "gatewayId": { "type": "string", "description": "Payment gateway adapter ID" },
+        "providerName": { "type": "string", "description": "Gateway provider name" },
+        "mode": { "type": "string", "enum": ["SANDBOX", "PRODUCTION_LOCKED", "PRODUCTION_LIVE"], "description": "Operating mode" },
+        "honestStatus": { "type": "string", "enum": ["PAYMENT_GATEWAY_NOT_CONNECTED", "CONFIGURATION_REQUIRED", "SANDBOX_VERIFIED", "OWNER_APPROVAL_REQUIRED", "LIVE_AND_VERIFIED"], "description": "Honest gateway connection status" },
+        "merchantKycStatus": { "type": "string", "enum": ["NOT_STARTED", "PENDING_PROVIDER_KYC", "VERIFIED_BY_PROVIDER"], "description": "Provider KYC verification status" },
+        "productionApprovedByOwner": { "type": "boolean", "description": "Explicit Owner live-mode authorization" },
+        "hasBankingCredentialsStored": { "type": "boolean", "description": "Must always be false (never store banking passwords/PINs/OTPs)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "FinanceLedgerEntry": {
+      "collection": "users/{userId}/finance_ledger",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "entryId": { "type": "string", "description": "Unique ledger entry ID" },
+        "idempotencyKey": { "type": "string", "description": "Unique idempotency key preventing duplicate entries" },
+        "ledgerType": { "type": "string", "enum": ["INCOME", "EXPENSE", "REFUND", "SETTLEMENT", "FAILED_PAYMENT"], "description": "Accounting entry type" },
+        "revenueOrExpenseChannel": { "type": "string", "description": "Revenue or expense classification channel" },
+        "gatewayId": { "type": "string", "description": "Source gateway or internal ledger channel" },
+        "grossAmountInr": { "type": "number", "description": "Gross INR amount (>= 0)" },
+        "netAmountInr": { "type": "number", "description": "Net INR amount after fees (>= 0)" },
+        "settlementStatus": { "type": "string", "enum": ["NOT_APPLICABLE", "PENDING_SETTLEMENT", "SETTLED_SANDBOX", "SETTLED_VERIFIED", "SETTLEMENT_FAILED", "REFUNDED"], "description": "Settlement status" },
+        "isSandboxOrSimulated": { "type": "boolean", "description": "True if recorded in sandbox/test mode" },
+        "isVerifiedActual": { "type": "boolean", "description": "True only if verified via live production provider webhook" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "FinanceControl": {
+      "collection": "users/{userId}/finance_control",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary Finance CEO control config ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "monthlyBudgetLimitInr": { "type": "number", "description": "Owner monthly spending limit in INR" },
+        "emergencyPaymentStopActive": { "type": "boolean", "description": "Emergency payment stop flag" },
+        "nonEssentialSpendingPaused": { "type": "boolean", "description": "Non-essential spending pause flag" },
+        "verifiedActualRevenueInr": { "type": "number", "description": "Verified actual revenue in INR" },
+        "verifiedActualExpensesInr": { "type": "number", "description": "Verified actual expenses in INR" },
+        "projectedMonthlyRevenueInr": { "type": "number", "description": "Projected monthly revenue estimate in INR" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "FinanceAuditLog": {
+      "collection": "users/{userId}/finance_audit_logs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "auditId": { "type": "string", "description": "Unique immutable audit log ID" },
+        "actor": { "type": "string", "description": "Acting finance entity or Owner" },
+        "category": { "type": "string", "enum": ["PAYMENT_SANDBOX", "WEBHOOK_SECURITY", "SETTLEMENT", "BUDGET_GUARD", "OWNER_APPROVAL", "TAX_PREP", "AI_CEO_COMMS"], "description": "Audit category" },
+        "summary": { "type": "string", "description": "Audit event summary" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"], "description": "Severity level" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "BrainDepartment": {
+      "collection": "users/{userId}/brain_departments",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "deptCode": { "type": "string", "description": "Unique autonomous AI department code" },
+        "displayName": { "type": "string", "description": "Department display name" },
+        "permissionLevel": { "type": "string", "enum": ["LEVEL_1_AUTONOMOUS", "LEVEL_2_CONTROLLED_EXECUTION", "LEVEL_3_OWNER_APPROVAL"], "description": "Governance permission level" },
+        "monthlyBudgetLimitInr": { "type": "number", "description": "Department monthly budget limit in INR" },
+        "honestStatus": { "type": "string", "enum": ["IMPLEMENTED", "TESTED", "SIMULATED", "CONFIGURATION_REQUIRED", "OWNER_APPROVAL_REQUIRED", "LIVE_AND_VERIFIED", "FAILED"], "description": "Honest department readiness status" },
+        "healthPercent": { "type": "number", "description": "Department health score 0..100" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "BrainUpgradeProposal": {
+      "collection": "users/{userId}/brain_upgrades",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "upgradeId": { "type": "string", "description": "Unique software upgrade proposal ID" },
+        "title": { "type": "string", "description": "Upgrade proposal title" },
+        "permissionLevel": { "type": "string", "enum": ["LEVEL_1_AUTONOMOUS", "LEVEL_2_CONTROLLED_EXECUTION", "LEVEL_3_OWNER_APPROVAL"], "description": "Permission level" },
+        "stageCode": { "type": "string", "enum": ["ARCH_INSPECTED", "PROPOSAL_DESIGNED", "ISOLATED_TEST_VERIFIED", "SECURITY_CHECKED", "ROLLBACK_READY", "OWNER_APPROVAL_REQUIRED", "APPROVED_FOR_CI_CD", "REJECTED", "ROLLED_BACK"], "description": "Upgrade pipeline stage" },
+        "securityAuditPassed": { "type": "boolean", "description": "Whether automated security check passed" },
+        "dynamicCodeLoadingUsed": { "type": "boolean", "description": "Must always be false (Google Play DCL ban)" },
+        "requiresOwnerApprovalForProd": { "type": "boolean", "description": "Must always be true for production deployment" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "BrainControl": {
+      "collection": "users/{userId}/brain_control",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary Phase 48 AI Company Brain control ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "level1AutonomousEnabled": { "type": "boolean", "description": "Level 1 routine autonomy toggle" },
+        "level2ControlledExecutionEnabled": { "type": "boolean", "description": "Level 2 controlled execution toggle" },
+        "level3OwnerApprovalEnforced": { "type": "boolean", "description": "Must always be true (Owner Approval enforced)" },
+        "emergencyStopActive": { "type": "boolean", "description": "Global cascading emergency stop switch" },
+        "companyHealthScorePercent": { "type": "number", "description": "Company health score 0..100" },
+        "totalOneClickRuns": { "type": "number", "description": "Total One-Click Brain executions (>= 0)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "GlobalPremierePlan": {
+      "collection": "users/{userId}/global_premiere_plans",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "premiereId": { "type": "string", "description": "Unique global premiere plan ID" },
+        "contentId": { "type": "string", "description": "Linked PaAbXstreem content ID" },
+        "movieTitle": { "type": "string", "description": "Movie or series title" },
+        "currentPipelineStageIndex": { "type": "number", "description": "11-stage release pipeline index (1..11)" },
+        "rightsVerified": { "type": "boolean", "description": "Whether territory & film rights are verified" },
+        "manifestAndPlaybackVerified": { "type": "boolean", "description": "Whether HLS/DASH manifest, CDN, and playback are verified" },
+        "liveVerified": { "type": "boolean", "description": "True ONLY if rightsVerified and manifestAndPlaybackVerified are true" },
+        "honestStatus": { "type": "string", "enum": ["IMPLEMENTED", "TESTED", "SIMULATED", "CONFIGURATION_REQUIRED", "OWNER_APPROVAL_REQUIRED", "LIVE_AND_VERIFIED", "FAILED"], "description": "Honest release pipeline status" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "GlobalTerritoryRelease": {
+      "collection": "users/{userId}/global_territory_releases",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "territoryId": { "type": "string", "description": "Unique territory release ID" },
+        "territoryCode": { "type": "string", "enum": ["IN", "US", "UK", "CA", "AU", "EU", "ME", "SEA", "AF", "GL"], "description": "Global territory code" },
+        "timezoneId": { "type": "string", "description": "Regional timezone ID" },
+        "regionalAgeRating": { "type": "string", "description": "Regional age classification" },
+        "rightsVerified": { "type": "boolean", "description": "Whether distribution rights for this territory are verified" },
+        "distributionAllowed": { "type": "boolean", "description": "Must be false whenever rightsVerified is false" },
+        "honestStatus": { "type": "string", "enum": ["IMPLEMENTED", "TESTED", "SIMULATED", "CONFIGURATION_REQUIRED", "OWNER_APPROVAL_REQUIRED", "LIVE_AND_VERIFIED", "FAILED"], "description": "Honest territory rollout status" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "GlobalPremiereControl": {
+      "collection": "users/{userId}/global_premiere_control",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary Phase 49 Global Premiere control ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "defaultTimezone": { "type": "string", "description": "Default scheduling timezone (Asia/Kolkata)" },
+        "emergencyReleaseSuspensionActive": { "type": "boolean", "description": "Emergency release suspension kill switch" },
+        "verifiedActualPremiereRevenueInr": { "type": "number", "description": "Verified actual premiere revenue in INR (>= 0)" },
+        "projectedPremiereRevenueInr": { "type": "number", "description": "Projected revenue estimate in INR (>= 0)" },
+        "totalOneClickPremiereRuns": { "type": "number", "description": "Completed One-Click Worldwide Premiere runs (>= 0)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "GlobalPremiereAuditLog": {
+      "collection": "users/{userId}/global_premiere_audit_logs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "auditId": { "type": "string", "description": "Unique immutable audit log ID" },
+        "actor": { "type": "string", "description": "Acting AI agent or Owner" },
+        "category": { "type": "string", "enum": ["PREMIERE_PLAN", "RIGHTS_GUARD", "PIPELINE", "MARKETING", "BIG_SCREEN", "PARTNER", "OWNER_APPROVAL", "EMERGENCY_SUSPENSION"], "description": "Audit category" },
+        "summary": { "type": "string", "description": "Audit event summary" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"], "description": "Severity level" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "GlobalInfraResource": {
+      "collection": "users/{userId}/global_infra_resources",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "resourceId": { "type": "string", "description": "Unique global resource intel ID" },
+        "providerCode": { "type": "string", "description": "Unique provider program code" },
+        "categoryCode": { "type": "string", "enum": ["FREE_CLOUD_STORAGE", "OBJECT_STORAGE", "GPU_CREDITS", "STARTUP_GRANT", "TRANSCODING", "CDN", "STREAMING_INFRA", "DATABASE", "BACKUP", "MONITORING", "DEV_PROGRAM", "AI_TECH_GRANT", "STARTUP_PARTNERSHIP"], "description": "13-category resource intelligence classification" },
+        "providerName": { "type": "string", "description": "Official provider name" },
+        "isLimitedTrial": { "type": "boolean", "description": "True when program is a limited trial rather than always-free tier" },
+        "claimedPermanentFree": { "type": "boolean", "description": "Must always be false — never claim limited trials as permanent free" },
+        "accountConnectionStatus": { "type": "string", "enum": ["NOT_CONNECTED", "SANDBOX_CONFIGURED", "CONNECTED_VERIFIED"], "description": "Honest external provider account connection status" },
+        "honestStatus": { "type": "string", "enum": ["IMPLEMENTED_AND_TESTED", "LOCAL_OR_SIMULATED", "FREE_TIER_AVAILABLE", "GRANT_APPLICATION_PREPARED", "OWNER_APPROVAL_REQUIRED", "CONFIGURATION_REQUIRED", "LIVE_AND_VERIFIED", "FAILED"], "description": "Honest resource status classification" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "GlobalInfraTechModule": {
+      "collection": "users/{userId}/global_infra_tech_modules",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "moduleId": { "type": "string", "description": "Unique BIKASH tech module ID" },
+        "moduleCode": { "type": "string", "description": "Independent engine code" },
+        "displayName": { "type": "string", "description": "Original BIKASH engine display name" },
+        "cleanRoomOriginal": { "type": "boolean", "description": "Must always be true (zero stolen proprietary code)" },
+        "unitTested": { "type": "boolean", "description": "Whether unit tests cover the module" },
+        "honestStatus": { "type": "string", "enum": ["IMPLEMENTED_AND_TESTED", "LOCAL_OR_SIMULATED", "FREE_TIER_AVAILABLE", "GRANT_APPLICATION_PREPARED", "OWNER_APPROVAL_REQUIRED", "CONFIGURATION_REQUIRED", "LIVE_AND_VERIFIED", "FAILED"], "description": "Honest module status classification" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "GlobalInfraControl": {
+      "collection": "users/{userId}/global_infra_control",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary Phase 50 infrastructure control ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "zeroCostFirstEnforced": { "type": "boolean", "description": "Zero-Cost-First 4-level policy toggle" },
+        "globalMonthlyInfraLimitInr": { "type": "number", "description": "Owner monthly infrastructure spend cap in INR (>= 0)" },
+        "verifiedActualInfraSpendInr": { "type": "number", "description": "Verified actual infrastructure spend in INR (>= 0)" },
+        "emergencyShutdownActive": { "type": "boolean", "description": "Emergency infrastructure shutdown kill switch" },
+        "hasBankingSecretsStored": { "type": "boolean", "description": "Must always be false — zero banking passwords, OTPs, PINs, or private keys" },
+        "totalOneClickInfraRuns": { "type": "number", "description": "Completed 14-Step One-Click Infrastructure runs (>= 0)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "GlobalInfraAuditLog": {
+      "collection": "users/{userId}/global_infra_audit_logs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "auditId": { "type": "string", "description": "Unique immutable Phase 50 audit log ID" },
+        "actor": { "type": "string", "description": "Acting AI agent or Owner" },
+        "category": { "type": "string", "enum": ["DISCOVERY", "STORAGE_GUARD", "CDN_ADAPTER", "TRANSCODING_GUARD", "SMART_TV_GUARD", "RIGHTS_PARTNER", "COST_CONTROLLER", "SAFE_RECOVERY", "OWNER_APPROVAL", "EMERGENCY_SHUTDOWN"], "description": "Audit category" },
+        "summary": { "type": "string", "description": "Audit event summary" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"], "description": "Severity level" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "Mayavi51LegalCompliance": {
+      "collection": "users/{userId}/mayavi51_legal_compliance",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "legalId": { "type": "string", "description": "Unique legal compliance topic ID" },
+        "topicCode": { "type": "string", "description": "Unique topic code" },
+        "domainCategory": { "type": "string", "enum": ["INDIAN_LAWS", "COPYRIGHT_IP", "TRADEMARK", "CONTRACT_LAW", "DATA_PRIVACY", "AI_CONTENT_REGS", "GOOGLE_PLAY_POLICY", "GOOGLE_API_CLOUD_TERMS", "OTT_DISTRIBUTION_REGS", "INTL_LICENSING", "ADVERTISING_CONSUMER"], "description": "11 legal & regulatory domains" },
+        "assignedAgentName": { "type": "string", "description": "Specialized BIKASH AI Legal Agent name" },
+        "professionalLegalReviewRequired": { "type": "boolean", "description": "Whether qualified human advocate review is required" },
+        "impersonatesLicensedLawyerOrCourt": { "type": "boolean", "description": "Must always be false — AI never impersonates a licensed advocate, court, or judge" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "Mayavi51CharacterDna": {
+      "collection": "users/{userId}/mayavi51_character_dna",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "characterId": { "type": "string", "description": "Unique Character DNA profile ID" },
+        "characterCode": { "type": "string", "description": "Unique character code" },
+        "displayName": { "type": "string", "description": "Character display name" },
+        "sourceType": { "type": "string", "enum": ["USER_UPLOAD", "AUTHORIZED_ACTOR", "LICENSED_ASSET", "AI_GENERATED", "FULL_BODY_CAMERA"], "description": "Character reference source type" },
+        "isRealPersonLikeness": { "type": "boolean", "description": "Whether character depicts a real human likeness" },
+        "likenessConsentVerified": { "type": "boolean", "description": "Whether documented likeness consent is verified" },
+        "sensitiveAttributesInferred": { "type": "boolean", "description": "Must always be false — zero sensitive personal attributes inferred" },
+        "revokedOrDeleted": { "type": "boolean", "description": "Whether subject revoked consent or requested DPDP data deletion" },
+        "honestStatus": { "type": "string", "enum": ["IMPLEMENTED_AND_TESTED", "LOCAL_OR_SIMULATED", "GPU_MODEL_REQUIRED", "OWNER_APPROVAL_REQUIRED", "CONFIGURATION_REQUIRED", "GRANT_APPLICATION_PREPARED", "LIVE_AND_VERIFIED", "FAILED"], "description": "Honest status tag" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "Mayavi51Control": {
+      "collection": "users/{userId}/mayavi51_control",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary Phase 51 control ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "aiDisclosureEnforced": { "type": "boolean", "description": "Mandatory AI/manipulated-media disclosure flag" },
+        "likenessConsentEnforced": { "type": "boolean", "description": "Mandatory likeness consent guard flag" },
+        "copyrightRightsEnforced": { "type": "boolean", "description": "Mandatory copyright & editing rights guard flag" },
+        "emergencyShutdownActive": { "type": "boolean", "description": "Phase 51 emergency shutdown kill switch" },
+        "claimsExistingGoogle10PercentDeal": { "type": "boolean", "description": "Must always be false — 10% share is PROPOSAL ONLY" },
+        "totalMasterTransformRuns": { "type": "number", "description": "Total 14-step Mayavi master runs (>= 0)" },
+        "totalAbuseReportsLogged": { "type": "number", "description": "Total user abuse/copyright reports logged (>= 0)" },
+        "totalDataDeletionsCompleted": { "type": "number", "description": "Total DPDP/Play data deletions completed (>= 0)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "Mayavi51AuditLog": {
+      "collection": "users/{userId}/mayavi51_audit_logs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "auditId": { "type": "string", "description": "Unique immutable Phase 51 audit log ID" },
+        "actor": { "type": "string", "description": "Acting AI agent or Owner" },
+        "category": { "type": "string", "enum": ["LEGAL_RESEARCH", "RIGHTS_GUARD", "CONSENT_GUARD", "FULL_BODY_CAMERA", "CHARACTER_REPLACE", "SCENE_INSERT", "COSTUME_ENV", "STORY_SOUND", "GOOGLE_PARTNERSHIP", "PLAY_COMPLIANCE", "ABUSE_SAFETY", "DATA_DELETION", "EMERGENCY_SHUTDOWN"], "description": "Audit category" },
+        "summary": { "type": "string", "description": "Audit event summary" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"], "description": "Severity level" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "ZeroCost52Control": {
+      "collection": "users/{userId}/zerocost52_control",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary Phase 52 control ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "officialBusinessEmail": { "type": "string", "description": "Official business contact email" },
+        "zeroCostFirstEnforced": { "type": "boolean", "description": "Zero-cost-first priority enforcement" },
+        "paidSubscriptionLocked": { "type": "boolean", "description": "Prevents independent paid subscriptions" },
+        "gpuRentalLocked": { "type": "boolean", "description": "Prevents unauthorized GPU rentals" },
+        "paymentBypassBlocked": { "type": "boolean", "description": "Must always be true — never bypass paywalls or quotas" },
+        "unauthorizedAccountUseBlocked": { "type": "boolean", "description": "Must always be true — never use unauthorized accounts" },
+        "autoPauseOnQuotaLimitEnabled": { "type": "boolean", "description": "Auto-pauses workloads when quota limits are reached" },
+        "emergencyShutdownActive": { "type": "boolean", "description": "Phase 52 emergency shutdown switch" },
+        "actualVerifiedCostInr": { "type": "number", "description": "Actual verified spend in INR (>= 0)" },
+        "estimatedMonthlyCostInr": { "type": "number", "description": "Estimated monthly cost in INR (>= 0)" },
+        "totalOneClickRuns": { "type": "number", "description": "Total 13-step One-Click Zero-Cost runs (>= 0)" },
+        "totalProblemsSolved": { "type": "number", "description": "Total problems solved in knowledge base (>= 0)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "ZeroCost52ProblemCase": {
+      "collection": "users/{userId}/zerocost52_problem_cases",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "problemId": { "type": "string", "description": "Unique problem case ID" },
+        "problemCode": { "type": "string", "description": "Unique problem code" },
+        "title": { "type": "string", "description": "Problem title" },
+        "departmentCode": { "type": "string", "description": "Owning department code" },
+        "currentStepIndex": { "type": "number", "description": "Current 12-step problem solver progress (1..12)" },
+        "failureRootCauseInvestigated": { "type": "boolean", "description": "Whether prior failure root cause was investigated" },
+        "deploymentPolicyApproved": { "type": "boolean", "description": "Whether deployment policy approved integration" },
+        "honestStatus": { "type": "string", "enum": ["FREE_AND_VERIFIED", "FREE_WITH_LIMITATIONS", "OPEN_SOURCE_SELF_HOSTED", "GRANT_APPLICATION_PREPARED", "WAITING_FOR_APPROVAL", "PAID_SERVICE_REQUIRED", "NOT_AVAILABLE", "LIVE_AND_VERIFIED"], "description": "Realistic zero-cost status" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "ZeroCost52Partnership": {
+      "collection": "users/{userId}/zerocost52_partnerships",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "partnerId": { "type": "string", "description": "Unique partnership track ID" },
+        "partnerCode": { "type": "string", "description": "Unique partner code" },
+        "category": { "type": "string", "enum": ["GOOGLE", "MICROSOFT", "AWS", "VIDEO_AI", "VOICE_AI", "CLOUD_INFRA", "CDN", "OTT_TECH", "OPEN_SOURCE", "FILM_TECH"], "description": "Partner category" },
+        "organizationName": { "type": "string", "description": "Organization name" },
+        "senderEmail": { "type": "string", "description": "Official sender email" },
+        "fabricatedAgreement": { "type": "boolean", "description": "Must always be false — never fabricate agreements" },
+        "unauthorizedContractOrEquityPromised": { "type": "boolean", "description": "Must always be false — never sign contracts or promise equity without owner approval" },
+        "requiresOwnerApprovalToSign": { "type": "boolean", "description": "Must always be true" },
+        "honestStatus": { "type": "string", "enum": ["FREE_AND_VERIFIED", "FREE_WITH_LIMITATIONS", "OPEN_SOURCE_SELF_HOSTED", "GRANT_APPLICATION_PREPARED", "WAITING_FOR_APPROVAL", "PAID_SERVICE_REQUIRED", "NOT_AVAILABLE", "LIVE_AND_VERIFIED"], "description": "Realistic zero-cost status" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "ZeroCost52AuditLog": {
+      "collection": "users/{userId}/zerocost52_audit_logs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "auditId": { "type": "string", "description": "Unique immutable Phase 52 audit log ID" },
+        "actor": { "type": "string", "description": "Acting AI engine or Owner" },
+        "category": { "type": "string", "enum": ["PROBLEM_SOLVER", "FINANCIAL_PROTECTION", "FREE_DISCOVERY", "PARTNERSHIP_GUARD", "PARTNERSHIP", "GRANT_GUARD", "GRANT_APPLICATION", "INFRA_GUARD", "AUTO_PAUSE_GUARD", "SECURITY_GUARD", "SELF_DEV", "ROLLBACK", "ONE_CLICK_MODE", "OWNER_APPROVAL", "EMERGENCY_SHUTDOWN"], "description": "Audit category" },
+        "summary": { "type": "string", "description": "Audit summary" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"], "description": "Severity level" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "MayaviSupremeControl": {
+      "collection": "users/{userId}/mayavi_supreme_control",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "configId": { "type": "string", "description": "Primary MAYAVI Supreme control ID" },
+        "ownerName": { "type": "string", "description": "Owner name (Bikash Kumar Naik)" },
+        "officialPartnershipEmail": { "type": "string", "description": "Official partnership email" },
+        "autonomyMode": { "type": "string", "enum": ["MANUAL", "SUPERVISED_AI", "OWNER_APPROVED_AUTONOMOUS"], "description": "Active autonomy mode" },
+        "defaultMonthlyBudgetCapInr": { "type": "number", "description": "Monthly budget cap in INR (>= 0)" },
+        "paidGpuHardLocked": { "type": "boolean", "description": "Prevents automatic paid GPU activation" },
+        "autoEquityTransferBlocked": { "type": "boolean", "description": "Must always be true — never auto-transfer equity" },
+        "emergencyStopActive": { "type": "boolean", "description": "Global emergency stop state" },
+        "totalUnifiedCommandsRun": { "type": "number", "description": "Total unified commands run (>= 0)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server timestamp" }
+      }
+    },
+    "MayaviSuperCrewMemory": {
+      "collection": "users/{userId}/mayavi_supercrew_memory",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "memoryId": { "type": "string", "description": "Unique shared memory ID" },
+        "scopeType": { "type": "string", "enum": ["COMPANY_MEMORY", "MOVIE_PRODUCTION", "WEB_SERIES", "PARTNERSHIP", "SECURITY_AUDIT"], "description": "Shared memory scope" },
+        "memoryKey": { "type": "string", "description": "Shared memory key" },
+        "authorDepartmentCode": { "type": "string", "description": "Author Super Crew department code" },
+        "title": { "type": "string", "description": "Memory entry title" },
+        "contentSummary": { "type": "string", "description": "Shared memory summary" },
+        "honestStatus": { "type": "string", "description": "Honest capability status" },
+        "version": { "type": "number", "description": "Monotonic version (>= 1)" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server timestamp" }
+      }
+    },
+    "MayaviGpuJob": {
+      "collection": "users/{userId}/mayavi_gpu_jobs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "jobId": { "type": "string", "description": "Unique GPU job ID" },
+        "jobCode": { "type": "string", "description": "Human-readable GPU job code" },
+        "workloadType": { "type": "string", "description": "Workload type" },
+        "providerAdapterCode": { "type": "string", "description": "External GPU adapter code" },
+        "queueStatus": { "type": "string", "enum": ["PENDING", "RUNNING", "COMPLETED", "FAILED", "PAUSED"], "description": "Queue status" },
+        "retryCount": { "type": "number", "description": "Safe retry count (0..10)" },
+        "isPaidProvider": { "type": "boolean", "description": "Whether provider incurs paid charges" },
+        "estimatedCostInr": { "type": "number", "description": "Estimated cost in INR (>= 0)" },
+        "ownerPaidApprovalGranted": { "type": "boolean", "description": "Explicit owner approval for paid GPU" },
+        "outputArtifactVerified": { "type": "boolean", "description": "Whether real output file was verified" },
+        "honestStatus": { "type": "string", "description": "Honest execution status" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server timestamp" }
+      }
+    },
+    "MayaviDigitalAgreement": {
+      "collection": "users/{userId}/mayavi_digital_agreements",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "agreementId": { "type": "string", "description": "Unique agreement ID" },
+        "agreementCode": { "type": "string", "description": "Agreement code" },
+        "partnerName": { "type": "string", "description": "Counterparty partner name" },
+        "agreementType": { "type": "string", "enum": ["NDA", "TECH_PARTNERSHIP", "AI_MODEL_ACCESS", "GPU_CLOUD", "API_USAGE", "DEV_COLLABORATION", "REVENUE_SHARE", "SOFTWARE_LICENSE", "RESEARCH", "STRATEGIC_BUSINESS"], "description": "10 supported digital agreement types" },
+        "officialSenderEmail": { "type": "string", "description": "Official sender email (partnership.bikashaistudio@gmail.com)" },
+        "gmailOAuthStatus": { "type": "string", "enum": ["PENDING_OAUTH_CONNECTION", "OAUTH_CONNECTED"], "description": "Gmail OAuth 2.0 connection status" },
+        "emailDeliveryStatus": { "type": "string", "enum": ["DRAFT_NOT_SENT", "PENDING_GMAIL_OAUTH_DELIVERY", "VERIFIED_SENT_VIA_GMAIL_API"], "description": "Honest email delivery status" },
+        "eSignatureProviderStatus": { "type": "string", "enum": ["PENDING_ESIGNATURE_PROVIDER", "PROVIDER_CONNECTED"], "description": "Legal e-Signature provider status" },
+        "eSignatureWorkflowStatus": { "type": "string", "enum": ["DRAFT", "READY_FOR_OWNER_REVIEW", "OWNER_APPROVED_AWAITING_PROVIDER", "EXECUTED_VERIFIED"], "description": "Agreement execution workflow status" },
+        "includesEquityProposal": { "type": "boolean", "description": "Whether agreement includes equity proposal" },
+        "proposedEquityPercent": { "type": "number", "description": "Equity proposal percent (0..5.0)" },
+        "legalAndCaReviewCompleted": { "type": "boolean", "description": "Whether qualified corporate lawyer/CA reviewed" },
+        "ownerWrittenApprovalGranted": { "type": "boolean", "description": "Whether Owner Bikash Kumar Naik gave written approval" },
+        "claimsUnlimitedFreeAccess": { "type": "boolean", "description": "Must always be false" },
+        "honestStatus": { "type": "string", "description": "Honest agreement status" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server timestamp" }
+      }
+    },
+    "TreasuryMandate": {
+      "collection": "users/{userId}/treasury_mandate",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "mandateId": { "type": "string", "description": "Singleton mandate document ID" },
+        "budgetMode": { "type": "string", "enum": ["ZERO_COST_CAP", "REVENUE_BASED_ACTIVE"], "description": "Active treasury spending mode" },
+        "mandateActive": { "type": "boolean", "description": "Whether Owner autonomous spend mandate is enabled" },
+        "emergencySpendingSuspended": { "type": "boolean", "description": "Emergency suspension flag" },
+        "ownerVerifiedPaymentAccountConfigured": { "type": "boolean", "description": "Verified business payment account configured flag" },
+        "paymentProviderAutoAuthSupported": { "type": "boolean", "description": "Provider auto-auth support without OTP/PIN bypass" },
+        "maxSingleTransactionInr": { "type": "number", "description": "Max single autonomous purchase in INR" },
+        "dailySpendingLimitInr": { "type": "number", "description": "Max daily autonomous spending limit in INR" },
+        "monthlySpendingLimitInr": { "type": "number", "description": "Max monthly autonomous spending limit in INR" },
+        "hasBankingCredentialsStored": { "type": "boolean", "description": "Must always be false" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "TreasuryProcurement": {
+      "collection": "users/{userId}/treasury_procurements",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "procurementId": { "type": "string", "description": "Unique procurement ID" },
+        "idempotencyKey": { "type": "string", "description": "Duplicate procurement prevention key" },
+        "title": { "type": "string", "description": "Resource/service title" },
+        "categoryCode": { "type": "string", "enum": ["GPU_COMPUTING", "CLOUD_SERVERS", "AI_MODEL_APIS", "SOFTWARE_LICENSES", "STORAGE_BACKUP", "CDN_SERVICES", "VIDEO_TRANSCODING", "SECURITY_SERVICES", "DEVELOPMENT_TOOLS", "TESTING_INFRASTRUCTURE", "PRODUCTION_EQUIPMENT", "BUSINESS_OPERATIONS"], "description": "12 procurement categories" },
+        "selectedVendorId": { "type": "string", "description": "Selected merchant identifier" },
+        "selectedVendorName": { "type": "string", "description": "Selected merchant display name" },
+        "totalAmountInr": { "type": "number", "description": "Total procurement cost in INR" },
+        "executionStatus": { "type": "string", "enum": ["EVALUATED", "EXECUTED_AUTONOMOUSLY", "OWNER_APPROVAL_REQUIRED", "BLOCKED_POLICY_VIOLATION", "BLOCKED_INSUFFICIENT_FUNDS", "EMERGENCY_SUSPENDED"], "description": "Governance decision and execution outcome" },
+        "refundStatus": { "type": "string", "enum": ["NONE", "REQUESTED", "REFUNDED"], "description": "Vendor refund tracking status" },
+        "suspiciousFlagged": { "type": "boolean", "description": "Whether suspicious anomaly or duplicate was flagged" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    },
+    "TreasuryExpansion": {
+      "collection": "users/{userId}/treasury_expansions",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "proposalId": { "type": "string", "description": "Expansion area proposal ID" },
+        "areaCode": { "type": "string", "enum": ["AI_MOVIE_PRODUCTION", "GLOBAL_OTT_DISTRIBUTION", "PAABXSTREEM", "MISS_U_TOO_X_18_PLUS", "AI_VIDEO_GENERATION", "GPU_INFRASTRUCTURE", "MUSIC_PRODUCTION", "GLOBAL_MARKETING", "SOFTWARE_DEVELOPMENT", "TECHNOLOGY_PARTNERSHIPS"], "description": "10 strategic expansion areas" },
+        "title": { "type": "string", "description": "Expansion area display title" },
+        "proposedInvestmentInr": { "type": "number", "description": "Proposed reinvestment allocation in INR" },
+        "necessityScore": { "type": "number", "description": "Necessity score 0..100" },
+        "affordabilityPassed": { "type": "boolean", "description": "Whether eligible reinvestment surplus covers proposal" },
+        "lawfulness18PlusVerified": { "type": "boolean", "description": "Explicit lawful compliance check (enforced for MISS U TOO X 18+)" },
+        "decisionStatus": { "type": "string", "enum": ["RECOMMENDED_WITHIN_SURPLUS", "DEFERRED_INSUFFICIENT_FUNDS", "OWNER_APPROVAL_REQUIRED", "APPROVED", "REJECTED"], "description": "Expansion evaluation status" },
+        "updatedAt": { "type": "timestamp", "format": "date-time", "description": "Server modification timestamp" }
+      }
+    },
+    "TreasuryAuditLog": {
+      "collection": "users/{userId}/treasury_audit_logs",
+      "fields": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "auditId": { "type": "string", "description": "Immutable treasury audit log ID" },
+        "actor": { "type": "string", "description": "Acting treasury component or Owner" },
+        "eventCategory": { "type": "string", "enum": ["REVENUE_RECONCILED", "BUDGET_RESERVE", "PROCUREMENT", "EXPANSION", "GOVERNANCE_BLOCK", "MANDATE_CHANGE", "FINANCIAL_REPORT"], "description": "Treasury event category" },
+        "amountInr": { "type": "number", "description": "Associated INR amount" },
+        "summary": { "type": "string", "description": "Transparent event summary" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"], "description": "Event severity" },
+        "createdAt": { "type": "timestamp", "format": "date-time", "description": "Server creation timestamp" }
+      }
+    }
+  }
+}

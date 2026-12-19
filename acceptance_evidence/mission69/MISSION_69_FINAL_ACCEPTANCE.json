@@ -1,0 +1,74 @@
+{
+  "schema_version": "mission69_final_acceptance_v1",
+  "generated_at_utc": "2026-12-19T13:36:38Z",
+  "generated_by": "mission69_auto_activator.py",
+  "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
+  "package_name": "com.aistudio.bikashcinema.kmp",
+  "owner": "Bikash Kumar Naik",
+  "preservation_verified": {
+    "modules_1_to_69_preserved": true,
+    "room_database_version": 40,
+    "database_reset_performed": false,
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "paabxstreem_and_miss_u_too_x_isolation": "PRESERVED",
+    "zero_cost_cap_inr": 0.0,
+    "actual_expenditure_inr": 0.0,
+    "secrets_exposed": false
+  },
+  "report_statuses": {
+    "HUGGINGFACE_DEPLOYMENT_REPORT.json": "OWNER_SETUP_REQUIRED",
+    "LIVE_GPU_INFERENCE_REPORT.json": "OWNER_SETUP_REQUIRED",
+    "AI_VIDEO_GENERATION_REPORT.json": "OWNER_SETUP_REQUIRED",
+    "FINAL_MP4_VERIFICATION.json": "LIVE_VERIFIED",
+    "ANDROID_PLAYBACK_REPORT.json": "BLOCKED",
+    "GALLERY_EXPORT_REPORT.json": "BLOCKED"
+  },
+  "final_acceptance_gates": {
+    "real_gpu_inference_succeeded": false,
+    "real_ai_video_clips_available": false,
+    "valid_h264_aac_mp4_verified": true,
+    "android_exoplayer_end_to_end_playback_on_device": false,
+    "gallery_export_on_real_device_succeeded": false,
+    "all_7_required_evidence_reports_present": true
+  },
+  "mission_69_genuine_ai_film_accepted": false,
+  "overall_status": "OWNER_SETUP_REQUIRED",
+  "blocking_reasons": [
+    "OWNER_SETUP_REQUIRED: Set TIER2_WORKER_URL (https://...) and TIER2_WORKER_AUTH_TOKENS (>=16 chars).",
+    "OWNER_SETUP_REQUIRED: Genuine AI-generated video clips count is 0. Technical proof storyboard MP4 is excluded from genuine AI acceptance.",
+    "BLOCKED: Real physical Android device ExoPlayer end-to-end playback report not yet verified in this runtime.",
+    "BLOCKED: Real physical Android Scoped MediaStore Gallery export & independent reopen report not yet verified in this runtime."
+  ],
+  "artifacts_sha256": {
+    "zerogpu_bundle_zip": {
+      "path": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+      "size_bytes": 103112,
+      "sha256": "26a5bd816bad147a06953d9e7a8c79a0232e8c2f749b05872d1560f8b7c1855b"
+    },
+    "debug_apk": {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "size_bytes": 45544200,
+      "sha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58"
+    },
+    "clean_export_zip": {
+      "path": "BIKASH_AI_STUDIO_CLEAN_EXPORT.zip",
+      "size_bytes": 5676375,
+      "sha256": "1d48459f53ac55e4d3e337aa6bac076ba42969bd9bf69e69f5b86d01f6179731"
+    },
+    "technical_proof_mp4": {
+      "path": "acceptance_evidence/mission69/adya_first_dawn_m69_tech_reel.mp4",
+      "size_bytes": 1114685,
+      "sha256": "50b11f8a370f5484a896646f74c951025fbfb18ff0b190d58fe8906368a4e14b"
+    },
+    "subtitles_srt": {
+      "path": "acceptance_evidence/mission69/adya_first_dawn_m69.srt",
+      "size_bytes": 353,
+      "sha256": "75e84312ae38331565104c25c9ebee046a550b7514935fe2de35daec6bd72b8e"
+    },
+    "mixed_soundtrack_wav": {
+      "path": "acceptance_evidence/mission69/audio_stems/mixed_soundtrack_48k.wav",
+      "size_bytes": 6144078,
+      "sha256": "2b34f54cc32b008d1ed13aa1d2fbef1abdee899bd3d6314f6b339d348c40de69"
+    }
+  }
+}

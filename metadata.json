@@ -1,0 +1,6 @@
+{
+  "name": "Bikash AI Studio",
+  "description": "ADYA Supreme Cinema Engine - World-Class Professional AI Movie Production Studio with 20 independent engines, Hollywood cinematic dashboard, 16-step 1-click movie creator, character DNA & consistency, and multi-track film editor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

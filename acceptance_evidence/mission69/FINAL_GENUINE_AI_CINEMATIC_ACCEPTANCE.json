@@ -1,0 +1,138 @@
+{
+  "schema_version": "final_genuine_ai_cinematic_acceptance_v1",
+  "generated_at_utc": "2026-12-19T09:10:42.491084+00:00",
+  "project": "BIKASH AI STUDIO \u2013 ADYA SUPREME CINEMA ENGINE",
+  "package_name": "com.aistudio.bikashcinema.kmp",
+  "owner": "Bikash Kumar Naik",
+  "zero_cost_cap_inr": 0.0,
+  "actual_expenditure_inr": 0.0,
+  "preservation": {
+    "modules_preserved": "1-69",
+    "room_database_file": "core-database/src/main/java/com/example/data/local/CinemaAppDatabase.kt",
+    "room_database_version": 40,
+    "explicit_migrations_registered": "MIGRATION_5_6 through MIGRATION_39_40",
+    "legacy_note": "fallbackToDestructiveMigration() remains solely as a fallback for pre-v5 databases; v5->v40 migrations are non-destructive.",
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "paabxstreem_and_miss_u_too_x_isolation": "PRESERVED",
+    "zero_cost_cap_inr": 0.0,
+    "actual_expenditure_inr": 0.0
+  },
+  "phase_verdicts": {
+    "phase_1_gpu_worker_bundle_and_setup": {
+      "bundle_compatibility_status": "AUTOMATED_TEST_PASSED",
+      "live_gpu_inference_status": "OWNER_SETUP_REQUIRED",
+      "fixes_applied": [
+        "Added deploy/packages.txt (espeak-ng, ffmpeg) copied to Space root packages.txt so Kokoro Hindi/English TTS & FFmpeg muxing install cleanly on HF ZeroGPU.",
+        "Added misaki[en]>=0.9.2 to deploy/requirements-hf-zerogpu.txt.",
+        "Fixed wan_2_1_1_3b truthful capability (supports_i2v=False, rejects starting_image_ref explicitly instead of silently ignoring it).",
+        "Added espeak_ng_available diagnostic and secret-free Owner Setup Assistant section (TIER2_WORKER_URL & TIER2_WORKER_AUTH_TOKENS) in Gradio /ui.",
+        "Upgraded live_gpu_acceptance_probe.py to probe /v1/generate/voice (kokoro_tts), validate WAV bytes, and emit unified cryptographic model_provenance for image, video, and voice."
+      ],
+      "live_probe_result": {
+        "phase": "TIER_3_2_3_LIVE_GPU_ACCEPTANCE",
+        "generated_at_utc": "2026-12-19T09:09:46Z",
+        "endpoint_configured": false,
+        "auth_token_configured": false,
+        "budget_cap_inr": 0.0,
+        "actual_cost_inr": 0.0,
+        "health_status": "OWNER_SETUP_REQUIRED",
+        "gpu_verified": false,
+        "gpu_name": "NONE",
+        "gpu_model": "NONE",
+        "vram_total_mb": 0,
+        "vram_free_mb": 0,
+        "deployment_diagnostics": {},
+        "image_acceptance": {
+          "status": "OWNER_SETUP_REQUIRED",
+          "sha256": null,
+          "size_bytes": 0,
+          "file": null,
+          "inference_time_ms": 0
+        },
+        "video_acceptance": {
+          "status": "OWNER_SETUP_REQUIRED",
+          "sha256": null,
+          "size_bytes": 0,
+          "file": null,
+          "inference_time_ms": 0
+        },
+        "voice_acceptance": {
+          "status": "OWNER_SETUP_REQUIRED",
+          "sha256": null,
+          "size_bytes": 0,
+          "file": null,
+          "inference_time_ms": 0
+        },
+        "ott_acceptance": {
+          "status": "OWNER_SETUP_REQUIRED"
+        },
+        "model_provenance": [],
+        "live_gpu_acceptance_passed": false,
+        "full_phase2_ai_assets_ready": false,
+        "blocker": "OWNER_SETUP_REQUIRED: Set TIER2_WORKER_URL (https://...) and TIER2_WORKER_AUTH_TOKENS (>=16 chars)."
+      }
+    },
+    "phase_2_real_ai_generation": {
+      "status": "OWNER_SETUP_REQUIRED",
+      "image_flux_1_schnell": "OWNER_SETUP_REQUIRED",
+      "video_ltx_or_wan21": "OWNER_SETUP_REQUIRED",
+      "voice_kokoro_tts": "OWNER_SETUP_REQUIRED",
+      "model_provenance": [],
+      "blocker": "OWNER_SETUP_REQUIRED: Set TIER2_WORKER_URL (https://...) and TIER2_WORKER_AUTH_TOKENS (>=16 chars)."
+    },
+    "phase_3_complete_short_film": {
+      "genuine_ai_diffusion_short_film_status": "OWNER_SETUP_REQUIRED",
+      "technical_storyboard_mp4_proof_status": "LIVE_VERIFIED",
+      "technical_mp4_path": "acceptance_evidence/mission69/adya_first_dawn_m69_tech_reel.mp4",
+      "technical_mp4_sha256": "50b11f8a370f5484a896646f74c951025fbfb18ff0b190d58fe8906368a4e14b",
+      "ffprobe_checks_all_passed": true,
+      "ott_hls_dash_status": "LIVE_VERIFIED",
+      "ott_files_verified": 24,
+      "ott_hls_duration_sec": 32.0,
+      "ott_dash_duration_sec": 32.0
+    },
+    "phase_4_android_acceptance": {
+      "jvm_robolectric_import_and_room_v40": "AUTOMATED_TEST_PASSED",
+      "robolectric_shadow_mediastore_export": "ROBOLECTRIC_SHADOW_MEDIASTORE_SAVED",
+      "physical_android_device_exoplayer_playback": "BLOCKED",
+      "physical_android_device_gallery_export": "BLOCKED",
+      "reason": "No physical Android device or KVM-enabled Android Emulator available inside cloud build container; adb/emulator invocation forbidden."
+    },
+    "phase_5_final_evidence": {
+      "gpu_inference_logs_path": "tier2-cloud-worker/acceptance_evidence/tier323_live_gpu_evidence.json",
+      "technical_film_evidence_path": "acceptance_evidence/mission69/MISSION_69_ACCEPTANCE_REPORT.json",
+      "android_jvm_evidence_path": "acceptance_evidence/mission69/MISSION_69_ANDROID_JVM_ACCEPTANCE.json",
+      "ott_package_evidence_path": "acceptance_evidence/mission69/ott_package/OTT_PACKAGE_VERIFICATION.json",
+      "full_app_readiness_path": "acceptance_evidence/mission69/FULL_APP_READINESS_REPORT.json",
+      "tests_verified": {
+        "python_tier2_worker_and_zerogpu": "32/32 OK",
+        "android_unit_and_robolectric_in_firebase_emulators": "832/832 PASSED (152 suites)",
+        "firebase_firestore_security_rules": "76/76 PASSED"
+      }
+    }
+  },
+  "updated_artifacts": {
+    "zerogpu_space_bundle": {
+      "path": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+      "bytes": 89066,
+      "entries": 34,
+      "sha256": "d9fd65d46ccb966f1b81e581abcc72cb215390a9105f47e41831dd59d50ecfa1",
+      "has_root_packages_txt": true
+    },
+    "clean_source_export_zip": {
+      "path": "BIKASH_AI_STUDIO_CLEAN_EXPORT.zip",
+      "bytes": 5668592,
+      "entries": 836,
+      "sha256": "562ec056ad0acd962cf9a8b3f38bfae14a75a1f5804da13e4dbeb42ac2ffac82"
+    },
+    "debug_apk": {
+      "status": "LIVE_VERIFIED",
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 50572814,
+      "mb": 48.23,
+      "sha256": "49831f0c573ba6b141d5f1e7d465f02b315c833e37112cb67fd7fd95906065f4"
+    }
+  },
+  "mission_69_genuine_ai_film_accepted": false,
+  "honest_final_verdict": "OWNER_SETUP_REQUIRED / BLOCKED \u2014 ZeroGPU Space bundle upgraded & verified (32/32 Python, 832/832 Android, 76/76 Firestore rules), \u20b90.00 spent. Real AI GPU diffusion/TTS awaits live HF ZeroGPU deployment with TIER2_WORKER_URL + TIER2_WORKER_AUTH_TOKENS, and hardware ExoPlayer/Gallery playback awaits a physical Android device or KVM emulator CI runner."
+}

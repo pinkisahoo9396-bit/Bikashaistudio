@@ -1,0 +1,259 @@
+{
+  "schema_version": "mission69-v1",
+  "generated_at_utc": "2026-12-19T08:33:34Z",
+  "project": "BIKASH AI STUDIO — ADYA SUPREME CINEMA ENGINE",
+  "package_name": "com.aistudio.bikashcinema.kmp",
+  "owner": "Bikash Kumar Naik",
+  "mission_69_genuine_ai_film_accepted": false,
+  "honest_verdict": "INCOMPLETE_AWAITING_GPU_AND_DEVICE: Planning, Story, Character DNA, SRT, real FFmpeg 32s H.264/AAC technical proof reel, and FFprobe/decode validation PASSED at ₹0.00. Genuine AI GPU image/video inference and physical Android playback remain honestly pending.",
+  "actual_expenditure_inr": 0.0,
+  "budget_cap_inr": 0.0,
+  "phase_statuses": {
+    "PHASE_1_PLANNING": "LIVE_VERIFIED",
+    "PHASE_2_STORY_AND_DNA": "LIVE_VERIFIED",
+    "PHASE_3_AI_MEDIA_INFERENCE": "OWNER_SETUP_REQUIRED",
+    "PHASE_4_FFMPEG_ASSEMBLY_TECH_PROOF": "LIVE_VERIFIED",
+    "PHASE_5_FFPROBE_VALIDATION": "LIVE_VERIFIED",
+    "PHASE_6_ANDROID_PHYSICAL_DEVICE": "BLOCKED",
+    "PHASE_7_AUTONOMOUS_QC": "AUTOMATED_TEST_PASSED",
+    "PHASE_8_ACCEPTANCE_EVIDENCE": "LIVE_VERIFIED"
+  },
+  "A_story_and_screenplay": {
+    "path": "/app/applet/acceptance_evidence/mission69/mission69_screenplay.json",
+    "scene_count": 4,
+    "duration_target_sec": 32
+  },
+  "B_character_dna": [
+    {
+      "character_code": "CHAR_M69_ADYA",
+      "name": "Adya (अद्या)",
+      "age": "24",
+      "appearance_anchor": "South Asian woman, dark wavy hair tied loosely, warm amber eyes, indigo handloom jacket with subtle brass geometric brooch, natural skin texture, calm determined expression.",
+      "voice_dna": "Warm Hindi/English mezzo-soprano, poised pacing, 145 wpm",
+      "continuity_lock": "Indigo jacket + brass brooch + solar compass held in right hand"
+    },
+    {
+      "character_code": "CHAR_M69_AARAV",
+      "name": "Aarav (आरव)",
+      "age": "26",
+      "appearance_anchor": "South Asian man, short neat dark hair, light stubble, charcoal linen overshirt over cream kurta tee, leather satchel strap across left shoulder.",
+      "voice_dna": "Grounded baritone, clear Hindi diction, warm optimism",
+      "continuity_lock": "Charcoal overshirt + satchel strap + notebook"
+    }
+  ],
+  "C_generated_assets": {
+    "technical_reel_mp4": {
+      "status": "LIVE_VERIFIED",
+      "honest_label": "TIER1_FFMPEG_TECHNICAL_PROOF_NOT_AI_GPU_VIDEO",
+      "mp4_path": "/app/applet/acceptance_evidence/mission69/adya_first_dawn_m69_tech_reel.mp4",
+      "srt_path": "/app/applet/acceptance_evidence/mission69/adya_first_dawn_m69.srt",
+      "storyboard_pngs": [
+        "/app/applet/acceptance_evidence/mission69/storyboard/scene_01_storyboard.png",
+        "/app/applet/acceptance_evidence/mission69/storyboard/scene_02_storyboard.png",
+        "/app/applet/acceptance_evidence/mission69/storyboard/scene_03_storyboard.png",
+        "/app/applet/acceptance_evidence/mission69/storyboard/scene_04_storyboard.png"
+      ],
+      "audio_stems": {
+        "ambient_wind_sfx_wav": "/app/applet/acceptance_evidence/mission69/audio_stems/stem_01_ambient_wind_sfx.wav",
+        "foley_chimes_sfx_wav": "/app/applet/acceptance_evidence/mission69/audio_stems/stem_02_foley_chimes_sfx.wav",
+        "score_d_major_wav": "/app/applet/acceptance_evidence/mission69/audio_stems/stem_03_score_d_major.wav"
+      },
+      "mixed_soundtrack_wav": "/app/applet/acceptance_evidence/mission69/audio_stems/mixed_soundtrack_48k.wav",
+      "tts_voice_status": "OWNER_SETUP_REQUIRED",
+      "tts_note": "No espeak/espeak-ng/pico2wave or GPU Kokoro TTS worker available on host; dialogue is carried by synchronized SRT/mov_text subtitles.",
+      "size_bytes": 1114685,
+      "sha256": "50b11f8a370f5484a896646f74c951025fbfb18ff0b190d58fe8906368a4e14b",
+      "note": "Valid H.264/AAC/mov_text MP4 assembled with real FFmpeg 4.4.2 from 4 storyboard PNG slates and 3 real synthesized audio stems (wind/surf SFX, brass chimes, D-major score). Does NOT claim AI GPU diffusion video or neural spoken TTS."
+    },
+    "subtitles_srt": "/app/applet/acceptance_evidence/mission69/adya_first_dawn_m69.srt",
+    "ai_gpu_clips": []
+  },
+  "D_ai_inference_logs": {
+    "status": "OWNER_SETUP_REQUIRED",
+    "genuine_ai_image_generated": false,
+    "genuine_ai_video_generated": false,
+    "genuine_neural_tts_generated": false,
+    "genuine_ai_music_generated": false,
+    "exact_blocker": "No NVIDIA GPU in this CPU-only container and TIER2_WORKER_URL / TIER2_WORKER_TOKEN / HF_TOKEN are not configured.",
+    "gpu_setup_requirements": {
+      "required_bundle": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+      "required_env_secrets": [
+        "TIER2_WORKER_URL",
+        "TIER2_WORKER_TOKEN",
+        "HF_TOKEN"
+      ],
+      "recommended_open_models": [
+        {
+          "role": "image",
+          "model": "black-forest-labs/FLUX.1-schnell",
+          "min_vram_gb": 12
+        },
+        {
+          "role": "video",
+          "model": "Lightricks/LTX-Video or Wan-AI/Wan2.1-T2V-1.3B",
+          "min_vram_gb": 12
+        },
+        {
+          "role": "voice_tts",
+          "model": "hexgrad/Kokoro-82M (Hindi/English)",
+          "min_vram_gb": 2
+        },
+        {
+          "role": "music",
+          "model": "facebook/musicgen-small",
+          "min_vram_gb": 6
+        }
+      ],
+      "budget_policy": "ZERO_COST_CAP (INR 0.00) — Hugging Face ZeroGPU free quota only, no paid APIs without Owner approval.",
+      "next_command_after_setup": "python3 tier2-cloud-worker/deploy/live_gpu_acceptance_probe.py"
+    },
+    "zero_fake_rule": "Refused to substitute placeholder images or procedural slates as AI-generated video."
+  },
+  "E_gpu_details": {
+    "present": false,
+    "reason": "nvidia-smi not installed (CPU-only host)"
+  },
+  "F_final_mp4": "/app/applet/acceptance_evidence/mission69/adya_first_dawn_m69_tech_reel.mp4",
+  "G_ffprobe_validation": {
+    "valid": true,
+    "checks": {
+      "container_valid": true,
+      "h264_video_stream": true,
+      "yuv420p_pixel_format": true,
+      "aac_audio_stream": true,
+      "subtitle_stream_present": true,
+      "resolution_1280x720": true,
+      "av_sync_within_200ms": true,
+      "full_decode_zero_errors": true,
+      "duration_ge_30s": true,
+      "video_duration_ge_30s": true,
+      "audio_duration_ge_30s": true
+    },
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "format_duration_sec": 32.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1280,
+    "height": 720,
+    "r_frame_rate": "24/1",
+    "nb_frames": 768,
+    "video_duration_sec": 32.0,
+    "audio_codec": "aac",
+    "audio_sample_rate": "48000",
+    "audio_channels": 2,
+    "audio_duration_sec": 32.0,
+    "subtitle_codec": "mov_text",
+    "av_sync_delta_sec": 0.0,
+    "mean_volume": "-22.2 dB",
+    "max_volume": "-8.4 dB",
+    "decode_errors": "",
+    "size_bytes": 1114685,
+    "sha256": "50b11f8a370f5484a896646f74c951025fbfb18ff0b190d58fe8906368a4e14b",
+    "raw_ffprobe_format": {
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration": "32.000000",
+      "size": "1114685",
+      "bit_rate": "278671"
+    }
+  },
+  "H_android_playback": {
+    "status": "BLOCKED",
+    "detail": "No physical Android device/emulator accessible inside cloud agent container; JVM/Robolectric tests are reported separately."
+  },
+  "I_gallery_export": {
+    "status": "OWNER_SETUP_REQUIRED",
+    "detail": "Requires real Android MediaStore runtime verification on device/emulator."
+  },
+  "J_environment_audit": {
+    "host_os": "Linux 4.19.0-gvisor (x86_64)",
+    "cpu_count": 4,
+    "python_version": "3.11.2",
+    "gpu_available": false,
+    "gpu_details": {
+      "present": false,
+      "reason": "nvidia-smi not installed (CPU-only host)"
+    },
+    "ffmpeg_available": true,
+    "ffmpeg_version": "ffmpeg version 4.4.2-0ubuntu0.22.04.1+esm17 Copyright (c) 2000-2021 the FFmpeg developers",
+    "ffprobe_available": true,
+    "has_libx264": true,
+    "has_aac": true,
+    "adb_binary_present": true,
+    "emulator_binary_present": false,
+    "python_packages": {
+      "PIL": false,
+      "numpy": false,
+      "torch": false,
+      "diffusers": false,
+      "transformers": false,
+      "scipy": false,
+      "soundfile": false,
+      "cv2": false,
+      "gradio": false,
+      "httpx": false,
+      "requests": false
+    },
+    "configured_secret_names": [],
+    "tier2_worker_configured": false,
+    "compute_plan": {
+      "target_duration_seconds": 32,
+      "resolution": "1280x720",
+      "fps": 24,
+      "shot_count": 4,
+      "seconds_per_shot": 8,
+      "estimated_vram_gb_ltx_video": 16,
+      "estimated_vram_gb_wan21_1_3b": 12,
+      "estimated_vram_gb_flux_schnell": 12,
+      "selected_zero_cost_strategy": "Hugging Face ZeroGPU Space (BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip) + Local FFmpeg/Media3 Assembly",
+      "authorized_budget_inr": 0.0
+    },
+    "super_crew_assignments": [
+      {
+        "dept": "DEPT_SC_01_EXEC_PROD",
+        "role": "Budget cap ₹0.00, governance & Mission 69 sign-off"
+      },
+      {
+        "dept": "DEPT_SC_03_STORY",
+        "role": "Original concept, 4-scene screenplay & continuity bible"
+      },
+      {
+        "dept": "DEPT_SC_04_DIALOGUE",
+        "role": "Hindi/English synchronized dialogue & SRT subtitles"
+      },
+      {
+        "dept": "DEPT_SC_05_CASTING",
+        "role": "Adya & Aarav Character DNA & visual appearance specs"
+      },
+      {
+        "dept": "DEPT_SC_06_CINEMATOGRAPHY",
+        "role": "Lens, dolly, lighting & framing directions"
+      },
+      {
+        "dept": "DEPT_SC_11_IMAGE_VIDEO_GEN",
+        "role": "ZeroGPU Flux/LTX/Wan2.1 inference (OWNER_SETUP_REQUIRED)"
+      },
+      {
+        "dept": "DEPT_SC_12_MUSIC",
+        "role": "Original harmonic theme bed & cue timing"
+      },
+      {
+        "dept": "DEPT_SC_15_EDIT_COLOR",
+        "role": "FFmpeg H.264/AAC assembly, fades & slate grading"
+      },
+      {
+        "dept": "DEPT_SC_17_QC_CONTINUITY",
+        "role": "FFprobe stream validation, decode & av-sync QC"
+      }
+    ]
+  },
+  "L_remaining_blockers": [
+    "OWNER_SETUP_REQUIRED: Deploy BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip to Hugging Face ZeroGPU and configure TIER2_WORKER_URL + TIER2_WORKER_TOKEN for genuine Flux/LTX-Video/Wan2.1 inference.",
+    "OWNER_SETUP_REQUIRED: Configure authorized Neural TTS / Music API or open-source GPU worker weights for character dialogue voice performances.",
+    "BLOCKED: No physical Android device or running emulator attached to this server-side container; Android MediaCodec/ExoPlayer/Gallery acceptance is separated into Robolectric/JVM tests vs real device pending."
+  ],
+  "M_actual_expenditure": {
+    "inr": 0.0,
+    "usd": 0.0,
+    "mode": "ZERO_COST_CAP"
+  }
+}

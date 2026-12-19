@@ -1,0 +1,110 @@
+{
+  "schema_version": "bikash_full_app_readiness_v1",
+  "generated_at_utc": "2026-12-19T09:03:48.810477+00:00",
+  "project": "BIKASH AI STUDIO \u2013 ADYA SUPREME CINEMA ENGINE",
+  "package_name": "com.aistudio.bikashcinema.kmp",
+  "owner": "Bikash Kumar Naik",
+  "preservation": {
+    "modules_preserved": "1-69",
+    "room_database_file": "core-database/src/main/java/com/example/data/local/CinemaAppDatabase.kt",
+    "room_database_version": 40,
+    "explicit_migrations_registered": "MIGRATION_5_6 through MIGRATION_39_40",
+    "legacy_note": "fallbackToDestructiveMigration() remains solely as a fallback for pre-v5 databases; v5->v40 migrations are non-destructive.",
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "paabxstreem_and_miss_u_too_x_isolation": "PRESERVED",
+    "zero_cost_cap_inr": 0.0,
+    "actual_expenditure_inr": 0.0
+  },
+  "security_and_policy_audit": {
+    "hardcoded_api_keys_found": 0,
+    "buildconfig_gemini_api_key_found": 0,
+    "unintended_todo_stubs_found": 0,
+    "broad_storage_permissions_requested": false,
+    "write_external_storage_max_sdk": 28,
+    "file_provider_exported": false,
+    "phase57_ci_bridge_debug_only": true,
+    "android_manifest_play_policy_status": "LIVE_VERIFIED"
+  },
+  "automated_test_results": {
+    "android_unit_and_robolectric_inside_firebase_emulators": {
+      "status": "AUTOMATED_TEST_PASSED",
+      "test_suites": 152,
+      "total_tests": 832,
+      "passed": 832,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "execution_env": "JVM + Robolectric + Firebase Auth/Firestore Emulators (NOT physical device)"
+    },
+    "firebase_firestore_security_rules": {
+      "status": "AUTOMATED_TEST_PASSED",
+      "passed": 76,
+      "failed": 0
+    },
+    "tier2_python_worker_and_media": {
+      "status": "AUTOMATED_TEST_PASSED",
+      "passed": 32,
+      "failed": 0
+    }
+  },
+  "artifacts": {
+    "debug_apk": {
+      "status": "LIVE_VERIFIED",
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 50572814,
+      "mb": 48.23,
+      "sha256": "49831f0c573ba6b141d5f1e7d465f02b315c833e37112cb67fd7fd95906065f4"
+    },
+    "mission69_technical_mp4": {
+      "status": "LIVE_VERIFIED",
+      "path": "acceptance_evidence/mission69/adya_first_dawn_m69_tech_reel.mp4",
+      "bytes": 1114685,
+      "sha256": "50b11f8a370f5484a896646f74c951025fbfb18ff0b190d58fe8906368a4e14b",
+      "ffprobe_checks_all_passed": true,
+      "note": "Technical storyboard/audio reel proof (H.264 1280x720 24fps, AAC 48kHz, mov_text, 32.0s). NOT AI GPU diffusion video."
+    },
+    "ott_hls_dash_local_package": {
+      "status": "LIVE_VERIFIED",
+      "file_count": 24,
+      "total_bytes": 2370859,
+      "hls_ffprobe_verified": true,
+      "hls_duration_sec": 32.0,
+      "hls_decode_rc": 0,
+      "dash_ffprobe_verified": true,
+      "dash_duration_sec": 32.0,
+      "dash_decode_rc": 0,
+      "hmac_token_checks_all_passed": true
+    },
+    "zerogpu_space_bundle": {
+      "path": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+      "bytes": 86991,
+      "sha256": "2b232c652ebd9af5ba0ad16e335e3a64c2e8cb3db4ad3096fa9f9d1fe84d8f56"
+    },
+    "clean_source_export_zip": {
+      "path": "BIKASH_AI_STUDIO_CLEAN_EXPORT.zip",
+      "bytes": 5664665,
+      "sha256": "ae7d0bd76595adf6f817f57561ba5db614991529a99cd662090efdf0e574d779"
+    }
+  },
+  "subsystem_statuses": {
+    "modules_1_to_69_android_architecture": "AUTOMATED_TEST_PASSED",
+    "room_v40_and_non_destructive_migrations": "AUTOMATED_TEST_PASSED",
+    "firebase_ai_logic_integration": "CONFIGURED",
+    "firebase_firestore_security_rules": "AUTOMATED_TEST_PASSED",
+    "local_ffmpeg_32s_mp4_pipeline": "LIVE_VERIFIED",
+    "local_ffmpeg_hls_dash_ott_packaging": "LIVE_VERIFIED",
+    "ott_hmac_playback_tokens": "LIVE_VERIFIED",
+    "robolectric_mp4_import_and_room_v40_save": "AUTOMATED_TEST_PASSED",
+    "robolectric_scoped_mediastore_export": "ROBOLECTRIC_SHADOW_MEDIASTORE_SAVED",
+    "live_gpu_ai_video_and_image_diffusion": "OWNER_SETUP_REQUIRED",
+    "neural_tts_dialogue_voice": "OWNER_SETUP_REQUIRED",
+    "external_cdn_drm_and_live_payments": "OWNER_SETUP_REQUIRED",
+    "physical_android_device_exoplayer_and_gallery": "BLOCKED"
+  },
+  "mission_69_genuine_ai_film_accepted": false,
+  "remaining_owner_setup_or_blockers": [
+    "Deploy Hugging Face ZeroGPU worker bundle and configure TIER2_WORKER_URL + TIER2_WORKER_AUTH_TOKENS via Secrets/Backend config for real AI GPU diffusion video & neural TTS.",
+    "Install APK on a real physical Android phone or KVM-enabled Android Emulator CI runner to verify hardware ExoPlayer playback, audio/video sync, and real Scoped MediaStore Gallery export.",
+    "Configure external CDN, DRM license server, and live payment gateway credentials before commercial global OTT launch."
+  ]
+}

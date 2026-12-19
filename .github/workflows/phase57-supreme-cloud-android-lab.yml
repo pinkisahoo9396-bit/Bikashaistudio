@@ -1,0 +1,627 @@
+name: Phase 57 Supreme Autonomous Cloud Android Lab & Continuous QA
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    # Daily Autonomous Full Regression (02:30 UTC — respects free CI quotas)
+    - cron: "30 2 * * *"
+    # Weekly Deep Security & Dependency Audit (Sundays 04:30 UTC)
+    - cron: "30 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      run_firebase_test_lab_free_tier:
+        description: "Dispatch Firebase Test Lab Spark free-tier physical device Robo test (5 physical/day quota, requires GCP_SA_KEY; ₹0.00 cap)"
+        required: false
+        default: "false"
+        type: boolean
+      ftl_device_model:
+        description: "Optional Firebase Test Lab physical device model ID (leave blank to auto-select available Google physical model)"
+        required: false
+        default: ""
+        type: string
+      ftl_device_api:
+        description: "Optional Firebase Test Lab Android API version for selected physical model (e.g. 33 or 34)"
+        required: false
+        default: ""
+        type: string
+      build_release_apk_if_signed:
+        description: "Attempt Release APK build only if Owner signing keystore secrets are configured"
+        required: false
+        default: "false"
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: phase57-cloud-android-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # JOB 1: Build Verification (Debug + Optional Signed Release APK) & Static Security
+  # ---------------------------------------------------------------------------
+  build-apk-and-security:
+    name: Build APK & Static Security / Play-Policy Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Restore debug keystore
+        run: |
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 --decode debug.keystore.base64 > debug.keystore
+          fi
+
+      - name: Static Secret & Play Policy Permission Audit
+        run: |
+          set -euo pipefail
+          if grep -rnE "AIza[0-9A-Za-z_-]{35}|sk-[0-9A-Za-z]{32,}" app/src/main/java core-database/src/main/java core-engines/src/main/java core-production/src/main/java feature-enterprise/src/main/java; then
+            echo "::error::Hardcoded secret pattern detected in Kotlin source!"
+            exit 1
+          fi
+          if grep -nE "READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_EXTERNAL_STORAGE" app/src/main/AndroidManifest.xml; then
+            echo "::error::Prohibited storage permission declared in AndroidManifest.xml!"
+            exit 1
+          fi
+          if grep -rnE "\.signInAnonymously\s*\(" app/src/main/java core-database/src/main/java core-engines/src/main/java core-production/src/main/java feature-enterprise/src/main/java | grep -vE "^[^:]+:[0-9]+:[[:space:]]*(//|\*)"; then
+            echo "::error::Anonymous auth call detected in Kotlin source!"
+            exit 1
+          fi
+          test -f app/google-services.json
+          test -f app/src/main/res/values/firebase_applet_config.xml
+          if grep -q "remixed-project-id" app/google-services.json; then
+            echo "::error::Placeholder remixed-project-id detected in app/google-services.json!"
+            exit 1
+          fi
+          echo "PASS: Zero hardcoded keys, zero prohibited manifest permissions, zero anonymous auth calls, valid Firebase config."
+
+      - name: Assemble Debug APK & Compute SHA-256
+        run: |
+          set -euo pipefail
+          ./gradlew :app:assembleDebug --max-workers=2 --stacktrace
+          mkdir -p qa57-build
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          SIZE=$(stat -c%s "$APK")
+          SHA=$(sha256sum "$APK" | awk '{print $1}')
+          cat <<EOF > qa57-build/apk-metadata.json
+          {
+            "applicationId": "com.aistudio.bikashcinema.kmp",
+            "debugApkStatus": "PASS",
+            "apkPath": "$APK",
+            "apkSizeBytes": $SIZE,
+            "apkSha256": "$SHA",
+            "gitSha": "${GITHUB_SHA}",
+            "actualCostInr": 0.0
+          }
+          EOF
+
+      - name: Build Signed Release APK (Only When Owner Signing Configured)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_release_apk_if_signed == true }}
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "::warning::OWNER_SETUP_REQUIRED — RELEASE_KEYSTORE_BASE64 secret not set; skipping release APK build."
+          else
+            ./gradlew :app:assembleRelease --max-workers=2 --stacktrace
+          fi
+
+      - name: Upload Phase 57 Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bikash-ai-studio-phase57-debug-apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            qa57-build/apk-metadata.json
+          if-no-files-found: error
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # JOB 2: Android Unit, Robolectric Multi-Device & Complete Regression Suite
+  # ---------------------------------------------------------------------------
+  android-unit-robolectric-regression:
+    name: Android Unit, Robolectric & Regression Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Restore debug keystore
+        run: |
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 --decode debug.keystore.base64 > debug.keystore
+          fi
+
+      - name: Run Phase 57, MovieHouse23, Tier 2, Phase 54/55/56 & AI CEO Regression Suites
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --tests "com.example.tier3.*" \
+            --tests "com.example.qa57.*" \
+            --tests "com.example.qa55.*" \
+            --tests "com.example.qa54.Phase54MultiDeviceAutonomousQaTest" \
+            --tests "com.example.moviehouse23.MovieHouse23ProductionEngineTest" \
+            --tests "com.example.tier2.Tier2CloudWorkerIntegrationTest" \
+            --tests "com.example.supremeceo42.*" \
+            --max-workers=2 \
+            --stacktrace
+
+      - name: Upload Android JUnit & HTML Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase57-android-test-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # JOB 3: Tier 2 Python Cloud Worker Unit Tests & Preflight Audit
+  # ---------------------------------------------------------------------------
+  python-cloud-worker-qa:
+    name: Python Cloud GPU Worker Tests & Preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Core FastAPI Worker Requirements
+        run: python3 -m pip install --upgrade pip && pip install -r tier2-cloud-worker/requirements.txt
+
+      - name: Run Tier 2 Python Test Suite & Tier 3.1.1 Preflight Readiness Audit
+        run: |
+          set -euo pipefail
+          mkdir -p qa57-python
+          python3 -m unittest discover -s tier2-cloud-worker/tests -v
+          python3 tier2-cloud-worker/deploy/startup_check.py > qa57-python/preflight-audit.json
+          python3 tier2-cloud-worker/deploy/tier311_setup_preflight.py > qa57-python/tier311-setup-preflight.json
+
+      - name: Upload Python Cloud Worker Audit Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase57-python-worker-audit
+          path: |
+            qa57-python/preflight-audit.json
+            qa57-python/tier311-setup-preflight.json
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # JOB 4: Firestore Security Rules Emulator Tests (₹0.00 Local Emulator)
+  # ---------------------------------------------------------------------------
+  firestore-security-rules-qa:
+    name: Firestore Security Rules Emulator Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20 & JDK 21
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Rules Test Dependencies & Firebase CLI
+        run: |
+          npm install --no-save @firebase/rules-unit-testing firebase-tools
+
+      - name: Run Full Firestore Security Rules Suite on Local Emulator
+        run: |
+          set -euo pipefail
+          npx firebase emulators:exec --only firestore --project demo-no-project \
+            'FIRESTORE_EMULATOR_HOST="127.0.0.1:8085" node --test firestore.test.js'
+
+  # ---------------------------------------------------------------------------
+  # JOB 5: Dependency Security Scan (OWASP / Gradle Verification)
+  # ---------------------------------------------------------------------------
+  dependency-security-scan:
+    name: Dependency Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Run OWASP Dependency Audit (Free Quota)
+        continue-on-error: true
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: ./gradlew auditTestDependencies --no-configuration-cache --stacktrace
+
+  # ---------------------------------------------------------------------------
+  # JOB 5B: Performance Benchmarks (CinemaEngine Throughput & Latency Gate)
+  # ---------------------------------------------------------------------------
+  performance-benchmarks:
+    name: CinemaEngine Performance Benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Run CinemaEngine Performance Benchmarks
+        run: |
+          set -euo pipefail
+          mkdir -p qa57-perf
+          ./gradlew :app:benchmarkCinemaEngine --max-workers=2 --console=plain | tee qa57-perf/benchmark-output.txt
+
+      - name: Upload Performance Benchmark Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase57-performance-benchmarks
+          path: qa57-perf/benchmark-output.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # JOB 6: Autonomous Cloud Android Emulator Matrix (10 Profiles + KVM Probe)
+  # ---------------------------------------------------------------------------
+  cloud-android-emulator-lab:
+    name: Android Lab (${{ matrix.label }} • API ${{ matrix.api_level }})
+    needs: build-apk-and-security
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - label: small-phone
+            api_level: 29
+            profile: pixel
+            wm_size: 720x1280
+            wm_density: 320
+            ram_mb: 2048
+            rotation: "0"
+            split_screen: "false"
+          - label: standard-phone
+            api_level: 33
+            profile: pixel_6
+            wm_size: 1080x2400
+            wm_density: 420
+            ram_mb: 4096
+            rotation: "0"
+            split_screen: "false"
+          - label: large-phone
+            api_level: 34
+            profile: pixel_7_pro
+            wm_size: 1440x2880
+            wm_density: 480
+            ram_mb: 4096
+            rotation: "0"
+            split_screen: "false"
+          - label: tablet-portrait
+            api_level: 33
+            profile: pixel_tablet
+            wm_size: 1600x2560
+            wm_density: 320
+            ram_mb: 4096
+            rotation: "0"
+            split_screen: "false"
+          - label: tablet-landscape
+            api_level: 34
+            profile: pixel_tablet
+            wm_size: 2560x1600
+            wm_density: 320
+            ram_mb: 4096
+            rotation: "1"
+            split_screen: "false"
+          - label: split-screen
+            api_level: 34
+            profile: pixel_tablet
+            wm_size: 2560x1600
+            wm_density: 320
+            ram_mb: 4096
+            rotation: "1"
+            split_screen: "true"
+          - label: low-memory-1536mb
+            api_level: 29
+            profile: pixel
+            wm_size: 480x800
+            wm_density: 160
+            ram_mb: 1536
+            rotation: "0"
+            split_screen: "false"
+          - label: high-density-xxxhdpi
+            api_level: 34
+            profile: pixel_7_pro
+            wm_size: 1440x3120
+            wm_density: 560
+            ram_mb: 4096
+            rotation: "0"
+            split_screen: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Phase 57 Debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: bikash-ai-studio-phase57-debug-apk
+          path: apk-artifact
+
+      - name: Probe KVM Hardware Virtualization (Honest Blocker Detection)
+        id: kvm
+        run: |
+          set -euo pipefail
+          OUT="qa57-lab/${{ matrix.label }}"
+          mkdir -p "$OUT"
+          KVM_OK="false"
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm || true
+            if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+              KVM_OK="true"
+            fi
+          fi
+          echo "available=$KVM_OK" >> "$GITHUB_OUTPUT"
+          echo "{\"profile\":\"${{ matrix.label }}\",\"api\":${{ matrix.api_level }},\"ramMb\":${{ matrix.ram_mb }},\"kvmAvailable\":$KVM_OK,\"status\":\"$([ "$KVM_OK" = "true" ] && echo PASS || echo BLOCKED)\"}" > "$OUT/kvm-status.json"
+
+      - name: Install APK, Launch, Capture Screenshots, MediaCodec & MediaStore Evidence
+        if: ${{ steps.kvm.outputs.available == 'true' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          ram-size: ${{ matrix.ram_mb }}M
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            OUT="qa57-lab/${{ matrix.label }}"
+            mkdir -p "$OUT"
+            adb logcat -c
+            adb shell wm size "${{ matrix.wm_size }}" || true
+            adb shell wm density "${{ matrix.wm_density }}" || true
+            adb shell settings put system accelerometer_rotation 0 || true
+            adb shell settings put system user_rotation "${{ matrix.rotation }}" || true
+
+            adb install -r apk-artifact/app-debug.apk
+            adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity \
+              --ez com.aistudio.bikashcinema.PHASE57_AUTO_RUN true > "$OUT/launch.txt"
+            sleep 6
+            adb exec-out screencap -p > "$OUT/launch.png" || true
+
+            # Wait up to 120s for the in-app Phase 57.1 autonomous QA + 30s MP4/ExoPlayer/Gallery run to write qa57_ci_evidence.json
+            EVIDENCE_READY="false"
+            for i in $(seq 1 24); do
+              if adb logcat -d | grep -q "PHASE57_CI_EVIDENCE_READY"; then
+                EVIDENCE_READY="true"
+                break
+              fi
+              sleep 5
+            done
+            echo "evidenceReady=$EVIDENCE_READY" > "$OUT/evidence-status.txt"
+            adb shell run-as com.aistudio.bikashcinema.kmp cat files/qa57_ci_evidence.json > "$OUT/qa57_ci_evidence.json" 2>/dev/null || true
+            adb shell run-as com.aistudio.bikashcinema.kmp cat files/tier321_first_film_acceptance.json > "$OUT/tier321_first_film_acceptance.json" 2>/dev/null || true
+            adb shell run-as com.aistudio.bikashcinema.kmp ls -la files/qa57_isolated_test_videos > "$OUT/qa57_mp4_files.txt" 2>/dev/null || true
+            adb exec-out screencap -p > "$OUT/post-qa-run.png" || true
+
+            # Lifecycle background/foreground recovery check
+            adb shell input keyevent 3 || true
+            sleep 2
+            adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity > "$OUT/resume-lifecycle.txt" || true
+            sleep 3
+
+            if [ "${{ matrix.split_screen }}" = "true" ]; then
+              adb shell wm size 1280x1600 || true
+              sleep 3
+              adb exec-out screencap -p > "$OUT/split-screen.png" || true
+              adb shell wm size "${{ matrix.wm_size }}" || true
+            fi
+
+            adb shell dumpsys media.codec | grep -E "video/avc|audio/mp4a-latm|c2\.android|OMX\." | head -n 80 > "$OUT/mediacodec.txt" || true
+            adb shell content query --uri content://media/external/video/media --projection _id:_display_name:relative_path > "$OUT/mediastore.txt" 2>&1 || true
+            adb shell dumpsys meminfo com.aistudio.bikashcinema.kmp > "$OUT/meminfo.txt" || true
+
+            adb logcat -d -t 800 | sed -E \
+              -e 's/AIza[0-9A-Za-z_-]{35}/[REDACTED_API_KEY]/g' \
+              -e 's/sk-[0-9A-Za-z]{20,}/[REDACTED_SECRET_KEY]/g' \
+              -e 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED_TOKEN]/gi' > "$OUT/logcat-redacted.txt" || true
+
+            if grep -q "FATAL EXCEPTION" "$OUT/logcat-redacted.txt"; then
+              echo "::error::Fatal exception detected on ${{ matrix.label }}"
+              exit 1
+            fi
+
+      - name: Upload Emulator Evidence & Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase57-emulator-${{ matrix.label }}-api${{ matrix.api_level }}
+          path: qa57-lab/${{ matrix.label }}/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # JOB 7: Optional Firebase Test Lab Spark Free Physical Device (₹0.00 Cap)
+  # ---------------------------------------------------------------------------
+  firebase-test-lab-free-tier:
+    name: Firebase Test Lab Physical Device (Spark Free Quota ₹0.00)
+    needs: build-apk-and-security
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_firebase_test_lab_free_tier == true }}
+
+    steps:
+      - name: Download Phase 57 Debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: bikash-ai-studio-phase57-debug-apk
+          path: apk-artifact
+
+      - name: Verify Authorized GCP_SA_KEY Secret
+        id: auth_check
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          if [ -z "$GCP_SA_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::OWNER_SETUP_REQUIRED — Configure GCP_SA_KEY to run Spark free-tier physical device tests (5/day, ₹0.00)."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Authenticate & Run Physical Device Robo Test
+        if: ${{ steps.auth_check.outputs.configured == 'true' }}
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup gcloud CLI
+        if: ${{ steps.auth_check.outputs.configured == 'true' }}
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Verify Available Physical Devices & Spark Free Quota (5 Physical + 10 Virtual / Day, ₹0.00)
+        if: ${{ steps.auth_check.outputs.configured == 'true' }}
+        id: ftl_device
+        run: |
+          set -euo pipefail
+          mkdir -p qa57-ftl
+          # Minimal least-privilege IAM required for GCP_SA_KEY:
+          #   1. roles/cloudtestservice.testAdmin (Firebase Test Lab execution)
+          #   2. roles/storage.objectAdmin scoped strictly to the Test Lab results bucket
+          # Never share or commit JSON keys; store strictly in GitHub Repository Secrets.
+          gcloud firebase test android models list --filter="make=Google AND form=PHYSICAL" > qa57-ftl/available-physical-models.txt
+          cat qa57-ftl/available-physical-models.txt
+          MODEL="${{ inputs.ftl_device_model }}"
+          API="${{ inputs.ftl_device_api }}"
+          if [ -z "$MODEL" ]; then
+            MODEL=$(gcloud firebase test android models list --filter="make=Google AND form=PHYSICAL" --format="value(id)" | head -n 1)
+          fi
+          if [ -z "$API" ]; then
+            API=$(gcloud firebase test android models describe "$MODEL" --format="value(supportedVersionIds)" | tr ';' '\n' | tail -n 1)
+          fi
+          echo "model=$MODEL" >> "$GITHUB_OUTPUT"
+          echo "api=$API" >> "$GITHUB_OUTPUT"
+          echo "Selected authorized physical device: model=$MODEL api=$API"
+
+      - name: Dispatch Spark Free Physical Device Robo Run
+        if: ${{ steps.auth_check.outputs.configured == 'true' }}
+        run: |
+          set -euo pipefail
+          test -f apk-artifact/app-debug.apk
+          sha256sum apk-artifact/app-debug.apk > qa57-ftl/apk-sha256.txt
+          gcloud firebase test android run \
+            --project="${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}" \
+            --type=robo \
+            --app=apk-artifact/app-debug.apk \
+            --device="model=${{ steps.ftl_device.outputs.model }},version=${{ steps.ftl_device.outputs.api }},locale=en,orientation=portrait" \
+            --timeout=3m \
+            --record-video \
+            --no-performance-metrics | tee qa57-ftl/ftl-run-output.txt
+
+      - name: Upload Firebase Test Lab Physical Device Evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase57-firebase-test-lab-physical-evidence
+          path: qa57-ftl/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # JOB 8: Honest Executive Phase 57 QA Summary
+  # ---------------------------------------------------------------------------
+  phase57-executive-summary:
+    name: Publish Phase 57 Honest QA Summary
+    needs:
+      - build-apk-and-security
+      - android-unit-robolectric-regression
+      - python-cloud-worker-qa
+      - firestore-security-rules-qa
+      - dependency-security-scan
+      - performance-benchmarks
+      - cloud-android-emulator-lab
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Write Phase 57.1 Honest Summary Table
+        run: |
+          {
+            echo "## BIKASH AI STUDIO — Tier 3.1.1 & Phase 57 Supreme Cloud Android Lab Summary (₹0.00 Cap)"
+            echo ""
+            echo "| Verification Track | Environment Type | CI Result |"
+            echo "| :--- | :--- | :--- |"
+            echo "| Debug APK Build, Firebase Config & Static Security Scan | Ubuntu CI Runner | \`${{ needs.build-apk-and-security.result }}\` |"
+            echo "| Android Unit, Robolectric, Tier 3/3.1/3.1.1 & Multi-Device Regression | Headless JVM / Robolectric | \`${{ needs.android-unit-robolectric-regression.result }}\` |"
+            echo "| Tier 2 Python Cloud Worker & Tier 3.1.1 Preflight | Python CI Runner | \`${{ needs.python-cloud-worker-qa.result }}\` |"
+            echo "| Firestore Security Rules Emulator (72+ Tests) | Local Firestore Emulator | \`${{ needs.firestore-security-rules-qa.result }}\` |"
+            echo "| Dependency Security Audit | Ubuntu CI Runner | \`${{ needs.dependency-security-scan.result }}\` |"
+            echo "| CinemaEngine Performance Benchmarks | Headless JVM | \`${{ needs.performance-benchmarks.result }}\` |"
+            echo "| Cloud Android Emulator Matrix (8 KVM Profiles: APK, Google Sign-In hook, MediaCodec 30s MP4, ExoPlayer, Gallery) | **ANDROID EMULATOR (KVM)** | \`${{ needs.cloud-android-emulator-lab.result }}\` |"
+            echo "| Firebase Test Lab Physical Device (Spark Free 5/day, requires \`GCP_SA_KEY\`) | **PHYSICAL ANDROID DEVICE** | \`OWNER_SETUP_REQUIRED\` (manual dispatch Job 7) |"
+            echo "| Actual Cloud Spend | Strict ₹0.00 Cap | \`₹0.00\` (Free authorized CI quotas only) |"
+          } >> "$GITHUB_STEP_SUMMARY"

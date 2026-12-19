@@ -1,0 +1,132 @@
+{
+  "schema_version": "mission69_phase2_gpu_acceptance_v1",
+  "generated_at_utc": "2026-12-19T09:21:38.057218+00:00",
+  "project": "BIKASH AI STUDIO \u2013 ADYA SUPREME CINEMA ENGINE",
+  "package_name": "com.aistudio.bikashcinema.kmp",
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "room_database_version": 40,
+  "modules_preserved": "1-69",
+  "zero_cost_cap_inr": 0.0,
+  "actual_expenditure_inr": 0.0,
+  "tasks": {
+    "task_1_deployment_readiness": {
+      "status": "DEPLOYMENT_READY",
+      "gradio_sdk_version": "5.9.1",
+      "python_version": "3.11",
+      "packages_txt_bundled": [
+        "espeak-ng",
+        "ffmpeg"
+      ],
+      "kokoro_dependencies": [
+        "kokoro>=0.9.2",
+        "misaki[en]>=0.9.2",
+        "soundfile>=0.12.1",
+        "espeak-ng"
+      ],
+      "wan_2_1_1_3b_text_to_video_only": true,
+      "models_licensing_and_vram": [
+        {
+          "model": "black-forest-labs/FLUX.1-schnell",
+          "license": "Apache-2.0",
+          "min_vram_mb": 12000,
+          "mode": "T2I"
+        },
+        {
+          "model": "Lightricks/LTX-Video",
+          "license": "LTXV Open Weights License",
+          "min_vram_mb": 12000,
+          "mode": "T2V/I2V"
+        },
+        {
+          "model": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+          "license": "Apache-2.0",
+          "min_vram_mb": 10000,
+          "mode": "T2V-only"
+        },
+        {
+          "model": "hexgrad/Kokoro-82M",
+          "license": "Apache-2.0",
+          "min_vram_mb": 2048,
+          "mode": "Neural TTS (EN/HI native, OR fallback)"
+        },
+        {
+          "model": "TMElyralab/MuseTalk",
+          "license": "MIT",
+          "min_vram_mb": 8000,
+          "mode": "Consent-gated Lip-Sync"
+        }
+      ]
+    },
+    "task_2_owner_setup_assistant": {
+      "status": "DEPLOYMENT_READY",
+      "file": "app/src/main/java/com/example/tier3/setup/Tier311OwnerSetupAssistantEngine.kt",
+      "tests_passed": "6/6 (Tier311OwnerSetupAssistantTest)",
+      "secrets_exposed_in_apk_or_logs": false,
+      "missing_owner_actions": [
+        "Create free Hugging Face account & Gradio ZeroGPU Space (no credit card).",
+        "Upload BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip contents (including README.md, requirements.txt, packages.txt, app.py, deploy/, tier2_worker/).",
+        "Set TIER2_WORKER_AUTH_TOKENS (>=32 chars) and optional HF_TOKEN in Hugging Face Space Secrets.",
+        "Save the Space Direct URL as TIER2_WORKER_URL + Bearer token inside Tier 2 GPU Control Center / Encrypted Vault.",
+        "Execute live_gpu_acceptance_probe.py (or in-app Probe GPU + Verify Live GPU)."
+      ]
+    },
+    "task_3_real_gpu_inference": {
+      "status": "OWNER_SETUP_REQUIRED",
+      "gpu_model": "NONE",
+      "vram_total_mb": 0,
+      "image_status": "OWNER_SETUP_REQUIRED",
+      "video_status": "OWNER_SETUP_REQUIRED",
+      "voice_status": "OWNER_SETUP_REQUIRED",
+      "blocker": "OWNER_SETUP_REQUIRED: Set TIER2_WORKER_URL (https://...) and TIER2_WORKER_AUTH_TOKENS (>=16 chars)."
+    },
+    "task_4_provenance": {
+      "status": "DEPLOYMENT_READY",
+      "fields_persisted_per_job": [
+        "model_id",
+        "hf_repo",
+        "model_revision",
+        "model_license",
+        "inference_provider",
+        "job_id",
+        "timestamp_utc",
+        "gpu_info",
+        "input_prompt_hash",
+        "output_sha256",
+        "generation_status",
+        "error_message",
+        "cost_inr"
+      ],
+      "persistent_queue_and_sidecar": "tier2_jobs_queue.json + artifacts/<job_id>/provenance.json"
+    },
+    "task_5_automated_verification": {
+      "python_tests": "33/33 OK",
+      "android_owner_setup_tests": "6/6 PASSED (full suite previously 832/832 PASSED)",
+      "firestore_rules_tests": "76/76 PASSED",
+      "compile_applet": "BUILD SUCCEEDED",
+      "ffmpeg_decode_hook_in_probe": true,
+      "placeholder_or_synthetic_success_used": false
+    },
+    "task_6_cost_control": {
+      "zero_cost_cap_inr": 0.0,
+      "actual_expenditure_inr": 0.0,
+      "paid_gpu_activated": false,
+      "status": "PAUSED_AWAITING_FREE_ZEROGPU_DEPLOYMENT"
+    }
+  },
+  "artifacts": {
+    "zerogpu_bundle": {
+      "path": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+      "bytes": 91108,
+      "entries": 34,
+      "sha256": "4926220adb15f839d063c2e57e6988e4993a6bb067e04cdd668c8d05ab4da92b"
+    },
+    "clean_export_zip": {
+      "path": "BIKASH_AI_STUDIO_CLEAN_EXPORT.zip",
+      "bytes": 5672831,
+      "entries": 836,
+      "sha256": "81a489d9db682355c62876960e02b15b3f54779042647e55a548a39ca362255f"
+    }
+  },
+  "final_status": "OWNER_SETUP_REQUIRED",
+  "mission_69_genuine_ai_film_accepted": false
+}

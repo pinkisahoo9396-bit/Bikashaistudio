@@ -1,0 +1,14 @@
+{
+  "schema_version": "mission69_gallery_export_v1",
+  "generated_at_utc": "2026-12-19T13:36:38Z",
+  "generated_by": "mission69_auto_activator.py",
+  "status": "BLOCKED",
+  "integration_status": "AUTOMATED_TEST_PASSED",
+  "play_policy_compliant_scoped_storage": true,
+  "robolectric_shadow_mediastore_test": {
+    "status": "ROBOLECTRIC_SHADOW_MEDIASTORE_SAVED",
+    "scoped_mediastore_zero_broad_perms": true,
+    "detail": "uri=content://media/external_primary/video/media/1, rel=Movies/BikashAIStudio/BikashAIStudio_M69_TechProof_32s.mp4"
+  },
+  "blocker": "No physical Android Scoped MediaStore Gallery export report provided."
+}

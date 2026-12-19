@@ -1,0 +1,19 @@
+{
+  "schema_version": "mission69_live_gpu_inference_v1",
+  "generated_at_utc": "2026-12-19T13:36:38Z",
+  "generated_by": "mission69_auto_activator.py",
+  "status": "OWNER_SETUP_REQUIRED",
+  "source": "http_zerogpu_probe",
+  "probe_exit_code": 2,
+  "probe_evidence_file": "acceptance_evidence/mission69/tier323_live_gpu_evidence.json",
+  "preferred_video_model": "wan_2_1_1_3b",
+  "gpu_verified": false,
+  "gpu_name": "NONE",
+  "vram_total_mb": 0,
+  "vram_free_mb": 0,
+  "model_provenance": [],
+  "model_loading_errors": [],
+  "blocker": "OWNER_SETUP_REQUIRED: Set TIER2_WORKER_URL (https://...) and TIER2_WORKER_AUTH_TOKENS (>=16 chars).",
+  "budget_cap_inr": 0.0,
+  "actual_cost_inr": 0.0
+}

@@ -1,0 +1,261 @@
+name: Phase 54.3 Autonomous Multi-Device QA & Device Farm
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      run_firebase_test_lab_free_tier:
+        description: "Run Firebase Test Lab Spark free-tier physical device Robo test (requires GCP_SA_KEY secret; ₹0 paid spend)"
+        required: false
+        default: "false"
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: phase54-multi-device-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # JOB 1: Cloud JVM / Robolectric Multi-Device Matrix + Debug APK Artifact
+  # ---------------------------------------------------------------------------
+  cloud-jvm-multi-device-matrix:
+    name: Cloud JVM Multi-Device Form-Factor, API & Pipeline Matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Restore debug keystore
+        run: |
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 --decode debug.keystore.base64 > debug.keystore
+          fi
+
+      - name: Run Phase 54.3 Multi-Device Robolectric & Tier 1 Verification Tests
+        run: |
+          gradle :app:testDebugUnitTest \
+            --tests "com.example.qa54.Phase54MultiDeviceAutonomousQaTest" \
+            --tests "com.example.orchestrator25.Tier1RealDeviceVerificationTest" \
+            --tests "com.example.orchestrator25.Tier1FreeOneClickMovieTest" \
+            --max-workers=2 \
+            --stacktrace
+
+      - name: Assemble Debug APK (app-debug.apk)
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Upload Downloadable Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bikash-ai-studio-debug-apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/output-metadata.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Multi-Device JVM Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase54-jvm-multi-device-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # JOB 2: Automated Android Emulator Matrix (Phone, Small Phone, Tablet)
+  # Runs on free GitHub Actions Ubuntu runners with hardware-accelerated KVM
+  # ---------------------------------------------------------------------------
+  android-emulator-matrix:
+    name: Emulator (${{ matrix.device_label }} • API ${{ matrix.api_level }})
+    needs: cloud-jvm-multi-device-matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device_label: small-phone
+            api_level: 29
+            profile: pixel
+            target: google_apis
+          - device_label: standard-phone
+            api_level: 33
+            profile: pixel_6
+            target: google_apis
+          - device_label: tablet-landscape
+            api_level: 34
+            profile: pixel_tablet
+            target: google_apis
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Built Debug APK Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bikash-ai-studio-debug-apk
+          path: apk-artifact
+
+      - name: Probe KVM Capability on Ubuntu Runner (Never Assume KVM)
+        id: kvm_probe
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts/${{ matrix.device_label }}
+          KVM_OK="false"
+          if [ -e /dev/kvm ]; then
+            if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+              echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null || true
+              sudo udevadm control --reload-rules || true
+              sudo udevadm trigger --name-match=kvm || true
+              sudo chmod 666 /dev/kvm || true
+            fi
+            if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+              KVM_OK="true"
+            fi
+          fi
+          echo "kvm_available=$KVM_OK" >> "$GITHUB_OUTPUT"
+          if [ "$KVM_OK" != "true" ]; then
+            echo "BLOCKED: /dev/kvm unavailable on runner" > qa-artifacts/${{ matrix.device_label }}/kvm-blocker.txt
+            echo "::warning::BLOCKED — /dev/kvm unavailable on runner for ${{ matrix.device_label }}"
+          fi
+
+      - name: Boot Android Emulator, Install APK, Inspect MediaCodec & Verify Launch
+        if: ${{ steps.kvm_probe.outputs.kvm_available == 'true' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api_level }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            mkdir -p qa-artifacts/${{ matrix.device_label }}
+            adb logcat -c
+            adb install -r apk-artifact/app-debug.apk
+            adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity
+            sleep 8
+            adb shell dumpsys media.codec | grep -E "video/avc|audio/mp4a-latm|c2\.android|OMX\." | head -n 60 > qa-artifacts/${{ matrix.device_label }}/mediacodec.txt || true
+            adb shell dumpsys meminfo com.aistudio.bikashcinema.kmp > qa-artifacts/${{ matrix.device_label }}/meminfo.txt || true
+            adb exec-out screencap -p > qa-artifacts/${{ matrix.device_label }}/launch-screen.png || true
+            adb logcat -d -t 400 | sed -E \
+              -e 's/AIza[0-9A-Za-z_-]{35}/[REDACTED_API_KEY]/g' \
+              -e 's/sk-[0-9A-Za-z]{20,}/[REDACTED_SECRET_KEY]/g' \
+              -e 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED_TOKEN]/gi' \
+              > qa-artifacts/${{ matrix.device_label }}/logcat.txt || true
+            if grep -q "FATAL EXCEPTION" qa-artifacts/${{ matrix.device_label }}/logcat.txt; then
+              echo "::error::Fatal crash detected on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
+              exit 1
+            fi
+
+      - name: Upload Emulator Screenshots, MediaCodec & Crash Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-qa-${{ matrix.device_label }}-api${{ matrix.api_level }}
+          path: qa-artifacts/${{ matrix.device_label }}/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # JOB 3: Cloud Physical Device Farm (Firebase Test Lab Robo — Spark Free Quota)
+  # Zero paid spend: executes ONLY when GCP_SA_KEY secret is explicitly configured
+  # ---------------------------------------------------------------------------
+  firebase-test-lab-cloud-physical:
+    name: Firebase Test Lab Cloud Physical Device (Spark Free Quota ₹0)
+    needs: cloud-jvm-multi-device-matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_firebase_test_lab_free_tier == true }}
+
+    steps:
+      - name: Download Built Debug APK Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bikash-ai-studio-debug-apk
+          path: apk-artifact
+
+      - name: Verify Authorized Firebase Test Lab Free-Tier Secret
+        id: check_ftl_secret
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          if [ -z "$GCP_SA_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::BLOCKED — GCP_SA_KEY secret not configured. Configure Firebase service account to run Spark free-tier physical device Robo tests (5 physical + 10 virtual runs/day, ₹0)."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "project_id=${FIREBASE_PROJECT_ID:-gen-lang-client-0423243904}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Authenticate Google Cloud CLI
+        if: ${{ steps.check_ftl_secret.outputs.configured == 'true' }}
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Google Cloud SDK
+        if: ${{ steps.check_ftl_secret.outputs.configured == 'true' }}
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Run Firebase Test Lab Robo Test on Real Physical Phone (Free Tier Only)
+        if: ${{ steps.check_ftl_secret.outputs.configured == 'true' }}
+        run: |
+          gcloud firebase test android run \
+            --project="${{ steps.check_ftl_secret.outputs.project_id }}" \
+            --type=robo \
+            --app=apk-artifact/app-debug.apk \
+            --device=model=redfin,version=30,locale=en,orientation=portrait \
+            --timeout=3m \
+            --record-video \
+            --no-performance-metrics
+
+  # ---------------------------------------------------------------------------
+  # JOB 4: Master Autonomous QA Summary & Failure Classification
+  # ---------------------------------------------------------------------------
+  autonomous-qa-summary:
+    name: Publish Phase 54.3 Master QA Matrix Summary
+    needs: [cloud-jvm-multi-device-matrix, android-emulator-matrix]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write GitHub Actions Step Summary
+        run: |
+          {
+            echo "## Phase 54.3 — Autonomous Multi-Device QA Summary (₹0 Budget Cap)"
+            echo ""
+            echo "| Verification Layer | Outcome |"
+            echo "| :--- | :--- |"
+            echo "| Cloud JVM / Robolectric Multi-Device Matrix | \`${{ needs.cloud-jvm-multi-device-matrix.result }}\` |"
+            echo "| Android Emulator Matrix (Small Phone, Phone, Tablet) | \`${{ needs.android-emulator-matrix.result }}\` |"
+            echo "| Cloud Physical Device (Firebase Test Lab Spark Free Tier) | Dispatch via manual workflow with \`GCP_SA_KEY\` |"
+            echo "| Native Desktop Browser APK Execution | \`NOT SUPPORTED\` (Native Android APK) |"
+          } >> "$GITHUB_STEP_SUMMARY"

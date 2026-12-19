@@ -1,0 +1,905 @@
+name: CinemaEngine CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-cinema-engine:
+    name: Run testCinemaEngine, JaCoCo, Badge, Benchmarks & PITest
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Gradle dependencies and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-9.3.1-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-9.3.1-
+            ${{ runner.os }}-gradle-
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+          cache-disabled: true
+
+      - name: Restore debug keystore for Gradle signing config
+        run: |
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 --decode debug.keystore.base64 > debug.keystore
+          fi
+
+      - name: Delete stale CI report artifacts older than 7 days
+        run: gradle deleteStaleCIArtifacts -PstaleArtifactMaxAgeDays=7 --stacktrace
+
+      - name: Clean stale CI report and benchmark artifacts
+        run: gradle cleanCIArtifacts --stacktrace
+
+      - name: Clear Gradle caches for test-related dependencies
+        run: gradle clearTestDependencyCaches --stacktrace
+
+      - name: Clean app intermediates and generated sources for build purity
+        run: gradle cleanDependencyCache --stacktrace
+
+      - name: Run testCinemaEngine unit tests
+        id: test_cinema_engine
+        run: |
+          gradle :app:testCinemaEngine \
+            --refresh-dependencies \
+            --stacktrace \
+            -PcinemaEngineMaxParallelForks=2 \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"
+
+      - name: Generate JaCoCo CinemaEngine coverage report
+        if: success()
+        run: |
+          gradle :app:jacocoCinemaEngineReport \
+            --stacktrace \
+            -PcinemaEngineMaxParallelForks=2 \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"
+
+      - name: Generate CinemaEngine coverage SVG badge
+        id: generate_coverage_badge
+        if: success()
+        run: |
+          gradle :app:generateCoverageBadge \
+            --stacktrace \
+            -PcinemaEngineMaxParallelForks=2 \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"
+
+      - name: Archive CinemaEngine test HTML & XML reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-cinema-engine-report
+          path: |
+            app/build/reports/tests/testCinemaEngine/
+            app/build/test-results/testCinemaEngine/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Archive JaCoCo CinemaEngine HTML coverage report
+        id: upload_jacoco_html
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-cinema-engine-html-report
+          path: app/build/reports/jacoco/jacocoCinemaEngineReport/html/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Archive JaCoCo CinemaEngine XML & CSV coverage data
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-cinema-engine-coverage-data
+          path: |
+            app/build/reports/jacoco/jacocoCinemaEngineReport/jacocoCinemaEngineReport.xml
+            app/build/reports/jacoco/jacocoCinemaEngineReport/jacocoCinemaEngineReport.csv
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload CinemaEngine coverage SVG badge artifact
+        id: upload_coverage_badge
+        if: ${{ success() && steps.generate_coverage_badge.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinema-engine-coverage-badge
+          path: docs/badges/cinema-engine-coverage.svg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Post CinemaEngine coverage badge comment on Pull Request
+        if: ${{ github.event_name == 'pull_request' && success() && steps.generate_coverage_badge.outcome == 'success' }}
+        uses: actions/github-script@v7
+        env:
+          BADGE_ARTIFACT_URL: ${{ steps.upload_coverage_badge.outputs.artifact-url }}
+          JACOCO_ARTIFACT_URL: ${{ steps.upload_jacoco_html.outputs.artifact-url }}
+        with:
+          script: |
+            const fs = require('fs');
+            const badgePath = 'docs/badges/cinema-engine-coverage.svg';
+            if (!fs.existsSync(badgePath)) {
+              core.setFailed(`Generated coverage badge not found at ${badgePath}`);
+              return;
+            }
+
+            const svgContent = fs.readFileSync(badgePath, 'utf8').trim();
+            const titleMatch = svgContent.match(/<title>([^<]+)<\/title>/i);
+            const ariaMatch = svgContent.match(/aria-label="([^"]+)"/i);
+            const summaryText = (titleMatch?.[1] || ariaMatch?.[1] || 'CinemaEngine line coverage: N/A').trim();
+
+            const pctMatch = summaryText.match(/(\d+(?:\.\d+)?%)/);
+            const coveragePct = pctMatch ? pctMatch[1] : 'N/A';
+
+            const colorMatch = svgContent.match(/<rect\s+x="[^"]+"\s+width="[^"]+"\s+height="20"\s+fill="#([0-9a-fA-F]{3,6})"/i);
+            const badgeColor = colorMatch ? colorMatch[1] : '97ca00';
+
+            const encodedLabel = encodeURIComponent('CinemaEngine line coverage').replace(/-/g, '--').replace(/_/g, '__');
+            const encodedValue = encodeURIComponent(coveragePct).replace(/-/g, '--').replace(/_/g, '__');
+            const shieldsUrl = `https://img.shields.io/badge/${encodedLabel}-${encodedValue}-${badgeColor}`;
+
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const badgeArtifactUrl = process.env.BADGE_ARTIFACT_URL || runUrl;
+            const jacocoArtifactUrl = process.env.JACOCO_ARTIFACT_URL || runUrl;
+
+            const marker = '<!-- cinema-engine-coverage-badge -->';
+            const body = [
+              marker,
+              '### CinemaEngine Line Coverage',
+              '',
+              `[![${summaryText}](${shieldsUrl})](${jacocoArtifactUrl})`,
+              '',
+              `- **Total Line Coverage:** \`${coveragePct}\``,
+              `- **Generated SVG Badge Artifact:** [\`cinema-engine-coverage.svg\`](${badgeArtifactUrl})`,
+              `- **JaCoCo HTML Coverage Report:** [View Workflow Artifact](${jacocoArtifactUrl})`,
+              '',
+              '<details>',
+              '<summary>Generated <code>docs/badges/cinema-engine-coverage.svg</code></summary>',
+              '',
+              '```xml',
+              svgContent,
+              '```',
+              '',
+              '</details>',
+            ].join('\n');
+
+            const issueNumber = context.payload.pull_request?.number;
+            if (!issueNumber) {
+              core.warning('No pull request number found in workflow context; skipping coverage comment.');
+              return;
+            }
+
+            try {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                per_page: 100,
+              });
+
+              const existing = comments.find(
+                (comment) =>
+                  comment.user?.type === 'Bot' &&
+                  typeof comment.body === 'string' &&
+                  comment.body.includes(marker)
+              );
+
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: existing.id,
+                  body,
+                });
+                core.info(`Updated existing CinemaEngine coverage comment #${existing.id} on PR #${issueNumber}.`);
+              } else {
+                const created = await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  body,
+                });
+                core.info(`Posted CinemaEngine coverage comment #${created.data.id} on PR #${issueNumber}.`);
+              }
+            } catch (error) {
+              if (error && error.status === 403) {
+                core.warning('Skipping PR coverage comment due to read-only token permissions (e.g., fork pull request).');
+              } else {
+                throw error;
+              }
+            }
+
+      - name: Run benchmarkCinemaEngine performance suite
+        id: benchmark_cinema_engine
+        if: success()
+        run: |
+          gradle :app:benchmarkCinemaEngine \
+            --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"
+
+      - name: Archive CinemaEngine performance benchmark JSON artifact
+        id: upload_benchmark_json
+        if: ${{ !cancelled() && (steps.benchmark_cinema_engine.outcome == 'success' || steps.benchmark_cinema_engine.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinema-engine-benchmark-json
+          path: app/build/reports/benchmarks/cinema-engine-benchmark.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Post CinemaEngine benchmark summary comment on Pull Request
+        if: ${{ github.event_name == 'pull_request' && !cancelled() && (steps.benchmark_cinema_engine.outcome == 'success' || steps.benchmark_cinema_engine.outcome == 'failure') }}
+        uses: actions/github-script@v7
+        env:
+          BENCHMARK_ARTIFACT_URL: ${{ steps.upload_benchmark_json.outputs.artifact-url }}
+        with:
+          script: |
+            const fs = require('fs');
+            const os = require('os');
+            const path = require('path');
+            const { execFileSync } = require('child_process');
+
+            const benchmarkPath = 'app/build/reports/benchmarks/cinema-engine-benchmark.json';
+            if (!fs.existsSync(benchmarkPath)) {
+              core.warning(`Benchmark JSON not found at ${benchmarkPath}; skipping PR performance comment.`);
+              return;
+            }
+
+            const currentReport = JSON.parse(fs.readFileSync(benchmarkPath, 'utf8'));
+            const currentBenchmarks = Array.isArray(currentReport.benchmarks) ? currentReport.benchmarks : [];
+            if (currentBenchmarks.length === 0) {
+              core.warning('Benchmark JSON contains no benchmark entries; skipping PR performance comment.');
+              return;
+            }
+
+            const baseBranch = context.payload.pull_request?.base?.ref || 'main';
+            let baselineReport = null;
+            let baselineRunUrl = null;
+            let baselineShaShort = null;
+
+            try {
+              const runsResp = await github.rest.actions.listWorkflowRuns({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'ci.yml',
+                branch: baseBranch,
+                status: 'completed',
+                per_page: 10,
+              });
+
+              const candidateRuns = (runsResp.data.workflow_runs || []).filter(
+                (run) => run.id !== context.runId && run.conclusion === 'success'
+              );
+
+              for (const run of candidateRuns) {
+                const artifactsResp = await github.rest.actions.listWorkflowRunArtifacts({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  run_id: run.id,
+                  per_page: 50,
+                });
+
+                const baselineArtifact = (artifactsResp.data.artifacts || []).find(
+                  (artifact) => artifact.name === 'cinema-engine-benchmark-json' && !artifact.expired
+                );
+
+                if (baselineArtifact) {
+                  const downloadResp = await github.rest.actions.downloadArtifact({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    artifact_id: baselineArtifact.id,
+                    archive_format: 'zip',
+                  });
+
+                  const tmpZip = path.join(os.tmpdir(), `baseline-benchmark-${baselineArtifact.id}.zip`);
+                  try {
+                    fs.writeFileSync(tmpZip, Buffer.from(downloadResp.data));
+                    const baselineJsonText = execFileSync(
+                      'unzip',
+                      ['-p', tmpZip, 'cinema-engine-benchmark.json'],
+                      { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }
+                    );
+                    baselineReport = JSON.parse(baselineJsonText);
+                    baselineRunUrl = run.html_url;
+                    baselineShaShort = (run.head_sha || '').slice(0, 7);
+                  } finally {
+                    if (fs.existsSync(tmpZip)) {
+                      fs.unlinkSync(tmpZip);
+                    }
+                  }
+                  break;
+                }
+              }
+            } catch (baselineError) {
+              core.warning(`Unable to load baseline benchmark artifact from '${baseBranch}': ${baselineError.message}`);
+            }
+
+            const baselineByName = new Map();
+            if (baselineReport && Array.isArray(baselineReport.benchmarks)) {
+              for (const entry of baselineReport.benchmarks) {
+                baselineByName.set(entry.name, entry);
+              }
+            }
+
+            const formatNum = (val, digits = 3) =>
+              typeof val === 'number' && Number.isFinite(val) ? val.toFixed(digits) : 'N/A';
+
+            let regressionCount = 0;
+            let improvedCount = 0;
+            let budgetFailureCount = 0;
+
+            const rows = currentBenchmarks.map((curr) => {
+              const base = baselineByName.get(curr.name);
+              let baseMeanCell = '—';
+              let deltaCell = 'N/A (no baseline)';
+              let statusCell = curr.passed ? 'PASS' : '**FAIL (Over Budget)**';
+
+              if (!curr.passed) {
+                budgetFailureCount += 1;
+              }
+
+              if (base && typeof base.meanMs === 'number' && base.meanMs > 0) {
+                baseMeanCell = formatNum(base.meanMs, 3);
+                const deltaMs = curr.meanMs - base.meanMs;
+                const deltaPct = (deltaMs / base.meanMs) * 100.0;
+                const sign = deltaMs >= 0 ? '+' : '';
+                deltaCell = `${sign}${deltaMs.toFixed(3)} ms (${sign}${deltaPct.toFixed(1)}%)`;
+
+                if (!curr.passed) {
+                  statusCell = '**FAIL (Over Budget)**';
+                } else if (deltaPct >= 15.0 && deltaMs >= 0.5) {
+                  regressionCount += 1;
+                  statusCell = '**REGRESSION**';
+                } else if (deltaPct <= -10.0 && deltaMs <= -0.2) {
+                  improvedCount += 1;
+                  statusCell = 'IMPROVED';
+                } else {
+                  statusCell = 'PASS';
+                }
+              }
+
+              const opsCell =
+                typeof curr.opsPerSecond === 'number' && Number.isFinite(curr.opsPerSecond)
+                  ? Math.round(curr.opsPerSecond).toLocaleString('en-US')
+                  : 'N/A';
+
+              return `| \`${curr.name}\` | ${curr.category} | ${formatNum(curr.meanMs)} | ${baseMeanCell} | ${deltaCell} | ${formatNum(curr.p50Ms)} / ${formatNum(curr.p95Ms)} | ${opsCell} | ${formatNum(curr.thresholdMaxMeanMs, 1)} | ${statusCell} |`;
+            });
+
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const benchmarkArtifactUrl = process.env.BENCHMARK_ARTIFACT_URL || runUrl;
+            const summary = currentReport.summary || {};
+            const env = currentReport.environment || {};
+
+            const baselineLine = baselineReport
+              ? `- **Baseline:** [\`${baseBranch}@${baselineShaShort || 'latest'}\`](${baselineRunUrl}) (Total measured: \`${formatNum(baselineReport.summary?.totalMeasuredDurationMs)} ms\`)`
+              : `- **Baseline:** None available on \`${baseBranch}\` yet (budget-only evaluation)`;
+
+            const totalDeltaLine =
+              baselineReport &&
+              typeof baselineReport.summary?.totalMeasuredDurationMs === 'number' &&
+              baselineReport.summary.totalMeasuredDurationMs > 0 &&
+              typeof summary.totalMeasuredDurationMs === 'number'
+                ? (() => {
+                    const diff = summary.totalMeasuredDurationMs - baselineReport.summary.totalMeasuredDurationMs;
+                    const pct = (diff / baselineReport.summary.totalMeasuredDurationMs) * 100.0;
+                    const sign = diff >= 0 ? '+' : '';
+                    return ` (${sign}${diff.toFixed(3)} ms / ${sign}${pct.toFixed(1)}%)`;
+                  })()
+                : '';
+
+            const overallStatus =
+              budgetFailureCount > 0
+                ? `Action Required: ${budgetFailureCount} benchmark(s) exceeded budget`
+                : regressionCount > 0
+                  ? `Warning: ${regressionCount} potential regression(s) detected (>= +15% and >= +0.5 ms)`
+                  : 'All benchmarks within budget with no regressions detected';
+
+            const marker = '<!-- cinema-engine-benchmark-summary -->';
+            const body = [
+              marker,
+              '### CinemaEngine Performance Benchmark Summary',
+              '',
+              `**Status:** ${overallStatus}`,
+              '',
+              `- **Suite:** \`${currentReport.suite || 'benchmarkCinemaEngine'}\` (\`${currentReport.targetPackage || 'com.example.engines'}\`)`,
+              `- **Passed Budgets:** \`${summary.passedBenchmarks ?? 0}/${summary.totalBenchmarks ?? currentBenchmarks.length}\` | **Regressions:** \`${regressionCount}\` | **Improvements:** \`${improvedCount}\``,
+              `- **Total Measured Duration:** \`${formatNum(summary.totalMeasuredDurationMs)} ms\`${totalDeltaLine}`,
+              baselineLine,
+              `- **Environment:** Java \`${env.javaVersion || 'unknown'}\` on \`${env.osName || 'unknown'}/${env.osArch || 'unknown'}\` (\`${env.availableProcessors || '?'}\` CPUs, \`${env.maxHeapMb || '?'}\` MB max heap)`,
+              `- **JSON Artifact:** [\`cinema-engine-benchmark.json\`](${benchmarkArtifactUrl})`,
+              '',
+              '| Benchmark | Category | Mean (ms) | Baseline (ms) | Delta Mean | p50 / p95 (ms) | Throughput (ops/s) | Budget (ms) | Status |',
+              '| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |',
+              ...rows,
+              '',
+              '_Regression threshold: mean latency increase >= +15% and >= +0.5 ms vs. base branch baseline._',
+            ].join('\n');
+
+            const issueNumber = context.payload.pull_request?.number;
+            if (!issueNumber) {
+              core.warning('No pull request number found in workflow context; skipping benchmark comment.');
+              return;
+            }
+
+            try {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                per_page: 100,
+              });
+
+              const existing = comments.find(
+                (comment) =>
+                  comment.user?.type === 'Bot' &&
+                  typeof comment.body === 'string' &&
+                  comment.body.includes(marker)
+              );
+
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: existing.id,
+                  body,
+                });
+                core.info(`Updated existing CinemaEngine benchmark comment #${existing.id} on PR #${issueNumber}.`);
+              } else {
+                const created = await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  body,
+                });
+                core.info(`Posted CinemaEngine benchmark comment #${created.data.id} on PR #${issueNumber}.`);
+              }
+            } catch (error) {
+              if (error && error.status === 403) {
+                core.warning('Skipping PR benchmark comment due to read-only token permissions (e.g., fork pull request).');
+              } else {
+                throw error;
+              }
+            }
+
+      - name: Analyze CinemaEngine performance against baseline
+        id: analyze_test_performance
+        if: ${{ success() && steps.benchmark_cinema_engine.outcome == 'success' }}
+        run: |
+          gradle :app:analyzeTestPerformance \
+            -PskipBenchmarkRun=true \
+            -PbenchmarkMaxRegressionPct=10.0 \
+            --stacktrace
+
+      - name: Archive CinemaEngine performance analysis report
+        if: ${{ !cancelled() && (steps.analyze_test_performance.outcome == 'success' || steps.analyze_test_performance.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinema-engine-performance-analysis
+          path: app/build/reports/benchmarks/cinema-engine-performance-analysis.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Download historical benchmark artifacts from previous CI runs
+        if: ${{ !cancelled() && (steps.benchmark_cinema_engine.outcome == 'success' || steps.benchmark_cinema_engine.outcome == 'failure') }}
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const os = require('os');
+            const { execFileSync } = require('child_process');
+
+            const historyRoot = path.resolve('app/build/reports/benchmarks/history');
+            fs.mkdirSync(historyRoot, { recursive: true });
+
+            const maxHistoryRuns = 15;
+            let downloadedCount = 0;
+
+            try {
+              const artifactsResponse = await github.rest.actions.listArtifactsForRepo({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: 'cinema-engine-benchmark-json',
+                per_page: 50,
+              });
+
+              const candidateArtifacts = (artifactsResponse.data.artifacts || [])
+                .filter(a => !a.expired && a.workflow_run && a.workflow_run.id !== context.runId)
+                .slice(0, maxHistoryRuns);
+
+              core.info(`Found ${candidateArtifacts.length} prior cinema-engine-benchmark-json artifact(s) for trend aggregation.`);
+
+              for (const artifact of candidateArtifacts) {
+                const runId = artifact.workflow_run ? artifact.workflow_run.id : artifact.id;
+                const extractDir = path.join(historyRoot, `run-${runId}`);
+                const tmpZip = path.join(os.tmpdir(), `cinema-benchmark-${artifact.id}.zip`);
+                try {
+                  const download = await github.rest.actions.downloadArtifact({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    artifact_id: artifact.id,
+                    archive_format: 'zip',
+                  });
+
+                  fs.mkdirSync(extractDir, { recursive: true });
+                  fs.writeFileSync(tmpZip, Buffer.from(download.data));
+                  execFileSync('unzip', ['-oq', tmpZip, '-d', extractDir], { stdio: 'ignore' });
+                  downloadedCount += 1;
+                } catch (artifactErr) {
+                  core.warning(`Skipping benchmark artifact ${artifact.id} (run ${runId}): ${artifactErr.message}`);
+                } finally {
+                  if (fs.existsSync(tmpZip)) {
+                    fs.unlinkSync(tmpZip);
+                  }
+                }
+              }
+            } catch (err) {
+              core.warning(`Unable to list/download historical benchmark artifacts: ${err.message}`);
+            }
+
+            core.info(`Downloaded ${downloadedCount} historical benchmark artifact(s) into ${historyRoot}.`);
+
+      - name: Generate D3 benchmark performance trend report
+        id: generate_benchmark_trend
+        if: ${{ !cancelled() && (steps.benchmark_cinema_engine.outcome == 'success' || steps.benchmark_cinema_engine.outcome == 'failure') }}
+        run: |
+          gradle :app:generateBenchmarkTrendReport \
+            --stacktrace
+
+      - name: Archive CinemaEngine D3 benchmark trend report
+        if: ${{ !cancelled() && (steps.generate_benchmark_trend.outcome == 'success' || steps.generate_benchmark_trend.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinema-engine-benchmark-trend-report
+          path: |
+            app/build/reports/benchmarks/cinema-engine-benchmark-trend.html
+            app/build/reports/benchmarks/cinema-engine-benchmark-history.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Run pitestCinemaEngine mutation tests
+        id: pitest_cinema_engine
+        if: success()
+        run: |
+          gradle :app:pitestCinemaEngine \
+            --stacktrace \
+            -PpitestThreads=2 \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"
+
+      - name: Archive PITest CinemaEngine mutation testing reports
+        if: ${{ !cancelled() && (steps.pitest_cinema_engine.outcome == 'success' || steps.pitest_cinema_engine.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pitest-cinema-engine-report
+          path: app/build/reports/pitest/cinemaEngine/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Check configured failure notification channels
+        id: notification_channels
+        if: ${{ !cancelled() && (steps.test_cinema_engine.outcome == 'failure' || steps.pitest_cinema_engine.outcome == 'failure') }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          TEST_OUTCOME: ${{ steps.test_cinema_engine.outcome }}
+          PITEST_OUTCOME: ${{ steps.pitest_cinema_engine.outcome }}
+        run: |
+          failed_tasks=""
+          if [ "$TEST_OUTCOME" = "failure" ]; then
+            failed_tasks="testCinemaEngine"
+          fi
+          if [ "$PITEST_OUTCOME" = "failure" ]; then
+            if [ -n "$failed_tasks" ]; then
+              failed_tasks="${failed_tasks}, pitestCinemaEngine"
+            else
+              failed_tasks="pitestCinemaEngine"
+            fi
+          fi
+
+          slack_enabled="false"
+          if [ -n "$SLACK_WEBHOOK_URL" ]; then
+            slack_enabled="true"
+          fi
+
+          email_enabled="false"
+          if [ -n "$SMTP_SERVER" ] && [ -n "$SMTP_USERNAME" ] && [ -n "$SMTP_PASSWORD" ] && [ -n "$ALERT_EMAIL_TO" ]; then
+            email_enabled="true"
+          fi
+
+          {
+            echo "failed_tasks=${failed_tasks}"
+            echo "slack_enabled=${slack_enabled}"
+            echo "email_enabled=${email_enabled}"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ "$slack_enabled" = "false" ] && [ "$email_enabled" = "false" ]; then
+            echo "::warning::No failure notification secrets configured. Set SLACK_WEBHOOK_URL and/or SMTP_SERVER, SMTP_USERNAME, SMTP_PASSWORD, ALERT_EMAIL_TO in repository secrets to enable failure alerts for ${failed_tasks}."
+          fi
+
+      - name: Send Slack failure notification
+        if: ${{ !cancelled() && steps.notification_channels.outputs.slack_enabled == 'true' }}
+        continue-on-error: true
+        uses: actions/github-script@v7
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          FAILED_TASKS: ${{ steps.notification_channels.outputs.failed_tasks }}
+          TEST_OUTCOME: ${{ steps.test_cinema_engine.outcome }}
+          PITEST_OUTCOME: ${{ steps.pitest_cinema_engine.outcome }}
+        with:
+          script: |
+            const webhookUrl = process.env.SLACK_WEBHOOK_URL;
+            if (!webhookUrl) {
+              core.info('SLACK_WEBHOOK_URL is not set; skipping Slack failure notification.');
+              return;
+            }
+
+            const failedTasks = process.env.FAILED_TASKS || 'testCinemaEngine / pitestCinemaEngine';
+            const testOutcome = process.env.TEST_OUTCOME || 'unknown';
+            const pitestOutcome = process.env.PITEST_OUTCOME || 'unknown';
+            const repoFullName = `${context.repo.owner}/${context.repo.repo}`;
+            const shortSha = (context.sha || '').slice(0, 7);
+            const runUrl = `${context.serverUrl}/${repoFullName}/actions/runs/${context.runId}`;
+            const refName = context.ref.replace(/^refs\/(heads|tags)\//, '');
+
+            const payload = {
+              text: `CinemaEngine CI failed in ${failedTasks} on ${repoFullName}@${refName}`,
+              blocks: [
+                {
+                  type: 'header',
+                  text: {
+                    type: 'plain_text',
+                    text: `CinemaEngine CI Failure: ${failedTasks}`,
+                    emoji: false,
+                  },
+                },
+                {
+                  type: 'section',
+                  fields: [
+                    { type: 'mrkdwn', text: `*Repository:*\n${repoFullName}` },
+                    { type: 'mrkdwn', text: `*Branch / Ref:*\n\`${refName}\`` },
+                    { type: 'mrkdwn', text: `*Commit:*\n\`${shortSha}\`` },
+                    { type: 'mrkdwn', text: `*Triggered By:*\n${context.actor} (${context.eventName})` },
+                    { type: 'mrkdwn', text: `*testCinemaEngine:*\n\`${testOutcome}\`` },
+                    { type: 'mrkdwn', text: `*pitestCinemaEngine:*\n\`${pitestOutcome}\`` },
+                  ],
+                },
+                {
+                  type: 'actions',
+                  elements: [
+                    {
+                      type: 'button',
+                      style: 'danger',
+                      text: {
+                        type: 'plain_text',
+                        text: 'Inspect Workflow Run & Artifacts',
+                        emoji: false,
+                      },
+                      url: runUrl,
+                    },
+                  ],
+                },
+              ],
+            };
+
+            const response = await fetch(webhookUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) {
+              const errorText = await response.text();
+              throw new Error(`Slack webhook failed with HTTP ${response.status}: ${errorText}`);
+            }
+
+            core.info(`Sent Slack failure notification for ${failedTasks} (run ${context.runId}).`);
+
+      - name: Send email failure notification
+        if: ${{ !cancelled() && steps.notification_channels.outputs.email_enabled == 'true' }}
+        continue-on-error: true
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT || '465' }}
+          secure: true
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "[CinemaEngine CI] Failure in ${{ steps.notification_channels.outputs.failed_tasks }} (${{ github.repository }}@${{ github.ref_name }})"
+          to: ${{ secrets.ALERT_EMAIL_TO }}
+          from: ${{ secrets.ALERT_EMAIL_FROM || secrets.SMTP_USERNAME }}
+          body: |
+            CinemaEngine CI detected a failure in: ${{ steps.notification_channels.outputs.failed_tasks }}
+
+            Repository: ${{ github.repository }}
+            Branch / Ref: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Triggered By: ${{ github.actor }} (${{ github.event_name }})
+
+            Task Outcomes:
+            - testCinemaEngine: ${{ steps.test_cinema_engine.outcome }}
+            - pitestCinemaEngine: ${{ steps.pitest_cinema_engine.outcome }}
+
+            Inspect logs and uploaded test/PITest artifacts:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  audit-test-dependencies:
+    name: OWASP Audit Test Dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Gradle dependencies and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-9.3.1-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-9.3.1-
+            ${{ runner.os }}-gradle-
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+          cache-disabled: true
+
+      - name: Restore debug keystore for Gradle signing config
+        run: |
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 --decode debug.keystore.base64 > debug.keystore
+          fi
+
+      - name: Delete stale CI report artifacts older than 7 days
+        run: gradle deleteStaleCIArtifacts -PstaleArtifactMaxAgeDays=7 --stacktrace
+
+      - name: Clean stale CI report artifacts
+        run: gradle cleanCIArtifacts --stacktrace
+
+      - name: Clean app intermediates and generated sources for build purity
+        run: gradle cleanDependencyCache --stacktrace
+
+      - name: Run OWASP Dependency-Check on test-related dependencies
+        id: audit_test_dependencies
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          gradle auditTestDependencies \
+            --no-configuration-cache \
+            --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC -Dfile.encoding=UTF-8"
+
+      - name: Upload OWASP Dependency-Check vulnerability reports artifact
+        id: upload_owasp_report
+        if: ${{ !cancelled() && (steps.audit_test_dependencies.outcome == 'success' || steps.audit_test_dependencies.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: owasp-dependency-check-report
+          path: |
+            build/reports/dependency-check/dependency-check-report.html
+            build/reports/dependency-check/dependency-check-report.json
+            build/reports/dependency-check/dependency-check-report.sarif
+            build/reports/dependency-check/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Publish OWASP Dependency-Check security summary
+        if: ${{ !cancelled() && (steps.audit_test_dependencies.outcome == 'success' || steps.audit_test_dependencies.outcome == 'failure') }}
+        uses: actions/github-script@v7
+        env:
+          OWASP_ARTIFACT_URL: ${{ steps.upload_owasp_report.outputs.artifact-url }}
+          AUDIT_OUTCOME: ${{ steps.audit_test_dependencies.outcome }}
+        with:
+          script: |
+            const fs = require('fs');
+            const reportJsonPath = 'build/reports/dependency-check/dependency-check-report.json';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const artifactUrl = process.env.OWASP_ARTIFACT_URL || runUrl;
+            const auditOutcome = process.env.AUDIT_OUTCOME || 'unknown';
+
+            const lines = [
+              '## OWASP Dependency-Check Security Audit (`auditTestDependencies`)',
+              '',
+              `- **Audit Outcome:** \`${auditOutcome}\``,
+              `- **Downloadable Report Artifact (HTML / JSON / SARIF):** [\`owasp-dependency-check-report\`](${artifactUrl})`,
+            ];
+
+            if (!fs.existsSync(reportJsonPath)) {
+              lines.push('- **Findings:** JSON report was not found on disk; inspect workflow logs for details.');
+              await core.summary.addRaw(lines.join('\n') + '\n').write();
+              return;
+            }
+
+            const report = JSON.parse(fs.readFileSync(reportJsonPath, 'utf8'));
+            const dependencies = Array.isArray(report.dependencies) ? report.dependencies : [];
+            const severityCounts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, OTHER: 0 };
+            const findings = [];
+
+            for (const dep of dependencies) {
+              const vulns = Array.isArray(dep.vulnerabilities) ? dep.vulnerabilities : [];
+              for (const vuln of vulns) {
+                const sev = String(vuln.severity || 'OTHER').toUpperCase();
+                if (Object.prototype.hasOwnProperty.call(severityCounts, sev)) {
+                  severityCounts[sev] += 1;
+                } else {
+                  severityCounts.OTHER += 1;
+                }
+                const cvssScore =
+                  vuln.cvssv3?.baseScore ??
+                  vuln.cvssv2?.score ??
+                  'N/A';
+                findings.push({
+                  dependency: dep.fileName || dep.filePath || 'unknown',
+                  cve: vuln.name || 'N/A',
+                  severity: sev,
+                  cvss: cvssScore,
+                });
+              }
+            }
+
+            lines.push(`- **Dependencies Scanned:** \`${dependencies.length}\``);
+            lines.push(
+              `- **Vulnerabilities Found:** \`${findings.length}\` (Critical: \`${severityCounts.CRITICAL}\`, High: \`${severityCounts.HIGH}\`, Medium: \`${severityCounts.MEDIUM}\`, Low: \`${severityCounts.LOW}\`)`
+            );
+
+            if (findings.length > 0) {
+              lines.push('');
+              lines.push('| Dependency | Vulnerability | Severity | CVSS |');
+              lines.push('| :--- | :--- | :--- | ---: |');
+              for (const item of findings.slice(0, 25)) {
+                lines.push(`| \`${item.dependency}\` | \`${item.cve}\` | **${item.severity}** | ${item.cvss} |`);
+              }
+              if (findings.length > 25) {
+                lines.push('');
+                lines.push(`_Showing first 25 of ${findings.length} findings. Download the full HTML/SARIF report artifact above for complete remediation details._`);
+              }
+            } else {
+              lines.push('');
+              lines.push('No known vulnerabilities detected in audited test-related dependencies.');
+            }
+
+            await core.summary.addRaw(lines.join('\n') + '\n').write();

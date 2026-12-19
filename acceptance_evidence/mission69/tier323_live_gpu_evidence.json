@@ -1,0 +1,47 @@
+{
+  "phase": "TIER_3_2_3_LIVE_GPU_ACCEPTANCE",
+  "generated_at_utc": "2026-12-19T13:36:38Z",
+  "endpoint_configured": false,
+  "hf_space_url_detected": false,
+  "auth_token_configured": false,
+  "preferred_video_model": "wan_2_1_1_3b",
+  "budget_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "health_status": "OWNER_SETUP_REQUIRED",
+  "gpu_verified": false,
+  "gpu_name": "NONE",
+  "gpu_model": "NONE",
+  "vram_total_mb": 0,
+  "vram_free_mb": 0,
+  "deployment_diagnostics": {},
+  "model_loading_errors": [],
+  "image_acceptance": {
+    "status": "OWNER_SETUP_REQUIRED",
+    "sha256": null,
+    "size_bytes": 0,
+    "file": null,
+    "inference_time_ms": 0
+  },
+  "video_acceptance": {
+    "status": "OWNER_SETUP_REQUIRED",
+    "sha256": null,
+    "size_bytes": 0,
+    "file": null,
+    "inference_time_ms": 0
+  },
+  "voice_acceptance": {
+    "status": "OWNER_SETUP_REQUIRED",
+    "sha256": null,
+    "size_bytes": 0,
+    "file": null,
+    "inference_time_ms": 0
+  },
+  "ott_acceptance": {
+    "status": "OWNER_SETUP_REQUIRED"
+  },
+  "model_provenance": [],
+  "final_status": "OWNER_SETUP_REQUIRED",
+  "live_gpu_acceptance_passed": false,
+  "full_phase2_ai_assets_ready": false,
+  "blocker": "OWNER_SETUP_REQUIRED: Set TIER2_WORKER_URL (https://...) and TIER2_WORKER_AUTH_TOKENS (>=16 chars)."
+}

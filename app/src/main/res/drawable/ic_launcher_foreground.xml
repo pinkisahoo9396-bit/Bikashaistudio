@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Camera/Clapperboard Base -->
+    <path
+        android:fillColor="#E11D48"
+        android:pathData="M28,42 L80,42 A6,6 0 0 1 86,48 L86,76 A6,6 0 0 1 80,82 L28,82 A6,6 0 0 1 22,76 L22,48 A6,6 0 0 1 28,42 Z" />
+    
+    <!-- Clapperboard top stripes -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,28 L84,28 A4,4 0 0 1 88,32 L88,38 L20,38 L20,32 A4,4 0 0 1 24,28 Z" />
+    <path
+        android:fillColor="#111827"
+        android:pathData="M28,28 L35,28 L27,38 L20,38 Z" />
+    <path
+        android:fillColor="#111827"
+        android:pathData="M44,28 L51,28 L43,38 L36,38 Z" />
+    <path
+        android:fillColor="#111827"
+        android:pathData="M60,28 L67,28 L59,38 L52,38 Z" />
+    <path
+        android:fillColor="#111827"
+        android:pathData="M76,28 L83,28 L75,38 L68,38 Z" />
+
+    <!-- Center Play/Lens Circle -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M54,50 A14,14 0 1 0 54,78 A14,14 0 1 0 54,50 Z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M50,57 L62,64 L50,71 Z" />
+</vector>

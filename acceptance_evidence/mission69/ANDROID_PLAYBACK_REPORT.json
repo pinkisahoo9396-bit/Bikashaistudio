@@ -1,0 +1,19 @@
+{
+  "schema_version": "mission69_android_playback_v1",
+  "generated_at_utc": "2026-12-19T13:36:38Z",
+  "generated_by": "mission69_auto_activator.py",
+  "status": "BLOCKED",
+  "integration_status": "AUTOMATED_TEST_PASSED",
+  "emulator_test_status": "BLOCKED",
+  "physical_device_test_status": "BLOCKED",
+  "emulator_counted_as_physical_device": false,
+  "exoplayer_mediaitem_uri_check": "AUTOMATED_TEST_PASSED",
+  "room_v40_persistence": {
+    "status": "AUTOMATED_TEST_PASSED",
+    "project_id": "m69_adya_first_dawn",
+    "scenes_saved": 4,
+    "render_job_id": "m69_tech_reel_v1",
+    "destructive_migration_used": false
+  },
+  "blocker": "No physical Android device playback report provided."
+}

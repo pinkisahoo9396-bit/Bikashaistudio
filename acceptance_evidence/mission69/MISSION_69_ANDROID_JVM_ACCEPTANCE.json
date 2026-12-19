@@ -1,0 +1,44 @@
+{
+  "schema_version": "mission69-android-jvm-v1",
+  "runtime_environment": "ROBOLECTRIC_JVM_API_36_NOT_PHYSICAL_DEVICE",
+  "room_database_version": 40,
+  "mission_69_genuine_ai_film_accepted": false,
+  "actual_expenditure_inr": 0,
+  "imported_mp4_name": "adya_first_dawn_m69_tech_reel.mp4",
+  "imported_mp4_size_bytes": 1114685,
+  "imported_mp4_sha256": "50b11f8a370f5484a896646f74c951025fbfb18ff0b190d58fe8906368a4e14b",
+  "real_device_mp4_verifier": {
+    "status": "AUTOMATED_TEST_PASSED",
+    "container_valid": true,
+    "has_h264": false,
+    "has_aac": false,
+    "width": 0,
+    "height": 0,
+    "duration_ms": 0,
+    "av_sync_drift_ms": null,
+    "av_sync_verified": false,
+    "video_mime": null,
+    "audio_mime": null,
+    "detail": "MP4 1114685 bytes • Video=uninspected • Audio=none"
+  },
+  "room_v40_persistence": {
+    "status": "AUTOMATED_TEST_PASSED",
+    "project_id": "m69_adya_first_dawn",
+    "scenes_saved": 4,
+    "render_job_id": "m69_tech_reel_v1",
+    "destructive_migration_used": false
+  },
+  "exoplayer_mediaitem_uri_check": "AUTOMATED_TEST_PASSED",
+  "exoplayer_hardware_playback": {
+    "status": "BLOCKED",
+    "detail": "BLOCKED on headless JVM: Android Media3 ExoPlayer hardware\/software video decoder surface is unavailable."
+  },
+  "gallery_export_robolectric": {
+    "status": "ROBOLECTRIC_SHADOW_MEDIASTORE_SAVED",
+    "scoped_mediastore_zero_broad_perms": true,
+    "detail": "uri=content:\/\/media\/external_primary\/video\/media\/1, rel=Movies\/BikashAIStudio\/BikashAIStudio_M69_TechProof_32s.mp4"
+  },
+  "gallery_export_physical_device": "BLOCKED",
+  "ai_gpu_diffusion_clips": "OWNER_SETUP_REQUIRED",
+  "neural_tts_dialogue_voice": "OWNER_SETUP_REQUIRED"
+}

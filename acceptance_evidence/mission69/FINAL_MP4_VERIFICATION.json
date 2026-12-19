@@ -1,0 +1,63 @@
+{
+  "schema_version": "mission69_final_mp4_verification_v1",
+  "generated_at_utc": "2026-12-19T13:36:38Z",
+  "generated_by": "mission69_auto_activator.py",
+  "status": "LIVE_VERIFIED",
+  "scope": "TECHNICAL_PROOF_MP4_CONTAINER_AND_DECODE_ONLY",
+  "contains_genuine_ai_video_clips": false,
+  "is_technical_proof_reel_only": true,
+  "file_path": "acceptance_evidence/mission69/adya_first_dawn_m69_tech_reel.mp4",
+  "verification": {
+    "valid": true,
+    "size_bytes": 1114685,
+    "sha256": "50b11f8a370f5484a896646f74c951025fbfb18ff0b190d58fe8906368a4e14b",
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration_sec": 32.0,
+    "bit_rate_bps": 278671,
+    "video_stream": {
+      "codec": "h264",
+      "pix_fmt": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "24/1",
+      "nb_frames": 768,
+      "duration_sec": 32.0
+    },
+    "audio_stream": {
+      "codec": "aac",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "nb_frames": 1501,
+      "duration_sec": 32.0
+    },
+    "subtitle_stream": {
+      "codec": "mov_text",
+      "nb_frames": 9,
+      "duration_sec": 31.75
+    },
+    "av_sync_delta_sec": 0.0,
+    "ffmpeg_full_decode_rc": 0,
+    "decode_errors": "",
+    "mean_volume": "-22.2 dB",
+    "max_volume": "-8.4 dB",
+    "checks": {
+      "valid_mp4_container": true,
+      "h264_video": true,
+      "aac_audio": true,
+      "av_sync_verified": true,
+      "ffprobe_passed": true,
+      "complete_ffmpeg_decode_passed": true
+    }
+  },
+  "ott_hls_dash_local_package": {
+    "status": "LIVE_VERIFIED",
+    "file_count": 24,
+    "total_bytes": 2370859,
+    "token_checks": {
+      "valid_token_accepted": true,
+      "wrong_content_rejected": true,
+      "expired_token_rejected": true,
+      "tampered_sig_rejected": true
+    }
+  }
+}

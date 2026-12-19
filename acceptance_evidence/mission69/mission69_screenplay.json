@@ -1,0 +1,130 @@
+{
+  "mission": "MISSION_69",
+  "project_id": "m69_adya_first_dawn",
+  "title": "Adya: First Dawn (अद्या: पहली सुबह)",
+  "studio": "BIKASH AI STUDIO",
+  "engine": "ADYA SUPREME CINEMA ENGINE",
+  "owner": "Bikash Kumar Naik",
+  "language": "Hindi (with English subtitles)",
+  "genre": "Inspirational Sci-Fi Cinema Drama",
+  "target_duration_seconds": 32,
+  "resolution": "1280x720",
+  "fps": 24,
+  "logline": "At golden hour overlooking Konark cliff, young inventor Adya aligns a brass solar compass with Aarav, unlocking a beacon of original Indian AI cinema for the world.",
+  "character_dna": [
+    {
+      "character_code": "CHAR_M69_ADYA",
+      "name": "Adya (अद्या)",
+      "age": "24",
+      "appearance_anchor": "South Asian woman, dark wavy hair tied loosely, warm amber eyes, indigo handloom jacket with subtle brass geometric brooch, natural skin texture, calm determined expression.",
+      "voice_dna": "Warm Hindi/English mezzo-soprano, poised pacing, 145 wpm",
+      "continuity_lock": "Indigo jacket + brass brooch + solar compass held in right hand"
+    },
+    {
+      "character_code": "CHAR_M69_AARAV",
+      "name": "Aarav (आरव)",
+      "age": "26",
+      "appearance_anchor": "South Asian man, short neat dark hair, light stubble, charcoal linen overshirt over cream kurta tee, leather satchel strap across left shoulder.",
+      "voice_dna": "Grounded baritone, clear Hindi diction, warm optimism",
+      "continuity_lock": "Charcoal overshirt + satchel strap + notebook"
+    }
+  ],
+  "locations": [
+    {
+      "location_id": "LOC_01_CLIFF",
+      "name": "Konark Sunrise Cliff Overlook",
+      "lighting": "Low-angle golden hour key light (3200K), cool sea-mist rim fill (5600K)",
+      "ambience": "Ocean surf, distant gulls, light coastal breeze"
+    },
+    {
+      "location_id": "LOC_02_STUDIO_BEACON",
+      "name": "Adya Heritage Observatory Terrace",
+      "lighting": "Warm volumetric sunbeam cutting through carved sandstone arches",
+      "ambience": "Soft resonant brass chime, warm wind through stone"
+    }
+  ],
+  "scenes": [
+    {
+      "scene_number": 1,
+      "start_sec": 0,
+      "end_sec": 8,
+      "duration_sec": 8,
+      "title": "Dawn Over the Cliff",
+      "location_id": "LOC_01_CLIFF",
+      "camera": "35mm anamorphic slow crane-down wide shot, shallow atmospheric haze",
+      "lighting": "Golden hour rim light emerging over horizon",
+      "characters": [
+        "CHAR_M69_ADYA"
+      ],
+      "dialogue_hi": "हर बड़ी कहानी एक छोटे से सच से शुरू होती है।",
+      "dialogue_en": "Every great story begins with one small truth.",
+      "foley_sfx": "Gentle coastal wind, distant wave crest, soft cloth rustle",
+      "music_cue": "Soft ambient drone in D major fading in",
+      "image_prompt": "Wide anamorphic 35mm golden hour shot of South Asian woman in indigo handloom jacket on Konark sandstone cliff overlooking calm sea mist, cinematic realism",
+      "video_prompt": "Slow smooth crane down toward Adya standing at sandstone cliff edge as sunrise mist drifts gently across the horizon",
+      "bg_hex": "#1B263B"
+    },
+    {
+      "scene_number": 2,
+      "start_sec": 8,
+      "end_sec": 16,
+      "duration_sec": 8,
+      "title": "The Brass Solar Compass",
+      "location_id": "LOC_01_CLIFF",
+      "camera": "50mm macro-to-medium push-in dolly shot on Adya's hands and face",
+      "lighting": "Warm specular glint across engraved brass compass dial",
+      "characters": [
+        "CHAR_M69_ADYA"
+      ],
+      "dialogue_hi": "जब रोशनी सही कोण से मिलती है, दिशा खुद दिखाई देती है।",
+      "dialogue_en": "When light strikes the right angle, the path reveals itself.",
+      "foley_sfx": "Crisp metallic compass click, gentle stone footstep",
+      "music_cue": "Warm harmonic fifth joins drone",
+      "image_prompt": "Close-up cinematic film still of engraved brass solar compass held by woman wearing indigo handloom sleeve, golden sunrise lens glint",
+      "video_prompt": "Slow dolly push-in as compass needle aligns cleanly with sunrise beam and catches soft golden flare",
+      "bg_hex": "#2A3B4C"
+    },
+    {
+      "scene_number": 3,
+      "start_sec": 16,
+      "end_sec": 24,
+      "duration_sec": 8,
+      "title": "Aarav Joins the Frame",
+      "location_id": "LOC_02_STUDIO_BEACON",
+      "camera": "50mm two-shot gentle lateral arc track, balanced rule-of-thirds",
+      "lighting": "Sunbeams streaming through carved sandstone archways",
+      "characters": [
+        "CHAR_M69_ADYA",
+        "CHAR_M69_AARAV"
+      ],
+      "dialogue_hi": "अद्या, यह सपना अब पूरी दुनिया के लिए तैयार है।",
+      "dialogue_en": "Adya, this dream is now ready for the whole world.",
+      "foley_sfx": "Warm terrace footsteps, notebook page turn",
+      "music_cue": "Ascending uplifting chord motif",
+      "image_prompt": "Cinematic medium two-shot of Adya in indigo jacket and Aarav in charcoal linen overshirt beneath carved sandstone arch bathed in sunrise rays",
+      "video_prompt": "Smooth gentle lateral tracking shot uniting Adya and Aarav looking outward toward the illuminated horizon",
+      "bg_hex": "#3B2F2F"
+    },
+    {
+      "scene_number": 4,
+      "start_sec": 24,
+      "end_sec": 32,
+      "duration_sec": 8,
+      "title": "Beacon for Global Cinema",
+      "location_id": "LOC_02_STUDIO_BEACON",
+      "camera": "24mm anamorphic pull-back reveal into bright horizon sky",
+      "lighting": "Balanced daylight gold fading softly to cinema black",
+      "characters": [
+        "CHAR_M69_ADYA",
+        "CHAR_M69_AARAV"
+      ],
+      "dialogue_hi": "बिकाश एआई स्टूडियो — भारत की कहानी, दुनिया का सिनेमा।",
+      "dialogue_en": "Bikash AI Studio — Stories from India, cinema for the world.",
+      "foley_sfx": "Resonant warm brass bell shimmer trailing into silence",
+      "music_cue": "Resolved D-major cadence fading cleanly to -inf",
+      "image_prompt": "Grand anamorphic pull-back shot of heritage observatory terrace glowing in morning gold with vast sunlit horizon",
+      "video_prompt": "Steady poetic pull-back revealing full horizon and fading gracefully to warm cinema black title card",
+      "bg_hex": "#1F2933"
+    }
+  ]
+}
