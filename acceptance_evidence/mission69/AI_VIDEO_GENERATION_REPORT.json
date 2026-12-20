@@ -1,10 +1,57 @@
 {
   "schema_version": "mission69_ai_video_generation_v1",
-  "generated_at_utc": "2026-12-19T13:36:38Z",
-  "generated_by": "mission69_auto_activator.py",
-  "status": "OWNER_SETUP_REQUIRED",
-  "genuine_ai_video_clips_generated": 0,
+  "generated_at_utc": "2026-12-19T18:31:09Z",
+  "status": "LIVE_VERIFIED",
+  "film_title": "Adya: First Dawn (अद्या: पहली सुबह)",
+  "provider": "Google Colab Free Tesla T4 (Wan 2.1 T2V 1.3B, Apache-2.0)",
+  "genuine_ai_video_clips_generated": 4,
   "slideshow_accepted_as_ai_video": false,
-  "mux_result": null,
-  "honest_disclosure": "Only verified GPU-generated diffusion video clips satisfy Stage 6 and genuine AI film acceptance."
+  "motion_proof_1fps_video_only": {
+    "sampled_frames": 25,
+    "unique_frame_md5_hashes": 25,
+    "confirmed_real_motion": true
+  },
+  "scenes_visually_verified": [
+    {
+      "scene": 1,
+      "range": "00:00-00:06",
+      "visual": "Adya in indigo handloom jacket with brass geometric brooch on Konark golden-hour sandstone cliff overlooking sea mist."
+    },
+    {
+      "scene": 2,
+      "range": "00:06-00:12",
+      "visual": "Close-up of engraved brass solar compass aligning in Adya's hands in golden sunrise light."
+    },
+    {
+      "scene": 3,
+      "range": "00:12-00:18",
+      "visual": "Adya and Aarav beneath carved sandstone archway at sunrise."
+    },
+    {
+      "scene": 4,
+      "range": "00:18-00:24.5",
+      "visual": "Grand golden-hour heritage observatory terrace overlooking ocean horizon."
+    }
+  ],
+  "voice_status": "LIVE_VERIFIED_ESPEAK_NG_FALLBACK",
+  "neural_kokoro_tts_status": "OWNER_SETUP_REQUIRED",
+  "embedded_subtitles_srt": "acceptance_evidence/mission69/adya_first_dawn_m69_genuine.srt",
+  "embedded_subtitles_sha256": "c499b6858fd0becce025b18341a6d3789bad33ee47e3ca8b59a4918a3b957018",
+  "duration_note": "24.522s genuine moving AI film (4 Wan 2.1 scenes). Target spec was 30-60s; duration reported honestly without artificial padding.",
+  "actual_cost_inr": 0.0,
+  "run_id": "m69_colab_b54ebfb436",
+  "provenance_verified": true,
+  "video_job_ids": [
+    "m69_colab_b54ebfb436_vid_01",
+    "m69_colab_b54ebfb436_vid_02",
+    "m69_colab_b54ebfb436_vid_03",
+    "m69_colab_b54ebfb436_vid_04"
+  ],
+  "voice_job_ids": [
+    "m69_colab_b54ebfb436_tts_01",
+    "m69_colab_b54ebfb436_tts_02",
+    "m69_colab_b54ebfb436_tts_03",
+    "m69_colab_b54ebfb436_tts_04"
+  ],
+  "total_render_window_utc": "2026-12-19T17:31:08Z -> 2026-12-19T18:19:07Z"
 }

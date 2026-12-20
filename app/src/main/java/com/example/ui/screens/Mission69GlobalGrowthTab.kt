@@ -47,10 +47,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.supremeceo42.AutonomousCompanyOsSnapshot
 import com.example.supremeceo42.CompanyGlobalGrowthProfileSnapshot
 import com.example.supremeceo42.InternationalMarketRegionSummary
 import com.example.supremeceo42.Mission69AcceptanceSnapshot
 import com.example.supremeceo42.Mission69CanonicalStatus
+import com.example.supremeceo42.Mission69GenuineFilmState
 import com.example.supremeceo42.Mission69PhaseRow
 import java.util.Locale
 
@@ -63,7 +65,14 @@ fun Mission69GlobalGrowthTab(
     onRunMission69Acceptance: () -> Unit,
     onRunGlobalGrowthCycle: () -> Unit,
     onRefreshAll: () -> Unit,
-    onOpenRoute: (String) -> Unit
+    onOpenRoute: (String) -> Unit,
+    genuineFilmState: Mission69GenuineFilmState? = null,
+    onImportBundledFilm: () -> Unit = {},
+    onImportFromSafUri: (android.net.Uri) -> Unit = {},
+    onDownloadRemoteFilm: (String) -> Unit = {},
+    onExportFilmToGallery: () -> Unit = {},
+    onFilmPlaybackEvent: (String) -> Unit = {},
+    companyOsHealth: AutonomousCompanyOsSnapshot? = null
 ) {
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
@@ -115,6 +124,26 @@ fun Mission69GlobalGrowthTab(
             items(globalProfile.territories, key = { it.territoryCode }) { region ->
                 InternationalTerritoryRowCard(region = region)
             }
+        }
+
+        item(key = "m69_genuine_film_player") {
+            Mission69GenuineFilmPlayerCard(
+                filmState = genuineFilmState,
+                isBusy = isBusy,
+                onImportBundledFilm = onImportBundledFilm,
+                onImportFromSafUri = onImportFromSafUri,
+                onDownloadRemoteFilm = onDownloadRemoteFilm,
+                onExportToGallery = onExportFilmToGallery,
+                onPlaybackEvent = onFilmPlaybackEvent
+            )
+        }
+
+        item(key = "company_os_health_matrix") {
+            AutonomousCompanyOsHealthCard(
+                snapshot = companyOsHealth,
+                isBusy = isBusy,
+                onRefresh = onRefreshAll
+            )
         }
 
         item(key = "m69_acceptance_header") {

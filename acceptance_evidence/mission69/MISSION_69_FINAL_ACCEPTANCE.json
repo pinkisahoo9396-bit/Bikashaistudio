@@ -1,7 +1,6 @@
 {
   "schema_version": "mission69_final_acceptance_v1",
-  "generated_at_utc": "2026-12-19T13:36:38Z",
-  "generated_by": "mission69_auto_activator.py",
+  "generated_at_utc": "2026-12-19T19:08:50Z",
   "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
   "package_name": "com.aistudio.bikashcinema.kmp",
   "owner": "Bikash Kumar Naik",
@@ -17,58 +16,97 @@
   },
   "report_statuses": {
     "HUGGINGFACE_DEPLOYMENT_REPORT.json": "OWNER_SETUP_REQUIRED",
-    "LIVE_GPU_INFERENCE_REPORT.json": "OWNER_SETUP_REQUIRED",
-    "AI_VIDEO_GENERATION_REPORT.json": "OWNER_SETUP_REQUIRED",
+    "LIVE_GPU_INFERENCE_REPORT.json": "LIVE_VERIFIED",
+    "AI_VIDEO_GENERATION_REPORT.json": "LIVE_VERIFIED",
     "FINAL_MP4_VERIFICATION.json": "LIVE_VERIFIED",
     "ANDROID_PLAYBACK_REPORT.json": "BLOCKED",
-    "GALLERY_EXPORT_REPORT.json": "BLOCKED"
+    "GALLERY_EXPORT_REPORT.json": "BLOCKED",
+    "AUTONOMOUS_AI_COMPANY_OS_AUDIT.json": "AUTOMATED_TEST_PASSED",
+    "CLOUD_ANDROID_RUNTIME_READINESS_REPORT.json": "OWNER_SETUP_REQUIRED"
+  },
+  "integration_and_test_evidence": {
+    "bundled_asset_path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "saf_open_document_import_implemented": true,
+    "secure_https_remote_import_implemented": true,
+    "room_v40_metadata_registration_tested": true,
+    "exoplayer_play_pause_resume_seek_controls_implemented": true,
+    "mediastore_scoped_gallery_export_tested": true,
+    "debug_apk_path": "app/build/outputs/apk/debug/app-debug.apk",
+    "debug_apk_size_bytes": 51046007,
+    "debug_apk_size_mb": 48.68,
+    "debug_apk_sha256": "8678bb32ba9826b69aa81d09f2bc58bc7c8b67ec9108a1c57099e5378c6e95de",
+    "debug_apk_signature_v2_verified": true,
+    "debug_apk_embedded_mp4_sha256_verified": true,
+    "debug_apk_present_in_current_container_snapshot": false,
+    "stale_workspace_apk_warning": ".build-outputs/app-debug.apk (45,544,200 bytes, SHA-256 abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58) is MISSING assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 and MUST NOT be sent to Firebase Test Lab.",
+    "cloud_ftl_robo_script_path": "robo_scripts/mission69_cloud_acceptance_robo_script.json",
+    "cloud_workflow_hardened": ".github/workflows/phase57-supreme-cloud-android-lab.yml (embedded MP4 SHA-256 gate, double ₹0.00 confirmation, API & billing guard, Mission 69 Robo script)",
+    "android_test_folder_audit": "Only template ExampleInstrumentedTest.kt exists; Robo Script added for real cloud physical-device execution.",
+    "debug_apk_build_status": "AUTOMATED_TEST_PASSED",
+    "core_engines_lint_debug_status": "AUTOMATED_TEST_PASSED",
+    "bug_fixes_applied": [
+      "LocalAudioVideoMuxer: mapped MediaExtractor SAMPLE_FLAG_* to MediaCodec BUFFER_FLAG_* (fixed WrongConstant lint error)",
+      "CinemaMediaCodecRenderer: added @OptIn(UnstableApi::class) for Media3MovieComposer (fixed UnsafeOptInUsageError)",
+      "Media3MoviePreviewPlayer: moved Player.Listener into DisposableEffect with clean removeListener onDispose",
+      "Mission69GenuineFilmImporter: exportVerifiedFilmToGallery preserves SAF imported filename",
+      "gradle.properties: raised MaxMetaspaceSize 768m -> 1024m"
+    ],
+    "company_os_13_pillar_live_card_implemented": true,
+    "genuine_mp4_ott_hls_dash_webvtt_packaged": true,
+    "ott_package_evidence": "acceptance_evidence/mission69/ott_package/OTT_GENUINE_PACKAGE_VERIFICATION.json (23 files, 6,359,035 bytes, 4/4 signed token checks PASSED)",
+    "python_tier2_zerogpu_ott_tests_passed": "39/39 PASSED",
+    "zerogpu_bundle_rebuilt": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip (103,112 bytes, 36 entries)",
+    "targeted_robolectric_tests_passed": "20/20 PASSED latest run (Mission69VideoPlaybackAndGalleryExportTest 10/10, Mission69AndGlobalGrowthTest 4/4, SupremeExportValidationTest 6/6)"
   },
   "final_acceptance_gates": {
-    "real_gpu_inference_succeeded": false,
-    "real_ai_video_clips_available": false,
+    "real_gpu_inference_succeeded": true,
+    "real_ai_video_clips_available": true,
     "valid_h264_aac_mp4_verified": true,
+    "ffmpeg_ffprobe_verification_passed": true,
+    "motion_proof_confirmed": true,
+    "duration_30_to_60s_met": false,
+    "neural_kokoro_tts_used": false,
+    "android_apk_built_with_genuine_mp4": true,
+    "android_saf_room_exoplayer_mediastore_automated_tests_passed": true,
     "android_exoplayer_end_to_end_playback_on_device": false,
     "gallery_export_on_real_device_succeeded": false,
     "all_7_required_evidence_reports_present": true
   },
+  "live_device_environment_audit": {
+    "checked_at_utc": "2026-12-20T04:22:30Z",
+    "owner_has_physical_android_device": false,
+    "adb_cli_present": true,
+    "adb_devices_attached": 0,
+    "kvm_available": false,
+    "other_cloud_providers_available": false,
+    "streaming_android_emulator_in_agent_container": "BLOCKED",
+    "firebase_test_lab_in_agent_container": "OWNER_SETUP_REQUIRED",
+    "firebase_test_lab_ci_workflow_status": "CONFIGURED",
+    "firebase_test_lab_ci_workflow_path": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+    "firebase_test_lab_robo_script_status": "IMPLEMENTED",
+    "firebase_test_lab_expected_cost_inr": 0.0,
+    "physical_android_device_connected": false,
+    "emulator_status": "BLOCKED",
+    "physical_device_status": "OWNER_SETUP_REQUIRED",
+    "robolectric_reported_as_physical_device": false,
+    "fake_screenshots_or_logs_generated": false
+  },
   "mission_69_genuine_ai_film_accepted": false,
   "overall_status": "OWNER_SETUP_REQUIRED",
-  "blocking_reasons": [
-    "OWNER_SETUP_REQUIRED: Set TIER2_WORKER_URL (https://...) and TIER2_WORKER_AUTH_TOKENS (>=16 chars).",
-    "OWNER_SETUP_REQUIRED: Genuine AI-generated video clips count is 0. Technical proof storyboard MP4 is excluded from genuine AI acceptance.",
-    "BLOCKED: Real physical Android device ExoPlayer end-to-end playback report not yet verified in this runtime.",
-    "BLOCKED: Real physical Android Scoped MediaStore Gallery export & independent reopen report not yet verified in this runtime."
+  "genuine_ai_film_artifact": {
+    "path": "acceptance_evidence/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "bundled_asset_path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "size_bytes": 3107654,
+    "duration_sec": 24.522,
+    "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+  },
+  "remaining_steps_to_full_acceptance": [
+    "1. Configure least-privilege GitHub Secret GCP_SA_KEY for Firebase project gen-lang-client-0423243904 (Spark ₹0.00 free quota: 5 physical/day) and enable testing.googleapis.com + toolresults.googleapis.com.",
+    "2. Dispatch .github/workflows/phase57-supreme-cloud-android-lab.yml with run_firebase_test_lab_free_tier=true and confirm_spark_zero_cost_quota=true (Job 1 builds fresh APK with verified MP4 SHA-256; Job 7 executes robo_scripts/mission69_cloud_acceptance_robo_script.json on a real cloud physical Android device).",
+    "3. Inspect captured FTL video, screenshots, logcat, and confirm independent Gallery reopen verification before setting mission_69_genuine_ai_film_accepted=true.",
+    "4. Optional upgrade (Mission 70): mix D-major score/SFX stems, upgrade espeak-ng fallback to neural Kokoro-82M TTS, and extend 24.52s -> 30s+."
   ],
-  "artifacts_sha256": {
-    "zerogpu_bundle_zip": {
-      "path": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
-      "size_bytes": 103112,
-      "sha256": "26a5bd816bad147a06953d9e7a8c79a0232e8c2f749b05872d1560f8b7c1855b"
-    },
-    "debug_apk": {
-      "path": "app/build/outputs/apk/debug/app-debug.apk",
-      "size_bytes": 45544200,
-      "sha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58"
-    },
-    "clean_export_zip": {
-      "path": "BIKASH_AI_STUDIO_CLEAN_EXPORT.zip",
-      "size_bytes": 5676375,
-      "sha256": "1d48459f53ac55e4d3e337aa6bac076ba42969bd9bf69e69f5b86d01f6179731"
-    },
-    "technical_proof_mp4": {
-      "path": "acceptance_evidence/mission69/adya_first_dawn_m69_tech_reel.mp4",
-      "size_bytes": 1114685,
-      "sha256": "50b11f8a370f5484a896646f74c951025fbfb18ff0b190d58fe8906368a4e14b"
-    },
-    "subtitles_srt": {
-      "path": "acceptance_evidence/mission69/adya_first_dawn_m69.srt",
-      "size_bytes": 353,
-      "sha256": "75e84312ae38331565104c25c9ebee046a550b7514935fe2de35daec6bd72b8e"
-    },
-    "mixed_soundtrack_wav": {
-      "path": "acceptance_evidence/mission69/audio_stems/mixed_soundtrack_48k.wav",
-      "size_bytes": 6144078,
-      "sha256": "2b34f54cc32b008d1ed13aa1d2fbef1abdee899bd3d6314f6b339d348c40de69"
-    }
-  }
+  "colab_run_id": "m69_colab_b54ebfb436",
+  "per_clip_provenance_verified": true,
+  "provenance_sha256_matched_mp4": true
 }

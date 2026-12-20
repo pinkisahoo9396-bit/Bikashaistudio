@@ -252,6 +252,14 @@ class Phase42SupremeAiCeoEngine(
             context = context
         )
     }
+    val mission69FilmImporter: Mission69GenuineFilmImporter? by lazy {
+        context?.let { ctx ->
+            Mission69GenuineFilmImporter(
+                context = ctx,
+                database = database
+            )
+        }
+    }
 
     fun observeState(): Flow<Phase42SupremeCeoStateEntity?> = stateDao.observeState()
     fun observeWorkItems(): Flow<List<Phase42AutonomousWorkItemEntity>> = workDao.observeAll()
@@ -2034,6 +2042,66 @@ class Phase42SupremeAiCeoEngine(
     suspend fun runGlobalMarketGrowthCycle(): SupremeCeoActionResult<CompanyGlobalGrowthProfileSnapshot> {
         ensureInitialized()
         return mission69Bridge.runInternationalGrowthCycle()
+    }
+
+    suspend fun inspectCompanyOsHealthSnapshot(): AutonomousCompanyOsSnapshot {
+        ensureInitialized()
+        return mission69Bridge.buildCompanyOsHealthSnapshot()
+    }
+
+    suspend fun inspectMission69GenuineFilm(): Mission69GenuineFilmState? {
+        val importer = mission69FilmImporter ?: return null
+        return importer.inspectCurrentState()
+    }
+
+    suspend fun importMission69GenuineFilm(remoteUrl: String? = null): SupremeCeoActionResult<Mission69GenuineFilmState> {
+        val importer = mission69FilmImporter
+            ?: return SupremeCeoActionResult(
+                success = false,
+                messageHindi = "Android Context उपलब्ध नहीं है; MP4 इम्पोर्ट नहीं हो सका।",
+                messageEnglish = "Android Context unavailable; cannot import genuine MP4."
+            )
+        val state = importer.importAndRegisterInRoom(remoteUrl = remoteUrl)
+        return SupremeCeoActionResult(
+            success = state.isReadyForPlayback,
+            data = state,
+            messageHindi = state.statusMessageHindi,
+            messageEnglish = state.statusMessageEnglish
+        )
+    }
+
+    suspend fun importMission69GenuineFilmFromUri(contentUri: android.net.Uri): SupremeCeoActionResult<Mission69GenuineFilmState> {
+        val importer = mission69FilmImporter
+            ?: return SupremeCeoActionResult(
+                success = false,
+                messageHindi = "Android Context उपलब्ध नहीं है; SAF इम्पोर्ट नहीं हो सका।",
+                messageEnglish = "Android Context unavailable; cannot import MP4 via SAF."
+            )
+        val state = importer.importAndRegisterSafUriInRoom(contentUri)
+        return SupremeCeoActionResult(
+            success = !state.localFilePath.isNullOrBlank(),
+            data = state,
+            messageHindi = state.statusMessageHindi,
+            messageEnglish = state.statusMessageEnglish
+        )
+    }
+
+    suspend fun exportMission69GenuineFilmToGallery(
+        currentState: Mission69GenuineFilmState? = null
+    ): SupremeCeoActionResult<Mission69GenuineFilmState> {
+        val importer = mission69FilmImporter
+            ?: return SupremeCeoActionResult(
+                success = false,
+                messageHindi = "Android Context उपलब्ध नहीं है; गैलरी एक्सपोर्ट नहीं हो सका।",
+                messageEnglish = "Android Context unavailable; cannot export MP4 to Gallery."
+            )
+        val state = importer.exportVerifiedFilmToGallery(currentState)
+        return SupremeCeoActionResult(
+            success = state.galleryExported,
+            data = state,
+            messageHindi = state.statusMessageHindi,
+            messageEnglish = state.statusMessageEnglish
+        )
     }
 
     companion object {

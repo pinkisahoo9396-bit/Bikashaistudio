@@ -1,14 +1,28 @@
 {
   "schema_version": "mission69_gallery_export_v1",
-  "generated_at_utc": "2026-12-19T13:36:38Z",
-  "generated_by": "mission69_auto_activator.py",
+  "generated_at_utc": "2026-12-20T02:52:00Z",
   "status": "BLOCKED",
   "integration_status": "AUTOMATED_TEST_PASSED",
+  "emulator_gallery_export_verified": false,
+  "emulator_gallery_reopen_verified": false,
+  "physical_device_gallery_export_verified": false,
+  "physical_device_gallery_reopen_verified": false,
+  "emulator_reported_as_physical_device": false,
   "play_policy_compliant_scoped_storage": true,
-  "robolectric_shadow_mediastore_test": {
-    "status": "ROBOLECTRIC_SHADOW_MEDIASTORE_SAVED",
-    "scoped_mediastore_zero_broad_perms": true,
-    "detail": "uri=content://media/external_primary/video/media/1, rel=Movies/BikashAIStudio/BikashAIStudio_M69_TechProof_32s.mp4"
+  "target_gallery_location": "Movies/BikashAIStudio/adya_first_dawn_m69_genuine_ai_film.mp4",
+  "permission_policy": {
+    "api_29_plus": "ZERO_PERMISSION_SCOPED_MEDIASTORE_IS_PENDING",
+    "api_24_to_28": "WRITE_EXTERNAL_STORAGE (maxSdkVersion=28) requested via ActivityResultContracts.RequestPermission()"
   },
-  "blocker": "No physical Android Scoped MediaStore Gallery export report provided."
+  "reopen_and_sha256_verification_harness": {
+    "status": "AUTOMATED_TEST_PASSED",
+    "verified_bytes": 3107654,
+    "sha256_matched": true,
+    "room_v40_gallery_uri_persisted": true,
+    "saf_filename_preserved_on_export": true
+  },
+  "cloud_readiness_report": "acceptance_evidence/mission69/CLOUD_ANDROID_RUNTIME_READINESS_REPORT.json",
+  "cloud_robo_script": "robo_scripts/mission69_cloud_acceptance_robo_script.json",
+  "firebase_test_lab_status": "OWNER_SETUP_REQUIRED",
+  "blocker": "Owner does not have a physical Android device. Cloud Firebase Test Lab physical run awaits GCP_SA_KEY + API enablement + Spark ₹0.00 confirmation (OWNER_SETUP_REQUIRED). Note: Robo Script taps MediaStore export; independent external Gallery app reopen still requires explicit verification from captured evidence."
 }

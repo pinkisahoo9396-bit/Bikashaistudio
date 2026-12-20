@@ -428,7 +428,14 @@ private fun Ceo42TabHostContent(
                 onRunMission69Acceptance = { viewModel.runMission69AcceptanceNow() },
                 onRunGlobalGrowthCycle = { viewModel.runGlobalMarketGrowthCycleNow() },
                 onRefreshAll = { viewModel.refreshMission69AndGlobalProfile() },
-                onOpenRoute = onOpenRoute
+                onOpenRoute = onOpenRoute,
+                genuineFilmState = uiState.mission69GenuineFilm,
+                onImportBundledFilm = { viewModel.importMission69GenuineFilmNow() },
+                onImportFromSafUri = { uri -> viewModel.importMission69GenuineFilmFromUriNow(uri) },
+                onDownloadRemoteFilm = { url -> viewModel.importMission69GenuineFilmNow(remoteUrl = url) },
+                onExportFilmToGallery = { viewModel.exportMission69GenuineFilmNow() },
+                onFilmPlaybackEvent = { event -> viewModel.onMission69PlaybackEvent(event) },
+                companyOsHealth = uiState.companyOsHealth
             )
         }
     }

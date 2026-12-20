@@ -108,7 +108,7 @@ class LocalAudioVideoMuxer(private val context: Context) {
                 if (sampleSize < 0) break
                 info.size = sampleSize
                 info.presentationTimeUs = videoExtractor.sampleTime
-                info.flags = videoExtractor.sampleFlags
+                info.flags = mapExtractorFlagsToBufferFlags(videoExtractor.sampleFlags)
                 muxer.writeSampleData(videoOutTrack, buf, info)
                 videoExtractor.advance()
             }
@@ -123,7 +123,7 @@ class LocalAudioVideoMuxer(private val context: Context) {
                     if (sampleTime > maxAudioTimeUs) break
                     info.size = sampleSize
                     info.presentationTimeUs = sampleTime
-                    info.flags = audioExtractor.sampleFlags
+                    info.flags = mapExtractorFlagsToBufferFlags(audioExtractor.sampleFlags)
                     muxer.writeSampleData(audioOutTrack, buf, info)
                     audioExtractor.advance()
                 }
@@ -250,5 +250,16 @@ class LocalAudioVideoMuxer(private val context: Context) {
         packet[4] = ((packetLen and 0x7FF) shr 3).toByte()
         packet[5] = (((packetLen and 7) shl 5) + 0x1F).toByte()
         packet[6] = 0xFC.toByte()
+    }
+
+    private fun mapExtractorFlagsToBufferFlags(sampleFlags: Int): Int {
+        var bufferFlags = 0
+        if ((sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0) {
+            bufferFlags = bufferFlags or MediaCodec.BUFFER_FLAG_KEY_FRAME
+        }
+        if ((sampleFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME) != 0) {
+            bufferFlags = bufferFlags or MediaCodec.BUFFER_FLAG_PARTIAL_FRAME
+        }
+        return bufferFlags
     }
 }

@@ -19,6 +19,11 @@ on:
         required: false
         default: "false"
         type: boolean
+      confirm_spark_zero_cost_quota:
+        description: "Owner confirms Firebase project is on Spark ₹0.00 free quota with no paid billing overage enabled"
+        required: false
+        default: "false"
+        type: boolean
       ftl_device_model:
         description: "Optional Firebase Test Lab physical device model ID (leave blank to auto-select available Google physical model)"
         required: false
@@ -104,6 +109,12 @@ jobs:
           APK="app/build/outputs/apk/debug/app-debug.apk"
           SIZE=$(stat -c%s "$APK")
           SHA=$(sha256sum "$APK" | awk '{print $1}')
+          EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+          EMBEDDED_MP4_SHA=$(unzip -p "$APK" assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 | sha256sum | awk '{print $1}')
+          if [ "$EMBEDDED_MP4_SHA" != "$EXPECTED_MP4_SHA" ]; then
+            echo "::error::Built APK is missing or has mismatched Mission 69 genuine MP4! got=$EMBEDDED_MP4_SHA expected=$EXPECTED_MP4_SHA"
+            exit 1
+          fi
           cat <<EOF > qa57-build/apk-metadata.json
           {
             "applicationId": "com.aistudio.bikashcinema.kmp",
@@ -111,6 +122,8 @@ jobs:
             "apkPath": "$APK",
             "apkSizeBytes": $SIZE,
             "apkSha256": "$SHA",
+            "embeddedMission69Mp4Sha256": "$EMBEDDED_MP4_SHA",
+            "embeddedMission69Mp4Verified": true,
             "gitSha": "${GITHUB_SHA}",
             "actualCostInr": 0.0
           }
@@ -323,7 +336,7 @@ jobs:
           retention-days: 30
 
   # ---------------------------------------------------------------------------
-  # JOB 6: Autonomous Cloud Android Emulator Matrix (10 Profiles + KVM Probe)
+  # JOB 6: Autonomous Cloud Android Emulator Matrix (8 Profiles + KVM Probe)
   # ---------------------------------------------------------------------------
   cloud-android-emulator-lab:
     name: Android Lab (${{ matrix.label }} • API ${{ matrix.api_level }})
@@ -512,14 +525,36 @@ jobs:
     needs: build-apk-and-security
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_firebase_test_lab_free_tier == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_firebase_test_lab_free_tier == true && inputs.confirm_spark_zero_cost_quota == true }}
 
     steps:
+      - name: Checkout Mission 69 Robo Script (Read-Only)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            robo_scripts
+
       - name: Download Phase 57 Debug APK
         uses: actions/download-artifact@v4
         with:
           name: bikash-ai-studio-phase57-debug-apk
           path: apk-artifact
+
+      - name: Verify Embedded Mission 69 Genuine MP4 SHA-256 Before Cloud Dispatch
+        run: |
+          set -euo pipefail
+          mkdir -p qa57-ftl
+          test -f apk-artifact/app-debug.apk
+          test -f robo_scripts/mission69_cloud_acceptance_robo_script.json
+          EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+          EMBEDDED_MP4_SHA=$(unzip -p apk-artifact/app-debug.apk assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 | sha256sum | awk '{print $1}')
+          if [ "$EMBEDDED_MP4_SHA" != "$EXPECTED_MP4_SHA" ]; then
+            echo "::error::Refusing Firebase Test Lab dispatch: APK missing or mismatched Mission 69 MP4 ($EMBEDDED_MP4_SHA)."
+            exit 1
+          fi
+          sha256sum apk-artifact/app-debug.apk > qa57-ftl/apk-sha256.txt
+          echo "$EMBEDDED_MP4_SHA" > qa57-ftl/embedded-mp4-sha256.txt
+          echo "PASS: Verified embedded genuine Mission 69 MP4 SHA-256 inside APK artifact."
 
       - name: Verify Authorized GCP_SA_KEY Secret
         id: auth_check
@@ -543,44 +578,63 @@ jobs:
         if: ${{ steps.auth_check.outputs.configured == 'true' }}
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Verify Available Physical Devices & Spark Free Quota (5 Physical + 10 Virtual / Day, ₹0.00)
+      - name: Preflight API Enablement, Zero-Cost Billing Guard & Physical Device Catalog
         if: ${{ steps.auth_check.outputs.configured == 'true' }}
         id: ftl_device
         run: |
           set -euo pipefail
+          PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}"
           mkdir -p qa57-ftl
           # Minimal least-privilege IAM required for GCP_SA_KEY:
           #   1. roles/cloudtestservice.testAdmin (Firebase Test Lab execution)
           #   2. roles/storage.objectAdmin scoped strictly to the Test Lab results bucket
           # Never share or commit JSON keys; store strictly in GitHub Repository Secrets.
-          gcloud firebase test android models list --filter="make=Google AND form=PHYSICAL" > qa57-ftl/available-physical-models.txt
+          ENABLED_APIS=$(gcloud services list --project="$PROJECT_ID" --enabled --format="value(config.name)" 2>qa57-ftl/api-check-stderr.txt || true)
+          echo "$ENABLED_APIS" > qa57-ftl/enabled-apis.txt
+          if ! echo "$ENABLED_APIS" | grep -q "^testing.googleapis.com$"; then
+            echo "::error::Cloud Testing API (testing.googleapis.com) is not enabled or unreadable for $PROJECT_ID. Aborting safely (₹0.00 spent)."
+            exit 1
+          fi
+          if ! echo "$ENABLED_APIS" | grep -q "^toolresults.googleapis.com$"; then
+            echo "::error::Tool Results API (toolresults.googleapis.com) is not enabled or unreadable for $PROJECT_ID. Aborting safely (₹0.00 spent)."
+            exit 1
+          fi
+          BILLING_INFO=$(gcloud billing projects describe "$PROJECT_ID" --format="value(billingEnabled)" 2>qa57-ftl/billing-check-stderr.txt || echo "UNKNOWN")
+          echo "billingEnabled=$BILLING_INFO" > qa57-ftl/zero-cost-guard.txt
+          if [ "$BILLING_INFO" = "True" ]; then
+            echo "::error::Paid billingEnabled=True detected on $PROJECT_ID. Refusing dispatch to guarantee ZERO_COST_CAP = ₹0.00!"
+            exit 1
+          fi
+          gcloud firebase test android models list --project="$PROJECT_ID" --filter="make=Google AND form=PHYSICAL" > qa57-ftl/available-physical-models.txt
           cat qa57-ftl/available-physical-models.txt
           MODEL="${{ inputs.ftl_device_model }}"
           API="${{ inputs.ftl_device_api }}"
           if [ -z "$MODEL" ]; then
-            MODEL=$(gcloud firebase test android models list --filter="make=Google AND form=PHYSICAL" --format="value(id)" | head -n 1)
+            MODEL=$(gcloud firebase test android models list --project="$PROJECT_ID" --filter="make=Google AND form=PHYSICAL" --format="value(id)" | head -n 1)
           fi
           if [ -z "$API" ]; then
-            API=$(gcloud firebase test android models describe "$MODEL" --format="value(supportedVersionIds)" | tr ';' '\n' | tail -n 1)
+            API=$(gcloud firebase test android models describe "$MODEL" --project="$PROJECT_ID" --format="value(supportedVersionIds)" | tr ';' '\n' | tail -n 1)
           fi
           echo "model=$MODEL" >> "$GITHUB_OUTPUT"
           echo "api=$API" >> "$GITHUB_OUTPUT"
-          echo "Selected authorized physical device: model=$MODEL api=$API"
+          echo "Selected authorized physical device: model=$MODEL api=$API (single 3m Robo run, Spark free quota 5 physical/day, ₹0.00)"
 
-      - name: Dispatch Spark Free Physical Device Robo Run
+      - name: Dispatch Spark Free Physical Device Mission 69 Robo Run
         if: ${{ steps.auth_check.outputs.configured == 'true' }}
         run: |
           set -euo pipefail
-          test -f apk-artifact/app-debug.apk
-          sha256sum apk-artifact/app-debug.apk > qa57-ftl/apk-sha256.txt
+          PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}"
           gcloud firebase test android run \
-            --project="${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}" \
+            --project="$PROJECT_ID" \
             --type=robo \
+            --robo-script=robo_scripts/mission69_cloud_acceptance_robo_script.json \
             --app=apk-artifact/app-debug.apk \
             --device="model=${{ steps.ftl_device.outputs.model }},version=${{ steps.ftl_device.outputs.api }},locale=en,orientation=portrait" \
+            --results-history-name="Mission69-Physical-Acceptance" \
             --timeout=3m \
             --record-video \
             --no-performance-metrics | tee qa57-ftl/ftl-run-output.txt
+          echo "NOTE: Verify screenshots, logcat, video, and independent Gallery reopen before setting mission_69_genuine_ai_film_accepted=true." | tee -a qa57-ftl/ftl-run-output.txt
 
       - name: Upload Firebase Test Lab Physical Device Evidence
         if: always()
@@ -604,6 +658,7 @@ jobs:
       - dependency-security-scan
       - performance-benchmarks
       - cloud-android-emulator-lab
+      - firebase-test-lab-free-tier
     if: always()
     runs-on: ubuntu-latest
 
@@ -615,13 +670,13 @@ jobs:
             echo ""
             echo "| Verification Track | Environment Type | CI Result |"
             echo "| :--- | :--- | :--- |"
-            echo "| Debug APK Build, Firebase Config & Static Security Scan | Ubuntu CI Runner | \`${{ needs.build-apk-and-security.result }}\` |"
+            echo "| Debug APK Build, Mission 69 MP4 SHA-256, Firebase Config & Static Security Scan | Ubuntu CI Runner | \`${{ needs.build-apk-and-security.result }}\` |"
             echo "| Android Unit, Robolectric, Tier 3/3.1/3.1.1 & Multi-Device Regression | Headless JVM / Robolectric | \`${{ needs.android-unit-robolectric-regression.result }}\` |"
             echo "| Tier 2 Python Cloud Worker & Tier 3.1.1 Preflight | Python CI Runner | \`${{ needs.python-cloud-worker-qa.result }}\` |"
             echo "| Firestore Security Rules Emulator (72+ Tests) | Local Firestore Emulator | \`${{ needs.firestore-security-rules-qa.result }}\` |"
             echo "| Dependency Security Audit | Ubuntu CI Runner | \`${{ needs.dependency-security-scan.result }}\` |"
             echo "| CinemaEngine Performance Benchmarks | Headless JVM | \`${{ needs.performance-benchmarks.result }}\` |"
             echo "| Cloud Android Emulator Matrix (8 KVM Profiles: APK, Google Sign-In hook, MediaCodec 30s MP4, ExoPlayer, Gallery) | **ANDROID EMULATOR (KVM)** | \`${{ needs.cloud-android-emulator-lab.result }}\` |"
-            echo "| Firebase Test Lab Physical Device (Spark Free 5/day, requires \`GCP_SA_KEY\`) | **PHYSICAL ANDROID DEVICE** | \`OWNER_SETUP_REQUIRED\` (manual dispatch Job 7) |"
+            echo "| Firebase Test Lab Physical Device (Spark Free 5/day, Mission 69 Robo Script, requires \`GCP_SA_KEY\`) | **PHYSICAL ANDROID DEVICE** | \`${{ needs.firebase-test-lab-free-tier.result }}\` |"
             echo "| Actual Cloud Spend | Strict ₹0.00 Cap | \`₹0.00\` (Free authorized CI quotas only) |"
           } >> "$GITHUB_STEP_SUMMARY"

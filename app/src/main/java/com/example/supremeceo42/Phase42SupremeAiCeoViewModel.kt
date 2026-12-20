@@ -72,7 +72,9 @@ data class Phase42SupremeCeoUiState(
     val entertainmentCommandCenter51To67: M65EntertainmentCommandCenterSnapshot? = null,
     val treasury68: Module68TreasurySnapshot? = null,
     val mission69Snapshot: Mission69AcceptanceSnapshot? = null,
-    val globalGrowthProfile: CompanyGlobalGrowthProfileSnapshot? = null
+    val globalGrowthProfile: CompanyGlobalGrowthProfileSnapshot? = null,
+    val mission69GenuineFilm: Mission69GenuineFilmState? = null,
+    val companyOsHealth: AutonomousCompanyOsSnapshot? = null
 ) {
     val workInProgressCount: Int get() = workItems.count { it.workStatus == "IN_PROGRESS" }
     val workCompletedCount: Int get() = workItems.count { it.workStatus == "COMPLETED" }
@@ -109,7 +111,9 @@ private data class Phase42TransientBanner(
     val entertainmentCommandCenter51To67: M65EntertainmentCommandCenterSnapshot? = null,
     val treasury68: Module68TreasurySnapshot? = null,
     val mission69Snapshot: Mission69AcceptanceSnapshot? = null,
-    val globalGrowthProfile: CompanyGlobalGrowthProfileSnapshot? = null
+    val globalGrowthProfile: CompanyGlobalGrowthProfileSnapshot? = null,
+    val mission69GenuineFilm: Mission69GenuineFilmState? = null,
+    val companyOsHealth: AutonomousCompanyOsSnapshot? = null
 )
 
 class Phase42SupremeAiCeoViewModel(
@@ -175,7 +179,9 @@ class Phase42SupremeAiCeoViewModel(
             entertainmentCommandCenter51To67 = banner.entertainmentCommandCenter51To67,
             treasury68 = banner.treasury68,
             mission69Snapshot = banner.mission69Snapshot,
-            globalGrowthProfile = banner.globalGrowthProfile
+            globalGrowthProfile = banner.globalGrowthProfile,
+            mission69GenuineFilm = banner.mission69GenuineFilm,
+            companyOsHealth = banner.companyOsHealth
         )
     }.stateIn(
         scope = viewModelScope,
@@ -203,6 +209,8 @@ class Phase42SupremeAiCeoViewModel(
                 val realityDeferred = async { runCatching { engine.inspectSupremeRealityDashboard() }.getOrNull() }
                 val m69Deferred = async { runCatching { engine.inspectMission69Snapshot() }.getOrNull() }
                 val globalGrowthDeferred = async { runCatching { engine.inspectGlobalGrowthProfileSnapshot() }.getOrNull() }
+                val genuineFilmDeferred = async { runCatching { engine.inspectMission69GenuineFilm() }.getOrNull() }
+                val companyOsDeferred = async { runCatching { engine.inspectCompanyOsHealthSnapshot() }.getOrNull() }
 
                 val cmd51To67 = cmd51To67Deferred.await()
                 val treasurySnap = treasuryDeferred.await()
@@ -223,7 +231,9 @@ class Phase42SupremeAiCeoViewModel(
                     entertainmentCommandCenter51To67 = cmd51To67,
                     treasury68 = treasurySnap,
                     mission69Snapshot = m69Deferred.await(),
-                    globalGrowthProfile = globalGrowthDeferred.await()
+                    globalGrowthProfile = globalGrowthDeferred.await(),
+                    mission69GenuineFilm = genuineFilmDeferred.await(),
+                    companyOsHealth = companyOsDeferred.await()
                 )
             }
         }
@@ -915,10 +925,12 @@ class Phase42SupremeAiCeoViewModel(
                 val m69Def = async { runCatching { engine.inspectMission69Snapshot() }.getOrNull() }
                 val globalDef = async { runCatching { engine.inspectGlobalGrowthProfileSnapshot() }.getOrNull() }
                 val treasuryDef = async { runCatching { engine.inspectTreasury68Snapshot() }.getOrNull() }
+                val companyOsDef = async { runCatching { engine.inspectCompanyOsHealthSnapshot() }.getOrNull() }
                 transientState.value = transientState.value.copy(
                     mission69Snapshot = m69Def.await() ?: transientState.value.mission69Snapshot,
                     globalGrowthProfile = globalDef.await() ?: transientState.value.globalGrowthProfile,
-                    treasury68 = treasuryDef.await() ?: transientState.value.treasury68
+                    treasury68 = treasuryDef.await() ?: transientState.value.treasury68,
+                    companyOsHealth = companyOsDef.await() ?: transientState.value.companyOsHealth
                 )
             }
         }
@@ -951,6 +963,52 @@ class Phase42SupremeAiCeoViewModel(
                 treasury68 = treasurySnap ?: transientState.value.treasury68
             )
         }
+    }
+
+    fun importMission69GenuineFilmNow(remoteUrl: String? = null) {
+        viewModelScope.launch {
+            transientState.value = transientState.value.copy(isBusy = true)
+            val res = engine.importMission69GenuineFilm(remoteUrl = remoteUrl)
+            transientState.value = transientState.value.copy(
+                isBusy = false,
+                hindi = res.messageHindi,
+                english = res.messageEnglish,
+                mission69GenuineFilm = res.data ?: transientState.value.mission69GenuineFilm
+            )
+        }
+    }
+
+    fun importMission69GenuineFilmFromUriNow(contentUri: android.net.Uri) {
+        viewModelScope.launch {
+            transientState.value = transientState.value.copy(isBusy = true)
+            val res = engine.importMission69GenuineFilmFromUri(contentUri)
+            transientState.value = transientState.value.copy(
+                isBusy = false,
+                hindi = res.messageHindi,
+                english = res.messageEnglish,
+                mission69GenuineFilm = res.data ?: transientState.value.mission69GenuineFilm
+            )
+        }
+    }
+
+    fun exportMission69GenuineFilmNow() {
+        viewModelScope.launch {
+            transientState.value = transientState.value.copy(isBusy = true)
+            val res = engine.exportMission69GenuineFilmToGallery(transientState.value.mission69GenuineFilm)
+            transientState.value = transientState.value.copy(
+                isBusy = false,
+                hindi = res.messageHindi,
+                english = res.messageEnglish,
+                mission69GenuineFilm = res.data ?: transientState.value.mission69GenuineFilm
+            )
+        }
+    }
+
+    fun onMission69PlaybackEvent(event: String) {
+        val current = transientState.value.mission69GenuineFilm ?: return
+        transientState.value = transientState.value.copy(
+            mission69GenuineFilm = current.copy(lastPlaybackEvent = event)
+        )
     }
 
     private fun <T> launchWithResult(block: suspend () -> SupremeCeoActionResult<T>) {

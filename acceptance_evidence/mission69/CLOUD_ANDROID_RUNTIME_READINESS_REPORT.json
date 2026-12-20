@@ -1,0 +1,122 @@
+{
+  "schema_version": "mission69_cloud_android_runtime_readiness_v2",
+  "generated_at_utc": "2026-12-20T04:22:30Z",
+  "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "owner": "Bikash Kumar Naik",
+  "owner_has_physical_android_device": false,
+  "zero_cost_cap_inr": 0.0,
+  "actual_expenditure_inr": 0.0,
+  "expected_single_spark_physical_run_cost_inr": 0.0,
+  "mission_69_genuine_ai_film_accepted": false,
+  "allowed_status_labels": [
+    "NOT_STARTED",
+    "IMPLEMENTED",
+    "AUTOMATED_TEST_PASSED",
+    "CONFIGURED",
+    "OWNER_SETUP_REQUIRED",
+    "BLOCKED",
+    "LIVE_VERIFIED",
+    "FAILED"
+  ],
+  "apk_inspection": {
+    "workspace_apk_found": ".build-outputs/app-debug.apk",
+    "workspace_apk_size_bytes": 45544200,
+    "workspace_apk_sha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58",
+    "workspace_apk_package": "com.aistudio.bikashcinema.kmp",
+    "workspace_apk_version_code": 1,
+    "workspace_apk_version_name": "1.0",
+    "workspace_apk_signature_v2_verified": true,
+    "workspace_apk_contains_mission69_mp4": false,
+    "workspace_apk_status": "FAILED",
+    "workspace_apk_defect": "CRITICAL: .build-outputs/app-debug.apk is a stale pre-Mission69-asset APK missing assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 (unzip SHA-256 = empty e3b0c442...). Do NOT upload it to Firebase Test Lab. Job 1 of phase57-supreme-cloud-android-lab.yml builds a fresh APK from source and now enforces the exact embedded MP4 SHA-256 gate.",
+    "source_asset_mp4_on_disk": {
+      "status": "LIVE_VERIFIED",
+      "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "size_bytes": 3107654,
+      "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+      "ffprobe_verified": "h264 1280x720 24fps, aac 48000Hz stereo, mov_text, 24.522s"
+    },
+    "prior_verified_build_with_mp4": {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "size_bytes": 51046007,
+      "sha256": "8678bb32ba9826b69aa81d09f2bc58bc7c8b67ec9108a1c57099e5378c6e95de",
+      "present_in_current_container_snapshot": false
+    }
+  },
+  "existing_instrumentation_tests_audit": {
+    "android_test_files": [
+      "app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt (template useAppContext() only)"
+    ],
+    "mission69_espresso_instrumentation_test_exists": false,
+    "existing_mission69_robolectric_tests": [
+      "app/src/test/java/com/example/supremeceo42/Mission69VideoPlaybackAndGalleryExportTest.kt",
+      "app/src/test/java/com/example/supremeceo42/Mission69RealMp4AndroidAcceptanceTest.kt",
+      "app/src/test/java/com/example/supremeceo42/Mission69AndGlobalGrowthTest.kt",
+      "app/src/test/java/com/example/qa57/Phase57AutonomousTestLabTest.kt"
+    ],
+    "cloud_runtime_test_added": {
+      "type": "Firebase Test Lab Robo Script (JSON)",
+      "path": "robo_scripts/mission69_cloud_acceptance_robo_script.json",
+      "status": "IMPLEMENTED",
+      "covered_flow": [
+        "Launch BIKASH AI STUDIO dashboard + screenshot",
+        "Tap 'Supreme AI CEO' shortcut chip",
+        "Tap 'Mission 69 & ग्लोबल' tab",
+        "Scroll & tap 'इम्पोर्ट व Room सेव' (verifies bundled MP4 SHA-256 & registers Room v40)",
+        "Tap 'PLAY PREVIEW' (4s playback + screenshot)",
+        "Tap 'PAUSE' (1.5s + screenshot)",
+        "Tap 'RESUME' (2s playback)",
+        "Tap 'Seek forward 5 seconds' & 'Seek back 5 seconds' (+ screenshot)",
+        "Scroll & tap 'Android Gallery में एक्सपोर्ट करें (Movies/BikashAIStudio)' (+ screenshot)"
+      ],
+      "honest_limitation": "External system Gallery independent reopen verification and audio waveform capture cannot be fully asserted inside a Robo Script alone; review captured FTL video/screenshots/logcat before setting acceptance=true."
+    }
+  },
+  "firebase_test_lab_readiness": {
+    "status": "OWNER_SETUP_REQUIRED",
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "firebase_project_number": "147740048561",
+    "package_registered_in_google_services_json": true,
+    "gcloud_cli_installed": false,
+    "firebase_cli_path": "/usr/local/bin/firebase",
+    "gcp_sa_key_available_in_container": false,
+    "testing_api_enablement_verified": false,
+    "toolresults_api_enablement_verified": false,
+    "available_physical_devices_queried": false,
+    "spark_free_quota_policy": "5 physical + 10 virtual tests/day at ₹0.00 ONLY on Spark free plan (no paid billing overage).",
+    "expected_cost_for_planned_run_inr": 0.0,
+    "secrets_exposed": false
+  },
+  "other_cloud_android_providers_checked": {
+    "aws_device_farm": "NOT_INSTALLED (no AWS CLI or credentials)",
+    "azure": "NOT_INSTALLED",
+    "github_cli_gh": "NOT_INSTALLED (cannot dispatch GitHub Actions from this container)",
+    "browserstack": "NOT_INSTALLED (no credentials; paid service not activated)",
+    "saucelabs": "NOT_INSTALLED (no credentials; paid service not activated)",
+    "lambdatest": "NOT_INSTALLED (no credentials; paid service not activated)",
+    "maestro_cloud": "NOT_INSTALLED (no credentials)",
+    "paid_service_activated": false
+  },
+  "workflow_hardening_applied": {
+    "workflow_path": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+    "status": "CONFIGURED",
+    "changes_applied": [
+      "Added confirm_spark_zero_cost_quota workflow_dispatch boolean input (default false) creating a double zero-cost safety gate for Job 7.",
+      "Added embedded Mission 69 MP4 SHA-256 verification gate in Job 1 (build-apk-and-security) and Job 7 (firebase-test-lab-free-tier) to block stale APKs.",
+      "Added read-only sparse checkout of robo_scripts/ in Job 7 and passed --robo-script=robo_scripts/mission69_cloud_acceptance_robo_script.json + --results-history-name=Mission69-Physical-Acceptance.",
+      "Added enabled API check (testing.googleapis.com, toolresults.googleapis.com) and read-only billingEnabled=True hard-stop guard before dispatching FTL.",
+      "Fixed Job 6 comment (10 Profiles -> 8 Profiles).",
+      "Added firebase-test-lab-free-tier to Job 8 needs: and replaced hardcoded OWNER_SETUP_REQUIRED with real CI result."
+    ],
+    "honest_caveat_on_billing_guard": "If the least-privilege service account lacks billing viewer permission, `gcloud billing projects describe` reports UNKNOWN (logged in zero-cost-guard.txt); owner must confirm Spark (no billing card attached) before enabling confirm_spark_zero_cost_quota=true."
+  },
+  "owner_hindi_cloud_execution_steps": [
+    "1. Google Cloud Console में प्रोजेक्ट gen-lang-client-0423243904 खोलें और पुष्टि करें कि Firebase Spark (₹0.00 फ़्री) प्लान सक्रिय है (कोई पेड बिलिंग ओवरएज चालू न हो)।",
+    "2. Cloud Testing API (testing.googleapis.com) और Tool Results API (toolresults.googleapis.com) सक्षम करें।",
+    "3. न्यूनतम अधिकार वाला Service Account बनाएं: roles/cloudtestservice.testAdmin और परिणाम बकेट-स्कोप्ड roles/storage.objectAdmin।",
+    "4. उसकी JSON कुंजी को GitHub Repo → Settings → Secrets and variables → Actions में GCP_SA_KEY नाम से सेव करें (चैट/कोड में कभी न डालें)।",
+    "5. GitHub Actions → 'Phase 57 Supreme Autonomous Cloud Android Lab & Continuous QA' → Run workflow में दोनों चेकबॉक्स true करें: run_firebase_test_lab_free_tier = true और confirm_spark_zero_cost_quota = true।",
+    "6. Job 1 ताज़ा APK बनाकर MP4 SHA-256 सत्यापित करेगा, और Job 7 वास्तविक क्लाउड फ़िज़िकल Android डिवाइस पर Mission 69 Robo स्क्रिप्ट चलाकर वीडियो, स्क्रीनशॉट व logcat सहेजेगा (अपेक्षित खर्च ₹0.00)।"
+  ]
+}

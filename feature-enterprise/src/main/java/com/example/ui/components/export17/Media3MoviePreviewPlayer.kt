@@ -20,23 +20,29 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Forward5
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.Replay5
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -69,18 +76,21 @@ import com.example.ui.theme.ObsidianCore
 import com.example.ui.theme.StudioSurfaceVariant
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import kotlinx.coroutines.delay
 import java.io.File
 import java.util.Locale
 
 /**
  * Embedded Final Movie Preview Player powered by Android Media3 ExoPlayer.
  * Only plays verified non-empty MP4 files and releases hardware codecs safely via DisposableEffect.
+ * Supports Play, Pause, Resume, Replay, -5s/+5s Skip, and interactive Seek bar.
  */
 @Composable
 fun Media3MoviePreviewPlayer(
     mp4PathOrUri: String?,
     movieTitle: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPlaybackEvent: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
 
@@ -102,6 +112,8 @@ fun Media3MoviePreviewPlayer(
     var playbackState by remember(resolvedUri) { mutableStateOf(Player.STATE_IDLE) }
     var playbackVerifiedReady by remember(resolvedUri) { mutableStateOf(false) }
     var playbackError by remember(resolvedUri) { mutableStateOf<String?>(null) }
+    var currentPositionMs by remember(resolvedUri) { mutableLongStateOf(0L) }
+    var totalDurationMs by remember(resolvedUri) { mutableLongStateOf(0L) }
 
     val exoPlayer: ExoPlayer? = remember(context, resolvedUri) {
         if (resolvedUri == null) null
@@ -116,13 +128,24 @@ fun Media3MoviePreviewPlayer(
         }
     }
 
-    LaunchedEffect(exoPlayer) {
+    DisposableEffect(exoPlayer) {
         isPlaying = false
-        exoPlayer?.addListener(object : Player.Listener {
+        currentPositionMs = 0L
+        totalDurationMs = 0L
+        val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 playbackState = state
+                val rawDur = runCatching { exoPlayer?.duration ?: C.TIME_UNSET }.getOrDefault(C.TIME_UNSET)
+                if (rawDur != C.TIME_UNSET && rawDur > 0L) {
+                    totalDurationMs = rawDur
+                }
                 if (state == Player.STATE_READY) {
                     playbackVerifiedReady = true
+                    onPlaybackEvent?.invoke("STATE_READY (duration=${totalDurationMs}ms)")
+                } else if (state == Player.STATE_ENDED) {
+                    isPlaying = false
+                    currentPositionMs = totalDurationMs
+                    onPlaybackEvent?.invoke("STATE_ENDED (played_to_end)")
                 }
             }
 
@@ -130,24 +153,45 @@ fun Media3MoviePreviewPlayer(
                 isPlaying = playing
                 if (playing) {
                     playbackVerifiedReady = true
+                    val pos = runCatching { exoPlayer?.currentPosition ?: 0L }.getOrDefault(0L)
+                    onPlaybackEvent?.invoke("PLAYING (pos=${pos}ms)")
+                } else if (playbackState == Player.STATE_READY) {
+                    currentPositionMs = runCatching { exoPlayer?.currentPosition ?: 0L }.getOrDefault(0L).coerceAtLeast(0L)
+                    onPlaybackEvent?.invoke("PAUSED (pos=${currentPositionMs}ms)")
                 }
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                playbackError = "Playback error (${error.errorCodeName}): ${error.localizedMessage ?: "Unsupported codec"}"
+                val msg = "Playback error (${error.errorCodeName}): ${error.localizedMessage ?: "Unsupported codec"}"
+                playbackError = msg
                 isPlaying = false
                 playbackVerifiedReady = false
+                onPlaybackEvent?.invoke("ERROR: $msg")
             }
-        })
-    }
-
-    DisposableEffect(exoPlayer) {
+        }
+        exoPlayer?.addListener(listener)
         onDispose {
             try {
+                exoPlayer?.removeListener(listener)
                 exoPlayer?.release()
             } catch (_: Exception) {
                 // Ignore cleanup exceptions on headless/test environments
             }
+        }
+    }
+
+    // Smoothly poll current playback position while player exists and is ready/playing
+    LaunchedEffect(exoPlayer, isPlaying, playbackState) {
+        while (exoPlayer != null && (isPlaying || playbackState == Player.STATE_READY)) {
+            runCatching {
+                val rawDur = exoPlayer.duration
+                if (rawDur != C.TIME_UNSET && rawDur > 0L) {
+                    totalDurationMs = rawDur
+                }
+                currentPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
+            }
+            if (!isPlaying) break
+            delay(250L)
         }
     }
 
@@ -337,15 +381,85 @@ fun Media3MoviePreviewPlayer(
 
             if (exoPlayer != null) {
                 Spacer(Modifier.height(10.dp))
+                val effectiveDurationMs = totalDurationMs.coerceAtLeast(1L)
+                val sliderFraction = (currentPositionMs.toFloat() / effectiveDurationMs.toFloat()).coerceIn(0f, 1f)
+                val isResumable = !isPlaying && currentPositionMs > 0L && playbackState != Player.STATE_ENDED
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(
+                        text = formatPlaybackTime(currentPositionMs),
+                        color = CyberCyan,
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace,
+                        modifier = Modifier.testTag("preview_position_text")
+                    )
+                    Text(
+                        text = if (totalDurationMs > 0L) formatPlaybackTime(totalDurationMs) else "--:--",
+                        color = TextSecondary,
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace,
+                        modifier = Modifier.testTag("preview_duration_text")
+                    )
+                }
+
+                Slider(
+                    value = if (totalDurationMs > 0L) sliderFraction else 0f,
+                    enabled = totalDurationMs > 0L,
+                    onValueChange = { fraction ->
+                        val targetMs = (fraction * effectiveDurationMs).toLong().coerceIn(0L, effectiveDurationMs)
+                        currentPositionMs = targetMs
+                    },
+                    onValueChangeFinished = {
+                        runCatching {
+                            exoPlayer.seekTo(currentPositionMs)
+                            onPlaybackEvent?.invoke("SEEK (pos=${currentPositionMs}ms)")
+                        }
+                    },
+                    colors = SliderDefaults.colors(
+                        thumbColor = NeonGold,
+                        activeTrackColor = NeonGold,
+                        inactiveTrackColor = CharcoalBorder
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("preview_seek_slider")
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = {
+                            val target = (exoPlayer.currentPosition - 5_000L).coerceAtLeast(0L)
+                            exoPlayer.seekTo(target)
+                            currentPositionMs = target
+                            onPlaybackEvent?.invoke("SEEK_BACK_5S (pos=${target}ms)")
+                        },
+                        modifier = Modifier.testTag("preview_seek_back_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Replay5,
+                            contentDescription = "Seek back 5 seconds",
+                            tint = CyberCyan
+                        )
+                    }
+
                     Button(
                         onClick = {
                             if (exoPlayer.isPlaying) {
                                 exoPlayer.pause()
+                                currentPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
                             } else {
+                                if (exoPlayer.playbackState == Player.STATE_ENDED) {
+                                    exoPlayer.seekTo(0L)
+                                    currentPositionMs = 0L
+                                }
                                 exoPlayer.play()
                             }
                         },
@@ -361,21 +475,48 @@ fun Media3MoviePreviewPlayer(
                     ) {
                         Icon(
                             imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (isPlaying) "Pause preview" else "Play preview",
+                            contentDescription = when {
+                                isPlaying -> "Pause preview"
+                                isResumable -> "Resume preview"
+                                else -> "Play preview"
+                            },
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (isPlaying) "PAUSE" else "PLAY PREVIEW",
+                            text = when {
+                                isPlaying -> "PAUSE"
+                                isResumable -> "RESUME"
+                                else -> "PLAY PREVIEW"
+                            },
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
+                        )
+                    }
+
+                    IconButton(
+                        onClick = {
+                            val maxPos = if (totalDurationMs > 0L) totalDurationMs else Long.MAX_VALUE
+                            val target = (exoPlayer.currentPosition + 5_000L).coerceAtMost(maxPos)
+                            exoPlayer.seekTo(target)
+                            currentPositionMs = target
+                            onPlaybackEvent?.invoke("SEEK_FORWARD_5S (pos=${target}ms)")
+                        },
+                        modifier = Modifier.testTag("preview_seek_forward_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Forward5,
+                            contentDescription = "Seek forward 5 seconds",
+                            tint = CyberCyan
                         )
                     }
 
                     OutlinedButton(
                         onClick = {
                             exoPlayer.seekTo(0L)
+                            currentPositionMs = 0L
                             exoPlayer.play()
+                            onPlaybackEvent?.invoke("REPLAY (pos=0ms)")
                         },
                         border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.6f)),
                         shape = RoundedCornerShape(8.dp),
@@ -396,4 +537,11 @@ fun Media3MoviePreviewPlayer(
             }
         }
     }
+}
+
+private fun formatPlaybackTime(ms: Long): String {
+    val totalSeconds = (ms.coerceAtLeast(0L)) / 1000L
+    val minutes = totalSeconds / 60L
+    val seconds = totalSeconds % 60L
+    return String.format(Locale.US, "%02d:%02d", minutes, seconds)
 }

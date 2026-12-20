@@ -1,0 +1,117 @@
+{
+  "schema_version": "paabxstreem_genuine_ott_package_v1",
+  "source_mp4": "acceptance_evidence/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+  "source_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "contains_genuine_ai_video_clips": true,
+  "webvtt_subtitles_packaged": true,
+  "package_result": {
+    "content_id": "adya_first_dawn_m69_genuine",
+    "packaged": true,
+    "hls_manifest_url": "/v1/ott/manifests/adya_first_dawn_m69_genuine/stream.m3u8",
+    "dash_manifest_url": "/v1/ott/manifests/adya_first_dawn_m69_genuine/manifest.mpd",
+    "honest_status": "HLS_DASH_PACKAGED",
+    "message": "Packaged verified MP4 into real HLS + DASH manifests."
+  },
+  "token_checks": {
+    "valid_token_accepted": true,
+    "wrong_content_rejected": true,
+    "expired_token_rejected": true,
+    "tampered_sig_rejected": true
+  },
+  "file_count": 23,
+  "total_bytes": 6359035,
+  "files": [
+    {
+      "name": "chunk-stream0-00001.m4s",
+      "bytes": 936655
+    },
+    {
+      "name": "chunk-stream0-00002.m4s",
+      "bytes": 641382
+    },
+    {
+      "name": "chunk-stream0-00003.m4s",
+      "bytes": 637468
+    },
+    {
+      "name": "chunk-stream0-00004.m4s",
+      "bytes": 651929
+    },
+    {
+      "name": "chunk-stream1-00001.m4s",
+      "bytes": 50654
+    },
+    {
+      "name": "chunk-stream1-00002.m4s",
+      "bytes": 63392
+    },
+    {
+      "name": "chunk-stream1-00003.m4s",
+      "bytes": 46502
+    },
+    {
+      "name": "chunk-stream1-00004.m4s",
+      "bytes": 31555
+    },
+    {
+      "name": "chunk-stream1-00005.m4s",
+      "bytes": 42746
+    },
+    {
+      "name": "init-stream0.m4s",
+      "bytes": 830
+    },
+    {
+      "name": "init-stream1.m4s",
+      "bytes": 765
+    },
+    {
+      "name": "manifest.mpd",
+      "bytes": 1966
+    },
+    {
+      "name": "seg_000.ts",
+      "bytes": 1031744
+    },
+    {
+      "name": "seg_001.ts",
+      "bytes": 742224
+    },
+    {
+      "name": "seg_002.ts",
+      "bytes": 723988
+    },
+    {
+      "name": "seg_003.ts",
+      "bytes": 753128
+    },
+    {
+      "name": "stream.m3u8",
+      "bytes": 204
+    },
+    {
+      "name": "stream0.vtt",
+      "bytes": 192
+    },
+    {
+      "name": "stream1.vtt",
+      "bytes": 229
+    },
+    {
+      "name": "stream2.vtt",
+      "bytes": 202
+    },
+    {
+      "name": "stream3.vtt",
+      "bytes": 235
+    },
+    {
+      "name": "stream_vtt.m3u8",
+      "bytes": 208
+    },
+    {
+      "name": "subtitles_hi_en.vtt",
+      "bytes": 837
+    }
+  ]
+}

@@ -1,19 +1,71 @@
 {
   "schema_version": "mission69_android_playback_v1",
-  "generated_at_utc": "2026-12-19T13:36:38Z",
-  "generated_by": "mission69_auto_activator.py",
+  "generated_at_utc": "2026-12-20T02:52:00Z",
   "status": "BLOCKED",
   "integration_status": "AUTOMATED_TEST_PASSED",
-  "emulator_test_status": "BLOCKED",
-  "physical_device_test_status": "BLOCKED",
-  "emulator_counted_as_physical_device": false,
-  "exoplayer_mediaitem_uri_check": "AUTOMATED_TEST_PASSED",
-  "room_v40_persistence": {
-    "status": "AUTOMATED_TEST_PASSED",
-    "project_id": "m69_adya_first_dawn",
-    "scenes_saved": 4,
-    "render_job_id": "m69_tech_reel_v1",
-    "destructive_migration_used": false
+  "emulator_installation_status": "BLOCKED",
+  "emulator_environment_note": "adb CLI is installed, but `adb devices -l` reports 0 attached devices and /dev/kvm is absent.",
+  "cloud_readiness_report": "acceptance_evidence/mission69/CLOUD_ANDROID_RUNTIME_READINESS_REPORT.json",
+  "firebase_test_lab_status": "OWNER_SETUP_REQUIRED",
+  "emulator_playback_verified": false,
+  "emulator_controls_tested": {
+    "play": "BLOCKED",
+    "pause": "BLOCKED",
+    "resume": "BLOCKED",
+    "seek": "BLOCKED",
+    "audio_output": "BLOCKED"
   },
-  "blocker": "No physical Android device playback report provided."
+  "physical_device_playback_verified": false,
+  "physical_device_controls_tested": {
+    "play": "BLOCKED",
+    "pause": "BLOCKED",
+    "resume": "BLOCKED",
+    "seek": "BLOCKED",
+    "audio_output": "BLOCKED"
+  },
+  "emulator_reported_as_physical_device": false,
+  "screenshots_captured": false,
+  "genuine_mp4": {
+    "source_path": "acceptance_evidence/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "bundled_asset_path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "bundled_asset_present_and_ffprobe_verified": true,
+    "size_bytes": 3107654,
+    "duration_sec": 24.522,
+    "resolution": "1280x720",
+    "fps": 24,
+    "video_codec": "h264",
+    "audio_codec": "aac (48000 Hz stereo)",
+    "subtitle_codec": "mov_text",
+    "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "embedded_in_apk_sha256_verified": true,
+    "ffmpeg_full_decode_passed": true
+  },
+  "implemented_controls": [
+    "Bundled asset import with ISO-BMFF ftyp/moov + SHA-256 verification",
+    "Android Storage Access Framework (ActivityResultContracts.OpenDocument) zero-permission MP4 import",
+    "Optional secure HTTPS remote download with SSRF host/redirect blocking, 100 MB cap, and SHA-256 verification",
+    "Room v40 persistence (movie_projects, phase15_movie_exports, phase23_video_assets) with zero schema reset",
+    "Media3 ExoPlayer controls: Play, Pause, Resume, Replay, -5s/+5s Skip, interactive Seek Slider, live timecode",
+    "DisposableEffect Player.Listener attach/remove cleanup and error/release guards"
+  ],
+  "automated_tests": {
+    "Mission69VideoPlaybackAndGalleryExportTest": "10/10 PASSED (Robolectric SDK 36 JVM)",
+    "Mission69AndGlobalGrowthTest": "4/4 PASSED (Robolectric SDK 36 JVM)",
+    "SupremeExportValidationTest": "6/6 PASSED (Robolectric SDK 36 JVM)",
+    "Phase54MultiDeviceAutonomousQaTest": "11/11 PASSED (prior run, Robolectric SDK 36 JVM)",
+    "core_engines_lintDebug": "AUTOMATED_TEST_PASSED",
+    "exoplayer_verifier_headless_jvm_status": "BLOCKED"
+  },
+  "apk_build": {
+    "path": "app/build/outputs/apk/debug/app-debug.apk",
+    "size_bytes": 51046007,
+    "size_mb": 48.68,
+    "sha256": "8678bb32ba9826b69aa81d09f2bc58bc7c8b67ec9108a1c57099e5378c6e95de",
+    "signature_v2_verified": true,
+    "present_in_current_container_snapshot": false,
+    "stale_workspace_apk_detected": ".build-outputs/app-debug.apk (45,544,200 bytes, SHA-256 abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58) MISSING assets/mission69 MP4 — blocked by workflow SHA-256 gate",
+    "status": "AUTOMATED_TEST_PASSED"
+  },
+  "cloud_robo_script": "robo_scripts/mission69_cloud_acceptance_robo_script.json",
+  "blocker": "Owner does not have a physical Android device; cloud physical execution via Firebase Test Lab requires GCP_SA_KEY + API enablement + Spark ₹0.00 confirmation (OWNER_SETUP_REQUIRED). Container has 0 ADB devices, no /dev/kvm, no gcloud, and no alternate cloud device provider credentials. Do NOT use stale .build-outputs/app-debug.apk."
 }

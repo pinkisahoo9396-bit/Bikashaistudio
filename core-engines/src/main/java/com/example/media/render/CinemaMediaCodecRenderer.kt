@@ -6,6 +6,8 @@ import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.util.Log
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import com.example.media.export17.Media3MovieComposer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +23,7 @@ private const val TIMEOUT_USEC = 10_000L
 
 class CinemaMediaCodecRenderer {
 
+    @OptIn(UnstableApi::class)
     suspend fun encodeSequenceToMp4(
         frames: List<RenderFrame>,
         outputFile: File,

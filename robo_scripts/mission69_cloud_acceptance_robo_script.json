@@ -1,0 +1,213 @@
+[
+  {
+    "crawlStage": "crawl",
+    "contextDescriptor": {
+      "condition": "app_under_test_shown"
+    },
+    "actions": [
+      {
+        "eventType": "WAIT",
+        "delayTime": 3000
+      },
+      {
+        "eventType": "TAKE_SCREENSHOT"
+      },
+      {
+        "eventType": "ELEMENT_SCROLL_INTO_VIEW",
+        "elementDescriptors": [
+          {
+            "text": "Supreme AI CEO"
+          }
+        ]
+      },
+      {
+        "eventType": "VIEW_CLICKED",
+        "elementDescriptors": [
+          {
+            "text": "Supreme AI CEO"
+          }
+        ]
+      },
+      {
+        "eventType": "WAIT",
+        "delayTime": 2500
+      },
+      {
+        "eventType": "TAKE_SCREENSHOT"
+      },
+      {
+        "eventType": "ELEMENT_SCROLL_INTO_VIEW",
+        "elementDescriptors": [
+          {
+            "text": "Mission 69 & ग्लोबल"
+          },
+          {
+            "contentDescription": "Mission 69 & ग्लोबल"
+          }
+        ]
+      },
+      {
+        "eventType": "VIEW_CLICKED",
+        "elementDescriptors": [
+          {
+            "text": "Mission 69 & ग्लोबल"
+          },
+          {
+            "contentDescription": "Mission 69 & ग्लोबल"
+          }
+        ]
+      },
+      {
+        "eventType": "WAIT",
+        "delayTime": 2500
+      },
+      {
+        "eventType": "ELEMENT_SCROLL_INTO_VIEW",
+        "elementDescriptors": [
+          {
+            "text": "इम्पोर्ट व Room सेव"
+          },
+          {
+            "contentDescription": "Import and verify genuine AI MP4"
+          }
+        ]
+      },
+      {
+        "eventType": "VIEW_CLICKED",
+        "elementDescriptors": [
+          {
+            "text": "इम्पोर्ट व Room सेव"
+          },
+          {
+            "contentDescription": "Import and verify genuine AI MP4"
+          }
+        ]
+      },
+      {
+        "eventType": "WAIT",
+        "delayTime": 4000
+      },
+      {
+        "eventType": "TAKE_SCREENSHOT"
+      },
+      {
+        "eventType": "ELEMENT_SCROLL_INTO_VIEW",
+        "elementDescriptors": [
+          {
+            "text": "PLAY PREVIEW"
+          },
+          {
+            "contentDescription": "Play preview"
+          }
+        ]
+      },
+      {
+        "eventType": "VIEW_CLICKED",
+        "elementDescriptors": [
+          {
+            "text": "PLAY PREVIEW"
+          },
+          {
+            "contentDescription": "Play preview"
+          }
+        ]
+      },
+      {
+        "eventType": "WAIT",
+        "delayTime": 4000
+      },
+      {
+        "eventType": "TAKE_SCREENSHOT"
+      },
+      {
+        "eventType": "VIEW_CLICKED",
+        "elementDescriptors": [
+          {
+            "text": "PAUSE"
+          },
+          {
+            "contentDescription": "Pause preview"
+          }
+        ]
+      },
+      {
+        "eventType": "WAIT",
+        "delayTime": 1500
+      },
+      {
+        "eventType": "TAKE_SCREENSHOT"
+      },
+      {
+        "eventType": "VIEW_CLICKED",
+        "elementDescriptors": [
+          {
+            "text": "RESUME"
+          },
+          {
+            "contentDescription": "Resume preview"
+          }
+        ]
+      },
+      {
+        "eventType": "WAIT",
+        "delayTime": 2000
+      },
+      {
+        "eventType": "VIEW_CLICKED",
+        "elementDescriptors": [
+          {
+            "contentDescription": "Seek forward 5 seconds"
+          }
+        ]
+      },
+      {
+        "eventType": "WAIT",
+        "delayTime": 1500
+      },
+      {
+        "eventType": "TAKE_SCREENSHOT"
+      },
+      {
+        "eventType": "VIEW_CLICKED",
+        "elementDescriptors": [
+          {
+            "contentDescription": "Seek back 5 seconds"
+          }
+        ]
+      },
+      {
+        "eventType": "WAIT",
+        "delayTime": 1500
+      },
+      {
+        "eventType": "ELEMENT_SCROLL_INTO_VIEW",
+        "elementDescriptors": [
+          {
+            "text": "Android Gallery में एक्सपोर्ट करें (Movies/BikashAIStudio)"
+          },
+          {
+            "contentDescription": "Export MP4 to Android Gallery"
+          }
+        ]
+      },
+      {
+        "eventType": "VIEW_CLICKED",
+        "elementDescriptors": [
+          {
+            "text": "Android Gallery में एक्सपोर्ट करें (Movies/BikashAIStudio)"
+          },
+          {
+            "contentDescription": "Export MP4 to Android Gallery"
+          }
+        ]
+      },
+      {
+        "eventType": "WAIT",
+        "delayTime": 3000
+      },
+      {
+        "eventType": "TAKE_SCREENSHOT"
+      }
+    ]
+  }
+]
