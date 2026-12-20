@@ -39,12 +39,14 @@
     "debug_apk_embedded_mp4_sha256_verified": true,
     "debug_apk_present_in_current_container_snapshot": true,
     "android_test_apk_path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
-    "android_test_apk_size_bytes": 948978,
-    "android_test_apk_sha256": "5175ded481bd8a21a4512b7f738356502ee018bc4ce1971ccc984c62bfde17f0",
+    "android_test_apk_size_bytes": 961478,
+    "android_test_apk_sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
     "stale_workspace_apk_warning": ".build-outputs/app-debug.apk (45,544,200 bytes, SHA-256 abe2fad1...) is MISSING assets/mission69 MP4 and MUST NOT be sent to Firebase Test Lab. Use fresh app/build/outputs/apk/debug/app-debug.apk or CI Job 1 artifact.",
     "cloud_ftl_robo_script_path": "robo_scripts/mission69_cloud_acceptance_robo_script.json",
     "cloud_workflow_hardened": "Repaired all 4 workflows (ci.yml, phase54, phase55, phase57): SDK 36.1 bootstrap + sdkDownload=true, ephemeral CI debug.keystore fallback, setup-java@v5, optional GOOGLE_SERVICES_JSON_BASE64, build_hf_zerogpu_bundle.py before Python tests, assembleDebugAndroidTest, apksigner verify, Mission 69 MP4 SHA-256 gate, OWASP NVD cache/warning, double ₹0.00 FTL confirmation.",
-    "android_test_folder_audit": "Only template ExampleInstrumentedTest.kt exists; Robo Script added for real cloud physical-device execution.",
+    "android_test_folder_audit": "Mission69GenuineFilmInstrumentedTest.kt added (real asset SHA-256, ExoPlayer video/audio/controls/seek/completion, MediaStore Gallery export & independent reopen/playback) alongside Robo Script robo_scripts/mission69_cloud_acceptance_robo_script.json.",
+    "zero_cost_resource_rotation_workflow": ".github/workflows/zero-cost-resource-rotation-mission69.yml",
+    "zero_cost_resource_ledger_path": "acceptance_evidence/mission69/ZERO_COST_RESOURCE_LEDGER.json",
     "debug_apk_build_status": "AUTOMATED_TEST_PASSED",
     "core_engines_lint_debug_status": "AUTOMATED_TEST_PASSED",
     "bug_fixes_applied": [
@@ -107,8 +109,8 @@
     "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
   },
   "remaining_steps_to_full_acceptance": [
-    "1. Configure least-privilege GitHub Secret GCP_SA_KEY for Firebase project gen-lang-client-0423243904 (Spark ₹0.00 free quota: 5 physical/day) and enable testing.googleapis.com + toolresults.googleapis.com.",
-    "2. Dispatch .github/workflows/phase57-supreme-cloud-android-lab.yml with run_firebase_test_lab_free_tier=true and confirm_spark_zero_cost_quota=true (Job 1 builds fresh APK with verified MP4 SHA-256; Job 7 executes robo_scripts/mission69_cloud_acceptance_robo_script.json on a real cloud physical Android device).",
+    "1. Configure keyless GitHub OIDC + Google Cloud Workload Identity Federation secrets (GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT; preferred over fallback GCP_SA_KEY) for Firebase project gen-lang-client-0423243904, confirm Spark ₹0.00 free quota (no paid billing overage), and enable testing.googleapis.com + toolresults.googleapis.com.",
+    "2. Dispatch .github/workflows/zero-cost-resource-rotation-mission69.yml with run_firebase_test_lab_free_tier=true and confirm_spark_zero_cost_quota=true (re-verifies both APK SHA-256 hashes and embedded MP4 SHA-256, hard-stops if billingEnabled != false, and runs Mission69GenuineFilmInstrumentedTest on an authorized FTL physical Android device).",
     "3. Inspect captured FTL video, screenshots, logcat, and confirm independent Gallery reopen verification before setting mission_69_genuine_ai_film_accepted=true.",
     "4. Optional upgrade (Mission 70): mix D-major score/SFX stems, upgrade espeak-ng fallback to neural Kokoro-82M TTS, and extend 24.52s -> 30s+."
   ],

@@ -29,26 +29,34 @@
     "workspace_apk_signature_v2_verified": true,
     "workspace_apk_contains_mission69_mp4": false,
     "workspace_apk_status": "FAILED",
-    "workspace_apk_defect": "CRITICAL: .build-outputs/app-debug.apk is a stale pre-Mission69-asset APK missing assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 (unzip SHA-256 = empty e3b0c442...). Do NOT upload it to Firebase Test Lab. Job 1 of phase57-supreme-cloud-android-lab.yml builds a fresh APK from source and now enforces the exact embedded MP4 SHA-256 gate.",
+    "workspace_apk_defect": "CRITICAL: Platform-managed .build-outputs/app-debug.apk (45,544,200 bytes, SHA-256 abe2fad1...) is MISSING assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4. Do NOT upload it to Firebase Test Lab. Use fresh app/build/outputs/apk/debug/app-debug.apk (48,751,024 bytes, SHA-256 11ade30e...907, byte-for-byte MP4 match verified).",
     "source_asset_mp4_on_disk": {
       "status": "LIVE_VERIFIED",
       "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
       "size_bytes": 3107654,
       "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
-      "ffprobe_verified": "h264 1280x720 24fps, aac 48000Hz stereo, mov_text, 24.522s"
+      "ffprobe_verified": "h264 1280x720 24fps, aac 48000Hz stereo, mov_text, 24.522s",
+      "ffmpeg_full_decode_passed": true
     },
-    "prior_verified_build_with_mp4": {
+    "fresh_debug_apk_with_mp4": {
       "path": "app/build/outputs/apk/debug/app-debug.apk",
-      "size_bytes": 51046007,
-      "sha256": "8678bb32ba9826b69aa81d09f2bc58bc7c8b67ec9108a1c57099e5378c6e95de",
-      "present_in_current_container_snapshot": false
+      "size_bytes": 48751024,
+      "sha256": "11ade30e10cbec6f69cffd3dfd1c848dffc552522c49532dbb05c6e13ab8c907",
+      "signature_v2_verified": true,
+      "embedded_entry": "assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "embedded_compress_type": 0,
+      "embedded_mp4_size_bytes": 3107654,
+      "embedded_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+      "embedded_mp4_matches_source_byte_for_byte": true,
+      "present_in_current_container_snapshot": true
     }
   },
   "existing_instrumentation_tests_audit": {
     "android_test_files": [
-      "app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt (template useAppContext() only)"
+      "app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt (template useAppContext() only)",
+      "app/src/androidTest/java/com/example/supremeceo42/Mission69GenuineFilmInstrumentedTest.kt (genuine MP4 asset, ExoPlayer playback/audio/controls/seek/completion, MediaStore Gallery export & independent replay)"
     ],
-    "mission69_espresso_instrumentation_test_exists": false,
+    "mission69_espresso_instrumentation_test_exists": true,
     "existing_mission69_robolectric_tests": [
       "app/src/test/java/com/example/supremeceo42/Mission69VideoPlaybackAndGalleryExportTest.kt",
       "app/src/test/java/com/example/supremeceo42/Mission69RealMp4AndroidAcceptanceTest.kt",
@@ -80,6 +88,10 @@
     "package_registered_in_google_services_json": true,
     "gcloud_cli_installed": false,
     "firebase_cli_path": "/usr/local/bin/firebase",
+    "gcp_wif_provider_configured_in_container": false,
+    "gcp_service_account_configured_in_container": false,
+    "preferred_auth_mode": "WIF_OIDC",
+    "fallback_auth_mode": "SERVICE_ACCOUNT_KEY",
     "gcp_sa_key_available_in_container": false,
     "testing_api_enablement_verified": false,
     "toolresults_api_enablement_verified": false,
@@ -99,17 +111,17 @@
     "paid_service_activated": false
   },
   "workflow_hardening_applied": {
-    "workflow_path": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+    "workflow_path": ".github/workflows/zero-cost-resource-rotation-mission69.yml",
+    "secondary_robo_workflow_path": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
     "status": "CONFIGURED",
     "changes_applied": [
-      "Added confirm_spark_zero_cost_quota workflow_dispatch boolean input (default false) creating a double zero-cost safety gate for Job 7.",
-      "Added embedded Mission 69 MP4 SHA-256 verification gate in Job 1 (build-apk-and-security) and Job 7 (firebase-test-lab-free-tier) to block stale APKs.",
-      "Added read-only sparse checkout of robo_scripts/ in Job 7 and passed --robo-script=robo_scripts/mission69_cloud_acceptance_robo_script.json + --results-history-name=Mission69-Physical-Acceptance.",
-      "Added enabled API check (testing.googleapis.com, toolresults.googleapis.com) and read-only billingEnabled=True hard-stop guard before dispatching FTL.",
-      "Fixed Job 6 comment (10 Profiles -> 8 Profiles).",
-      "Added firebase-test-lab-free-tier to Job 8 needs: and replaced hardcoded OWNER_SETUP_REQUIRED with real CI result."
+      "Added confirm_spark_zero_cost_quota workflow_dispatch boolean input (default false) creating a double zero-cost safety gate.",
+      "Added embedded Mission 69 MP4 SHA-256 verification gate and instrumentation test APK SHA-256 verification gate before FTL dispatch.",
+      "Preferred keyless GitHub OIDC + GCP Workload Identity Federation (permissions: id-token: write, GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT) with fallback GCP_SA_KEY.",
+      "Enforced strict hard-stop if gcloud billing projects describe reports anything other than false/False (including UNKNOWN or paid billing enabled).",
+      "Configured Mission69GenuineFilmInstrumentedTest instrumentation dispatch alongside existing Robo Script robo_scripts/mission69_cloud_acceptance_robo_script.json."
     ],
-    "honest_caveat_on_billing_guard": "If the least-privilege service account lacks billing viewer permission, `gcloud billing projects describe` reports UNKNOWN (logged in zero-cost-guard.txt); owner must confirm Spark (no billing card attached) before enabling confirm_spark_zero_cost_quota=true."
+    "honest_caveat_on_billing_guard": "zero-cost-resource-rotation-mission69.yml hard-stops on billingEnabled != false (including UNKNOWN). Grant read-only billing viewer or verify Spark free quota before dispatching."
   },
   "owner_hindi_cloud_execution_steps": [
     "1. Google Cloud Console में प्रोजेक्ट gen-lang-client-0423243904 खोलें और पुष्टि करें कि Firebase Spark (₹0.00 फ़्री) प्लान सक्रिय है (कोई पेड बिलिंग ओवरएज चालू न हो)।",

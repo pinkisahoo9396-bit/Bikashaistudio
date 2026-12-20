@@ -1,0 +1,173 @@
+{
+  "schema_version": "bikash_zero_cost_resource_ledger_v1",
+  "generated_at_utc": "2026-12-20T12:40:11Z",
+  "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "within_zero_cost_cap": true,
+  "fake_accounts_or_bypass_allowed": false,
+  "preservation": {
+    "modules_1_to_69_preserved": true,
+    "room_database_version": 40,
+    "database_reset_performed": false,
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "paabxstreem_and_miss_u_too_x_isolation": "PRESERVED"
+  },
+  "recommended_execution_order": [
+    "1. GitHub Actions (standard hosted runners): build, unit tests, security scan, Mission 69 APK MP4 SHA-256 verification",
+    "2. Colab / Kaggle / HF ZeroGPU: legitimate free GPU processing with official quota tracking",
+    "3. Firebase Test Lab Spark: real Android device testing within 5 physical + 10 virtual runs/day",
+    "4. Supreme AI CEO Ledger: record real usage, remaining quota, cost (₹0.00), and outcomes",
+    "5. Automatic Fallback: rotate to next authorized free service when quota ends (zero bypass)"
+  ],
+  "mission_69_apk_gate": {
+    "apk_path": "app/build/outputs/apk/debug/app-debug.apk",
+    "apk_exists": true,
+    "apk_size_bytes": 48751024,
+    "apk_sha256": "11ade30e10cbec6f69cffd3dfd1c848dffc552522c49532dbb05c6e13ab8c907",
+    "source_mp4_path": "/app/applet/app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "source_mp4_exists": true,
+    "source_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "expected_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "embedded_entry": "assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "embedded_mp4_present": true,
+    "embedded_mp4_size_bytes": 3107654,
+    "embedded_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "source_matches_expected": true,
+    "embedded_matches_source": true,
+    "embedded_matches_expected": true,
+    "signature_v2_verified": true,
+    "passed": true,
+    "failure_reasons": []
+  },
+  "services": {
+    "github_actions_standard": {
+      "service_name": "GitHub Actions (Standard Hosted Runners)",
+      "role": "android_build_unit_tests_security_apk_verification",
+      "cost_inr": 0.0,
+      "configured": true,
+      "official_quota_guaranteed": true,
+      "official_caveat": "Standard GitHub-hosted runners are free and unlimited on public repositories; larger runners and additional paid services have separate pricing/terms.",
+      "used_today": 0,
+      "remaining_quota_display": "UNLIMITED_STANDARD_RUNNERS_PUBLIC_REPO",
+      "status": "CONFIGURED"
+    },
+    "hf_spaces_zerogpu": {
+      "service_name": "Hugging Face ZeroGPU (Free Account)",
+      "role": "ai_video_image_gpu_processing",
+      "cost_inr": 0.0,
+      "configured": false,
+      "official_quota_guaranteed": false,
+      "official_caveat": "Published daily free GPU quota is 5 minutes/day (300 seconds/day) per free account; subject to availability and ToS.",
+      "daily_limit_seconds": 300,
+      "used_seconds_today": 0,
+      "remaining_seconds_today": 300,
+      "remaining_quota_display": "300s / 300s published daily quota",
+      "status": "OWNER_SETUP_REQUIRED"
+    },
+    "kaggle_notebooks_gpu": {
+      "service_name": "Kaggle Free GPU (Batch Notebook)",
+      "role": "ai_video_image_gpu_processing_fallback",
+      "cost_inr": 0.0,
+      "configured": false,
+      "official_quota_guaranteed": false,
+      "official_caveat": "Availability and quota can change; ~30 hours/week is indicative only and NOT a guaranteed entitlement. No permanent HTTPS endpoint.",
+      "indicative_weekly_limit_minutes": 1800,
+      "used_minutes_this_week": 0,
+      "remaining_minutes_indicative": 1800,
+      "remaining_quota_display": "~1800m / ~1800m indicative weekly (not guaranteed)",
+      "status": "OWNER_SETUP_REQUIRED"
+    },
+    "google_colab_free_gpu": {
+      "service_name": "Google Colab Free (Best-Effort T4)",
+      "role": "ai_video_image_gpu_processing_fallback",
+      "cost_inr": 0.0,
+      "configured": false,
+      "official_quota_guaranteed": false,
+      "official_caveat": "GPU availability is NOT guaranteed; T4 may be assigned depending on live capacity, with no fixed guaranteed weekly hours.",
+      "sessions_used_today": 0,
+      "gpu_currently_allocated": false,
+      "remaining_quota_display": "DYNAMIC_BEST_EFFORT_NO_FIXED_HOURS",
+      "status": "OWNER_SETUP_REQUIRED"
+    },
+    "firebase_test_lab_spark": {
+      "service_name": "Firebase Test Lab (Spark Free Quota)",
+      "role": "real_android_device_runtime_testing",
+      "cost_inr": 0.0,
+      "configured": false,
+      "auth_mode": "NONE",
+      "preferred_auth_mode": "WIF_OIDC",
+      "official_quota_guaranteed": false,
+      "official_caveat": "Spark allows up to 5 physical + 10 virtual test runs/day (15 runs total). This does NOT guarantee 15 distinct device models.",
+      "daily_physical_run_limit": 5,
+      "daily_virtual_run_limit": 10,
+      "physical_runs_used_today": 0,
+      "virtual_runs_used_today": 0,
+      "remaining_physical_runs_today": 5,
+      "remaining_virtual_runs_today": 10,
+      "remaining_quota_display": "5/5 physical runs, 10/10 virtual runs remaining today",
+      "status": "OWNER_SETUP_REQUIRED"
+    },
+    "local_ffmpeg_media3_room": {
+      "service_name": "Local Open-Source Stack (FFmpeg / Media3 / Room v40)",
+      "role": "local_assembly_validation_storage_fallback",
+      "cost_inr": 0.0,
+      "configured": true,
+      "official_quota_guaranteed": false,
+      "official_caveat": "Open-source software has ₹0.00 licensing cost, but compute/storage capacity depends strictly on available host hardware.",
+      "ffmpeg_available": true,
+      "ffprobe_available": true,
+      "remaining_quota_display": "BOUNDED_BY_LOCAL_HOST_HARDWARE_AND_STORAGE",
+      "status": "CONFIGURED"
+    }
+  },
+  "gpu_rotation_decision": {
+    "selected_provider": "local_ffmpeg_media3_room",
+    "selected_mode": "LOCAL_CPU_OPEN_SOURCE_FALLBACK",
+    "estimated_cost_inr": 0.0,
+    "reason": "No authorized free cloud GPU quota currently ready; safely falling back to local FFmpeg/Media3/Room v40 (no fake AI video generated).",
+    "fallback_chain_evaluated": [
+      {
+        "provider": "hf_spaces_zerogpu",
+        "skipped_reason": "OWNER_SETUP_REQUIRED"
+      },
+      {
+        "provider": "kaggle_notebooks_gpu",
+        "skipped_reason": "OWNER_SETUP_REQUIRED"
+      },
+      {
+        "provider": "google_colab_free_gpu",
+        "skipped_reason": "OWNER_SETUP_REQUIRED"
+      }
+    ],
+    "bypass_or_fake_accounts_used": false
+  },
+  "firebase_test_lab_spark_gate": {
+    "dispatch_allowed": false,
+    "status": "BLOCKED_OR_SKIPPED",
+    "auth_mode": "NONE",
+    "billing_status": "UNKNOWN",
+    "requested_physical_runs": 1,
+    "requested_virtual_runs": 0,
+    "expected_cost_inr": 0.0,
+    "blockers": [
+      "SKIPPED: run_firebase_test_lab_free_tier is false.",
+      "OWNER_APPROVAL_REQUIRED: confirm_spark_zero_cost_quota must be true.",
+      "OWNER_SETUP_REQUIRED: Configure GitHub OIDC + GCP WIF secrets (GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT) or fallback GCP_SA_KEY.",
+      "COST_UNCERTAIN_OR_PAID_BLOCKED: Billing status is 'UNKNOWN' (must be SPARK_FREE_CONFIRMED with no paid billing or uncertain cost)."
+    ],
+    "distinct_devices_guaranteed": false,
+    "quota_note": "Spark free tier allows up to 5 physical + 10 virtual test runs/day (not 15 guaranteed distinct devices)."
+  },
+  "mission_69_genuine_ai_film_accepted": false,
+  "acceptance_note": "mission_69_genuine_ai_film_accepted remains false until genuine cloud physical-device runtime evidence passes.",
+  "mission_69_instrumentation_apk_gate": {
+    "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+    "exists": true,
+    "size_bytes": 961478,
+    "sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+    "expected_sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+    "passed": true
+  }
+}
