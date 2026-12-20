@@ -8,12 +8,22 @@
         <!-- Exclude Android Keystore-bound encrypted secret storage and owner audit records from cloud backup -->
         <exclude domain="sharedpref" path="bikash_cinema_encrypted_secret_store.xml" />
         <exclude domain="sharedpref" path="bikash_cinema_secure_prefs.xml" />
+        <exclude domain="sharedpref" path="bikash_cinema_secure_vault.xml" />
+        <exclude domain="sharedpref" path="bikash_tier2_test_vault_fallback.xml" />
+        <exclude domain="sharedpref" path="tier2_cloud_worker_config.xml" />
+        <exclude domain="sharedpref" path="adya_provider_control_center.xml" />
         <exclude domain="file" path="phase55_mayavi_qa_store.json" />
+        <exclude domain="file" path="tier2_cloud_jobs_store.json" />
     </cloud-backup>
     <device-transfer>
         <!-- Exclude Android Keystore-bound encrypted secret storage and owner audit records from device transfer -->
         <exclude domain="sharedpref" path="bikash_cinema_encrypted_secret_store.xml" />
         <exclude domain="sharedpref" path="bikash_cinema_secure_prefs.xml" />
+        <exclude domain="sharedpref" path="bikash_cinema_secure_vault.xml" />
+        <exclude domain="sharedpref" path="bikash_tier2_test_vault_fallback.xml" />
+        <exclude domain="sharedpref" path="tier2_cloud_worker_config.xml" />
+        <exclude domain="sharedpref" path="adya_provider_control_center.xml" />
         <exclude domain="file" path="phase55_mayavi_qa_store.json" />
+        <exclude domain="file" path="tier2_cloud_jobs_store.json" />
     </device-transfer>
 </data-extraction-rules>

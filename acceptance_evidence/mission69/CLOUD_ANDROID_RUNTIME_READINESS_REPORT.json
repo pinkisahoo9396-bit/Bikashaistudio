@@ -29,7 +29,7 @@
     "workspace_apk_signature_v2_verified": true,
     "workspace_apk_contains_mission69_mp4": false,
     "workspace_apk_status": "FAILED",
-    "workspace_apk_defect": "CRITICAL: Platform-managed .build-outputs/app-debug.apk (45,544,200 bytes, SHA-256 abe2fad1...) is MISSING assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4. Do NOT upload it to Firebase Test Lab. Use fresh app/build/outputs/apk/debug/app-debug.apk (48,751,024 bytes, SHA-256 11ade30e...907, byte-for-byte MP4 match verified).",
+    "workspace_apk_defect": "CRITICAL: Platform-managed .build-outputs/app-debug.apk (45,544,200 bytes, SHA-256 abe2fad1...) is MISSING assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4. Do NOT upload it to Firebase Test Lab. Use fresh app/build/outputs/apk/debug/app-debug.apk (53,491,071 bytes, SHA-256 327cb87b...f13, byte-for-byte MP4 match verified).",
     "source_asset_mp4_on_disk": {
       "status": "LIVE_VERIFIED",
       "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
@@ -40,8 +40,8 @@
     },
     "fresh_debug_apk_with_mp4": {
       "path": "app/build/outputs/apk/debug/app-debug.apk",
-      "size_bytes": 48751024,
-      "sha256": "11ade30e10cbec6f69cffd3dfd1c848dffc552522c49532dbb05c6e13ab8c907",
+      "size_bytes": 53491071,
+      "sha256": "327cb87b74e6a3d7cd497cf07d343e451d8903610c7f0b9515c07b7e1db44f13",
       "signature_v2_verified": true,
       "embedded_entry": "assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
       "embedded_compress_type": 0,

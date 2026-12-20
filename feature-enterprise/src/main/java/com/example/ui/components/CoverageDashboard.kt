@@ -666,11 +666,15 @@ private fun JacocoFullReportDialog(
                             .fillMaxSize()
                             .testTag("jacoco_report_webview"),
                         factory = { ctx ->
+                            val allowedBaseUrl = reportUrl.substringBeforeLast("/") + "/"
                             WebView(ctx).apply {
                                 settings.javaScriptEnabled = true
                                 settings.allowFileAccess = true
+                                settings.allowContentAccess = false
                                 @Suppress("DEPRECATION")
-                                settings.allowFileAccessFromFileURLs = true
+                                settings.allowFileAccessFromFileURLs = false
+                                @Suppress("DEPRECATION")
+                                settings.allowUniversalAccessFromFileURLs = false
                                 settings.builtInZoomControls = true
                                 settings.displayZoomControls = false
                                 settings.useWideViewPort = true
@@ -680,9 +684,14 @@ private fun JacocoFullReportDialog(
                                         view: WebView?,
                                         request: WebResourceRequest?
                                     ): Boolean {
-                                        val scheme = request?.url?.scheme?.lowercase(Locale.US)
-                                        // Allow navigating local JaCoCo report pages (index -> package -> class HTML)
-                                        return scheme != "file"
+                                        val reqUrl = request?.url ?: return true
+                                        val scheme = reqUrl.scheme?.lowercase(Locale.US)
+                                        if (scheme != "file") return true
+                                        val normalized = runCatching {
+                                            java.net.URI(reqUrl.toString()).normalize().toString()
+                                        }.getOrNull() ?: return true
+                                        // Allow navigation strictly within the local JaCoCo report directory
+                                        return !normalized.startsWith(allowedBaseUrl)
                                     }
 
                                     override fun onPageFinished(view: WebView?, url: String?) {

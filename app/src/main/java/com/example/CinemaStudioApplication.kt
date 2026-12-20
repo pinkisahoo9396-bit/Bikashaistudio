@@ -23,6 +23,31 @@ class CinemaStudioApplication : Application() {
         com.example.util.AppRuntimeConfig.versionName = BuildConfig.VERSION_NAME
         if (!com.example.util.CinemaFirebaseInitializer.isRobolectricRuntime()) {
             com.example.util.CinemaFirebaseInitializer.ensureFirebaseAppInitialized(this)
+            bootstrapAutonomousZeroCostWorkers()
+        }
+    }
+
+    /**
+     * Safely and idempotently registers existing zero-cost (₹0.00) WorkManager background loops
+     * using ExistingPeriodicWorkPolicy.KEEP so paused/stopped studio checks resume automatically
+     * while honoring Owner emergency stops, battery constraints, and saved trigger preferences.
+     */
+    private fun bootstrapAutonomousZeroCostWorkers() {
+        runCatching {
+            com.example.supremeceo42.AllInOneAutonomousOrchestratorWorker.schedule(this)
+        }
+        runCatching {
+            com.example.tier3.selfdev.AutonomousImprovementCycleWorker.schedulePeriodicSelfImprovement(this)
+        }
+        runCatching {
+            com.example.ceo33.CeoTaskOrchestratorWorker.schedulePeriodicOrchestration(this)
+        }
+        runCatching {
+            com.example.zerocost52.Phase52ZeroCostOptimizerWorker.schedule(this)
+        }
+        runCatching {
+            val qaStore = com.example.qa55.Phase55HistoryAndSchedulerStore(this)
+            qaStore.syncWorkManagerSchedules(qaStore.loadState().schedulerTriggers)
         }
     }
 }

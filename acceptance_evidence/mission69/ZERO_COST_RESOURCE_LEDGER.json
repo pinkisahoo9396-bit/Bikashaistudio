@@ -1,6 +1,6 @@
 {
   "schema_version": "bikash_zero_cost_resource_ledger_v1",
-  "generated_at_utc": "2026-12-20T12:40:11Z",
+  "generated_at_utc": "2026-12-20T14:32:11Z",
   "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
   "application_id": "com.aistudio.bikashcinema.kmp",
   "zero_cost_cap_inr": 0.0,
@@ -24,8 +24,8 @@
   "mission_69_apk_gate": {
     "apk_path": "app/build/outputs/apk/debug/app-debug.apk",
     "apk_exists": true,
-    "apk_size_bytes": 48751024,
-    "apk_sha256": "11ade30e10cbec6f69cffd3dfd1c848dffc552522c49532dbb05c6e13ab8c907",
+    "apk_size_bytes": 53491071,
+    "apk_sha256": "327cb87b74e6a3d7cd497cf07d343e451d8903610c7f0b9515c07b7e1db44f13",
     "source_mp4_path": "/app/applet/app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
     "source_mp4_exists": true,
     "source_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
