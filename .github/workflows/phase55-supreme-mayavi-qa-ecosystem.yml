@@ -42,20 +42,29 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Ensure Android SDK 36.1 & Build-Tools 36.0.0
+        run: |
+          if [ -n "${ANDROID_SDK_ROOT:-}" ] && [ -x "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+            "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
+          fi
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.3.1"
 
-      - name: Restore debug keystore
+      - name: Restore or Provision CI Debug Keystore
         run: |
           if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
             base64 --decode debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
       - name: Defensive Static Secret Exposure Scan (Zero Secrets in Code)
@@ -69,7 +78,8 @@ jobs:
 
       - name: Run Complete Multi-Device, Media Integrity & Regression Suite
         run: |
-          gradle :app:testDebugUnitTest \
+          ./gradlew :app:testDebugUnitTest \
+            -Pandroid.builder.sdkDownload=true \
             --tests "com.example.qa55.*" \
             --tests "com.example.qa54.Phase54MultiDeviceAutonomousQaTest" \
             --tests "com.example.orchestrator25.Tier1RealDeviceVerificationTest" \
@@ -80,14 +90,25 @@ jobs:
             --max-workers=2 \
             --stacktrace
 
-      - name: Assemble Debug APK (app-debug.apk) & Record Build Metadata
+      - name: Assemble Debug & Instrumentation APKs, Verify Signature & Mission 69 MP4 SHA-256
         run: |
           set -euo pipefail
-          gradle :app:assembleDebug --stacktrace
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.builder.sdkDownload=true --max-workers=2 --stacktrace
           mkdir -p qa-build-meta
           APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          TEST_APK_PATH="app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
           APK_BYTES=$(stat -c%s "$APK_PATH" 2>/dev/null || echo 0)
           APK_SHA256=$(sha256sum "$APK_PATH" | awk '{print $1}')
+          EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+          EMBEDDED_MP4_SHA=$(unzip -p "$APK_PATH" assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 | sha256sum | awk '{print $1}')
+          if [ "$EMBEDDED_MP4_SHA" != "$EXPECTED_MP4_SHA" ]; then
+            echo "::error::Built APK missing or mismatched Mission 69 MP4! got=$EMBEDDED_MP4_SHA expected=$EXPECTED_MP4_SHA"
+            exit 1
+          fi
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose "$APK_PATH" > qa-build-meta/apksigner-verify.txt
+          fi
           cat <<EOF > qa-build-meta/build-metadata.json
           {
             "applicationId": "com.aistudio.bikashcinema.kmp",
@@ -96,8 +117,11 @@ jobs:
             "minSdk": 24,
             "targetSdk": 36,
             "apkPath": "$APK_PATH",
+            "androidTestApkPath": "$TEST_APK_PATH",
             "apkSizeBytes": $APK_BYTES,
             "apkSha256": "$APK_SHA256",
+            "embeddedMission69Mp4Sha256": "$EMBEDDED_MP4_SHA",
+            "embeddedMission69Mp4Verified": true,
             "gitSha": "${GITHUB_SHA}",
             "gitRef": "${GITHUB_REF}",
             "runnerOs": "${RUNNER_OS}",
@@ -381,10 +405,17 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Ensure Android SDK 36.1 & Build-Tools 36.0.0
+        run: |
+          if [ -n "${ANDROID_SDK_ROOT:-}" ] && [ -x "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+            "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
+          fi
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
@@ -392,7 +423,7 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Run CinemaEngine Performance Benchmarks
-        run: gradle :app:benchmarkCinemaEngine --stacktrace
+        run: ./gradlew :app:benchmarkCinemaEngine -Pandroid.builder.sdkDownload=true --max-workers=2 --stacktrace
 
       - name: Upload Performance Benchmark JSON
         if: always()
@@ -461,7 +492,7 @@ jobs:
   # ---------------------------------------------------------------------------
   phase55-master-test-report-summary:
     name: Publish Phase 56.1 Master 13-Track QA Summary
-    needs: [phase55-supreme-regression-security-apk, phase55-android-emulator-matrix, phase55-performance-benchmark-gate]
+    needs: [phase55-supreme-regression-security-apk, phase55-android-emulator-matrix, phase55-performance-benchmark-gate, phase55-firebase-test-lab-free-tier]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -475,7 +506,7 @@ jobs:
             echo "| Cloud JVM Tests (8-Profile Robolectric + Regression + Security) | \`${{ needs.phase55-supreme-regression-security-apk.result }}\` |"
             echo "| Android Emulator Tests (8 Profiles: Small/Std/Large Phone, Tablet Port/Land/Split, Low/High Res) | \`${{ needs.phase55-android-emulator-matrix.result }}\` (inspect per-profile \`device-config.json\` for KVM status) |"
             echo "| Performance Benchmark Gate | \`${{ needs.phase55-performance-benchmark-gate.result }}\` |"
-            echo "| Real Hardware Tests (Firebase Test Lab Spark Free Tier) | \`OWNER_SETUP_REQUIRED\` (dispatch manually with \`GCP_SA_KEY\`, ₹0.00) |"
+            echo "| Real Hardware Tests (Firebase Test Lab Spark Free Tier) | \`${{ needs.phase55-firebase-test-lab-free-tier.result }}\` (manual dispatch with \`GCP_SA_KEY\`, ₹0.00) |"
             echo "| Desktop Browser Tests | \`BLOCKED\` (Native Android APK — no browser target) |"
             echo "| MediaCodec / H.264 / AAC Evidence | Inspect \`media-verification-evidence.json\` uploaded per emulator profile |"
             echo "| Resource Cost | \`₹0.00\` (Free-tier CI quota only; zero paid cloud spend) |"

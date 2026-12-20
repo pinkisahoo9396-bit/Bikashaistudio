@@ -4,9 +4,9 @@
   "room_database_version": 40,
   "mission_69_genuine_ai_film_accepted": false,
   "actual_expenditure_inr": 0,
-  "imported_mp4_name": "adya_first_dawn_m69_tech_reel.mp4",
-  "imported_mp4_size_bytes": 1114685,
-  "imported_mp4_sha256": "50b11f8a370f5484a896646f74c951025fbfb18ff0b190d58fe8906368a4e14b",
+  "imported_mp4_name": "adya_first_dawn_m69_genuine_ai_film.mp4",
+  "imported_mp4_size_bytes": 3107654,
+  "imported_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
   "real_device_mp4_verifier": {
     "status": "AUTOMATED_TEST_PASSED",
     "container_valid": true,
@@ -19,7 +19,7 @@
     "av_sync_verified": false,
     "video_mime": null,
     "audio_mime": null,
-    "detail": "MP4 1114685 bytes • Video=uninspected • Audio=none"
+    "detail": "MP4 3107654 bytes • Video=uninspected • Audio=none"
   },
   "room_v40_persistence": {
     "status": "AUTOMATED_TEST_PASSED",

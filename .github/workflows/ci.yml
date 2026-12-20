@@ -29,10 +29,17 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Ensure Android SDK 36.1 & Build-Tools 36.0.0
+        run: |
+          if [ -n "${ANDROID_SDK_ROOT:-}" ] && [ -x "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+            "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
+          fi
 
       - name: Cache Gradle dependencies and wrapper
         uses: actions/cache@v4
@@ -51,28 +58,31 @@ jobs:
           gradle-version: "9.3.1"
           cache-disabled: true
 
-      - name: Restore debug keystore for Gradle signing config
+      - name: Restore or Provision CI Debug Keystore for Gradle signing config
         run: |
           if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
             base64 --decode debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
       - name: Delete stale CI report artifacts older than 7 days
-        run: gradle deleteStaleCIArtifacts -PstaleArtifactMaxAgeDays=7 --stacktrace
+        run: ./gradlew deleteStaleCIArtifacts -PstaleArtifactMaxAgeDays=7 --stacktrace
 
       - name: Clean stale CI report and benchmark artifacts
-        run: gradle cleanCIArtifacts --stacktrace
+        run: ./gradlew cleanCIArtifacts --stacktrace
 
       - name: Clear Gradle caches for test-related dependencies
-        run: gradle clearTestDependencyCaches --stacktrace
+        run: ./gradlew clearTestDependencyCaches --stacktrace
 
       - name: Clean app intermediates and generated sources for build purity
-        run: gradle cleanDependencyCache --stacktrace
+        run: ./gradlew cleanDependencyCache --stacktrace
 
       - name: Run testCinemaEngine unit tests
         id: test_cinema_engine
         run: |
-          gradle :app:testCinemaEngine \
+          ./gradlew :app:testCinemaEngine \
+            -Pandroid.builder.sdkDownload=true \
             --refresh-dependencies \
             --stacktrace \
             -PcinemaEngineMaxParallelForks=2 \
@@ -766,7 +776,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -788,27 +798,33 @@ jobs:
           gradle-version: "9.3.1"
           cache-disabled: true
 
-      - name: Restore debug keystore for Gradle signing config
+      - name: Restore or Provision CI Debug Keystore for Gradle signing config
         run: |
           if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
             base64 --decode debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
       - name: Delete stale CI report artifacts older than 7 days
-        run: gradle deleteStaleCIArtifacts -PstaleArtifactMaxAgeDays=7 --stacktrace
+        run: ./gradlew deleteStaleCIArtifacts -PstaleArtifactMaxAgeDays=7 --stacktrace
 
       - name: Clean stale CI report artifacts
-        run: gradle cleanCIArtifacts --stacktrace
+        run: ./gradlew cleanCIArtifacts --stacktrace
 
       - name: Clean app intermediates and generated sources for build purity
-        run: gradle cleanDependencyCache --stacktrace
+        run: ./gradlew cleanDependencyCache --stacktrace
 
       - name: Run OWASP Dependency-Check on test-related dependencies
         id: audit_test_dependencies
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
-          gradle auditTestDependencies \
+          if [ -z "$NVD_API_KEY" ]; then
+            echo "::warning::OWNER_SETUP_REQUIRED — NVD_API_KEY secret is unset; anonymous NVD updates may hit HTTP 403/429 rate limits."
+          fi
+          ./gradlew auditTestDependencies \
+            -Pandroid.builder.sdkDownload=true \
             --no-configuration-cache \
             --stacktrace \
             -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC -Dfile.encoding=UTF-8"

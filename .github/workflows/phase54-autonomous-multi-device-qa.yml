@@ -37,33 +37,56 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Ensure Android SDK 36.1 & Build-Tools 36.0.0
+        run: |
+          if [ -n "${ANDROID_SDK_ROOT:-}" ] && [ -x "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+            "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
+          fi
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.3.1"
 
-      - name: Restore debug keystore
+      - name: Restore or Provision CI Debug Keystore
         run: |
           if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
             base64 --decode debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
       - name: Run Phase 54.3 Multi-Device Robolectric & Tier 1 Verification Tests
         run: |
-          gradle :app:testDebugUnitTest \
+          ./gradlew :app:testDebugUnitTest \
+            -Pandroid.builder.sdkDownload=true \
             --tests "com.example.qa54.Phase54MultiDeviceAutonomousQaTest" \
             --tests "com.example.orchestrator25.Tier1RealDeviceVerificationTest" \
             --tests "com.example.orchestrator25.Tier1FreeOneClickMovieTest" \
             --max-workers=2 \
             --stacktrace
 
-      - name: Assemble Debug APK (app-debug.apk)
-        run: gradle :app:assembleDebug --stacktrace
+      - name: Assemble Debug & Instrumentation APKs, Verify Signature & Mission 69 MP4 SHA-256
+        run: |
+          set -euo pipefail
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.builder.sdkDownload=true --max-workers=2 --stacktrace
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+          EMBEDDED_MP4_SHA=$(unzip -p "$APK_PATH" assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 | sha256sum | awk '{print $1}')
+          if [ "$EMBEDDED_MP4_SHA" != "$EXPECTED_MP4_SHA" ]; then
+            echo "::error::Built APK missing or mismatched Mission 69 MP4! got=$EMBEDDED_MP4_SHA expected=$EXPECTED_MP4_SHA"
+            exit 1
+          fi
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose "$APK_PATH"
+          fi
 
       - name: Upload Downloadable Debug APK Artifact
         uses: actions/upload-artifact@v4
@@ -243,7 +266,7 @@ jobs:
   # ---------------------------------------------------------------------------
   autonomous-qa-summary:
     name: Publish Phase 54.3 Master QA Matrix Summary
-    needs: [cloud-jvm-multi-device-matrix, android-emulator-matrix]
+    needs: [cloud-jvm-multi-device-matrix, android-emulator-matrix, firebase-test-lab-cloud-physical]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -256,6 +279,6 @@ jobs:
             echo "| :--- | :--- |"
             echo "| Cloud JVM / Robolectric Multi-Device Matrix | \`${{ needs.cloud-jvm-multi-device-matrix.result }}\` |"
             echo "| Android Emulator Matrix (Small Phone, Phone, Tablet) | \`${{ needs.android-emulator-matrix.result }}\` |"
-            echo "| Cloud Physical Device (Firebase Test Lab Spark Free Tier) | Dispatch via manual workflow with \`GCP_SA_KEY\` |"
+            echo "| Cloud Physical Device (Firebase Test Lab Spark Free Tier) | \`${{ needs.firebase-test-lab-cloud-physical.result }}\` (manual dispatch with \`GCP_SA_KEY\`) |"
             echo "| Native Desktop Browser APK Execution | \`NOT SUPPORTED\` (Native Android APK) |"
           } >> "$GITHUB_STEP_SUMMARY"
