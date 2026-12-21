@@ -435,7 +435,9 @@ private fun Ceo42TabHostContent(
                 onDownloadRemoteFilm = { url -> viewModel.importMission69GenuineFilmNow(remoteUrl = url) },
                 onExportFilmToGallery = { viewModel.exportMission69GenuineFilmNow() },
                 onFilmPlaybackEvent = { event -> viewModel.onMission69PlaybackEvent(event) },
-                companyOsHealth = uiState.companyOsHealth
+                companyOsHealth = uiState.companyOsHealth,
+                allInOneStatus = uiState.allInOneOrchestrator,
+                onRunAllInOne = { viewModel.runAllInOneAutonomousCycleNow() }
             )
         }
     }

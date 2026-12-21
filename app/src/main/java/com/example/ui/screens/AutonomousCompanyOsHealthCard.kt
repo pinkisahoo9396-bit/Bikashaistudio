@@ -42,6 +42,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.width
+import com.example.supremeceo42.AllInOneOrchestratorReport
 import com.example.supremeceo42.AutonomousCompanyOsSnapshot
 import com.example.supremeceo42.CompanyOsPillarRow
 import com.example.supremeceo42.Mission69CanonicalStatus
@@ -58,7 +63,9 @@ fun AutonomousCompanyOsHealthCard(
     snapshot: AutonomousCompanyOsSnapshot?,
     isBusy: Boolean,
     onRefresh: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    allInOneStatus: AllInOneOrchestratorReport? = null,
+    onRunAllInOne: () -> Unit = {}
 ) {
     var expanded by rememberSaveable { mutableStateOf(true) }
 
@@ -182,6 +189,96 @@ fun AutonomousCompanyOsHealthCard(
                             text = snapshot.summaryHindi,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("owner_autonomous_brain_panel")
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "मालिक नियंत्रण केंद्र • ऑल-इन-वन AI सिस्टम (₹0.00)",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (allInOneStatus != null) {
+                        Text(
+                            text = allInOneStatus.summaryHindi.ifBlank {
+                                "अंतिम चक्र: ${allInOneStatus.completedCount}/${allInOneStatus.totalTasks} कार्य सफल • खर्च ₹0.00"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "खाते: मालिक=${allInOneStatus.ownerAccountStatus} • पार्टनरशिप=${allInOneStatus.partnershipAccountStatus}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "APK: ${allInOneStatus.apkBuildStatus} • डिवाइस टेस्ट: ${allInOneStatus.androidTestStatus} • सुरक्षा: ${allInOneStatus.securityStatus}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (allInOneStatus.githubCiStatusHindi.isNotBlank()) {
+                            Text(
+                                text = allInOneStatus.githubCiStatusHindi,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (allInOneStatus.blockersHindi.isNotBlank()) {
+                            Text(
+                                text = "रुकावटें: ${allInOneStatus.blockersHindi}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (allInOneStatus.ownerActionsRequiredHindi.isNotBlank()) {
+                            Text(
+                                text = "मालिक के कार्य: ${allInOneStatus.ownerActionsRequiredHindi}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "AI हर 6 घंटे में अपने आप 14 सुरक्षित जाँचें चलाता है। अभी चलाने के लिए नीचे टैप करें।",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = onRunAllInOne,
+                        enabled = !isBusy,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("run_all_in_one_autonomous_btn"),
+                        colors = ButtonDefaults.filledTonalButtonColors()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = "Run all autonomous AI studio tasks",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (isBusy) "AI सिस्टम काम कर रहा है…" else "पूरा AI सिस्टम अभी चलाएं (₹0.00)",
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

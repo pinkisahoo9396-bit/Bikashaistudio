@@ -344,6 +344,7 @@ class AudioDspAndExportService(private val context: Context) {
             val muxer = MediaMuxer(destM4a.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             var trackIndex = -1
             var muxerStarted = false
+            var wroteSample = false
             val bufferInfo = MediaCodec.BufferInfo()
 
             val pcmBytes = ByteBuffer.allocate(parsed.samples.size * 2).order(ByteOrder.LITTLE_ENDIAN)
@@ -380,16 +381,22 @@ class AudioDspAndExportService(private val context: Context) {
                     val outIdx = codec.dequeueOutputBuffer(bufferInfo, 5000L)
                     when {
                         outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                            trackIndex = muxer.addTrack(codec.outputFormat)
-                            muxer.start()
-                            muxerStarted = true
+                            if (!muxerStarted) {
+                                trackIndex = muxer.addTrack(codec.outputFormat)
+                                muxer.start()
+                                muxerStarted = true
+                            }
                         }
                         outIdx >= 0 -> {
                             val outBuf = codec.getOutputBuffer(outIdx)
-                            if (outBuf != null && bufferInfo.size > 0 && (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 && muxerStarted) {
+                            if (outBuf != null && bufferInfo.size > 0 &&
+                                (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 &&
+                                muxerStarted && trackIndex >= 0
+                            ) {
                                 outBuf.position(bufferInfo.offset)
                                 outBuf.limit(bufferInfo.offset + bufferInfo.size)
                                 muxer.writeSampleData(trackIndex, outBuf, bufferInfo)
+                                wroteSample = true
                             }
                             codec.releaseOutputBuffer(outIdx, false)
                             if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) eosDone = true
@@ -398,8 +405,10 @@ class AudioDspAndExportService(private val context: Context) {
                 }
                 onProgress(100)
             } finally {
-                runCatching { codec.stop(); codec.release() }
-                runCatching { if (muxerStarted) muxer.stop(); muxer.release() }
+                runCatching { codec.stop() }
+                runCatching { codec.release() }
+                runCatching { if (muxerStarted && wroteSample) muxer.stop() }
+                runCatching { muxer.release() }
             }
             if (!destM4a.exists() || destM4a.length() < 64L) {
                 throw IllegalStateException("MediaMuxer did not emit valid M4A AAC container.")

@@ -2049,6 +2049,31 @@ class Phase42SupremeAiCeoEngine(
         return mission69Bridge.buildCompanyOsHealthSnapshot()
     }
 
+    fun inspectAllInOneOrchestratorStatus(): AllInOneOrchestratorReport? {
+        val ctx = context ?: return null
+        return AllInOneAutonomousOrchestratorWorker.loadLastStatusSnapshot(ctx)
+    }
+
+    suspend fun runAllInOneAutonomousCycleNow(
+        triggerSource: String = "OWNER_ONE_TAP"
+    ): SupremeCeoActionResult<AllInOneOrchestratorReport> {
+        val ctx = context
+            ?: return SupremeCeoActionResult(
+                success = false,
+                messageHindi = "Android Context उपलब्ध नहीं है; ऑटो-सिस्टम चक्र शुरू नहीं हो सका।",
+                messageEnglish = "Android Context unavailable; cannot run autonomous orchestrator cycle."
+            )
+        val report = AllInOneAutonomousOrchestratorWorker.runAllSafeAutonomousTasks(ctx, triggerSource)
+        return SupremeCeoActionResult(
+            success = report.failedCount == 0,
+            data = report,
+            messageHindi = report.summaryHindi.ifBlank {
+                "AI CEO चक्र पूरा: ${report.completedCount}/${report.totalTasks} कार्य सफल (₹0.00)।"
+            },
+            messageEnglish = "Autonomous orchestrator finished: ${report.completedCount}/${report.totalTasks} completed, ${report.skippedCount} skipped, ${report.failedCount} failed (₹0.00)."
+        )
+    }
+
     suspend fun inspectMission69GenuineFilm(): Mission69GenuineFilmState? {
         val importer = mission69FilmImporter ?: return null
         return importer.inspectCurrentState()

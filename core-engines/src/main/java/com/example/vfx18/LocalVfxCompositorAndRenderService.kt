@@ -459,6 +459,7 @@ class LocalVfxCompositorAndRenderService(private val context: Context) {
         var encoder: MediaCodec? = null
         var muxer: MediaMuxer? = null
         var muxerStarted = false
+        var wroteSample = false
         try {
             val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
                 setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
@@ -506,10 +507,13 @@ class LocalVfxCompositorAndRenderService(private val context: Context) {
                         }
                     } else if (outIndex >= 0) {
                         val encodedData = encoder.getOutputBuffer(outIndex)
-                        if (encodedData != null && (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 && bufferInfo.size > 0 && muxerStarted) {
+                        if (encodedData != null && (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 &&
+                            bufferInfo.size > 0 && muxerStarted && trackIndex >= 0
+                        ) {
                             encodedData.position(bufferInfo.offset)
                             encodedData.limit(bufferInfo.offset + bufferInfo.size)
                             muxer.writeSampleData(trackIndex, encodedData, bufferInfo)
+                            wroteSample = true
                         }
                         encoder.releaseOutputBuffer(outIndex, false)
                     }
@@ -528,7 +532,7 @@ class LocalVfxCompositorAndRenderService(private val context: Context) {
         } finally {
             try { encoder?.stop() } catch (_: Throwable) {}
             try { encoder?.release() } catch (_: Throwable) {}
-            try { if (muxerStarted) muxer?.stop() } catch (_: Throwable) {}
+            try { if (muxerStarted && wroteSample) muxer?.stop() } catch (_: Throwable) {}
             try { muxer?.release() } catch (_: Throwable) {}
         }
     }

@@ -644,6 +644,7 @@ class HonestMovieExporter(
         val muxer = MediaMuxer(outputFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         var trackIndex = -1
         var muxerStarted = false
+        var wroteSample = false
         val bufferInfo = MediaCodec.BufferInfo()
         val frameDurationUs = 1_000_000L / fps
         val totalFrames = clips.sumOf { ((it.durationMs * fps) / 1000).toInt().coerceAtLeast(1) }
@@ -688,10 +689,13 @@ class HonestMovieExporter(
                                 muxerStarted = true
                             } else if (outId >= 0) {
                                 val outBuf = codec.getOutputBuffer(outId)
-                                if (outBuf != null && bufferInfo.size > 0 && muxerStarted) {
+                                if (outBuf != null && bufferInfo.size > 0 && muxerStarted && trackIndex >= 0 &&
+                                    (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                                ) {
                                     outBuf.position(bufferInfo.offset)
                                     outBuf.limit(bufferInfo.offset + bufferInfo.size)
                                     muxer.writeSampleData(trackIndex, outBuf, bufferInfo)
+                                    wroteSample = true
                                 }
                                 codec.releaseOutputBuffer(outId, false)
                             }
@@ -705,7 +709,7 @@ class HonestMovieExporter(
                 }
             }
 
-            // Signal EOS
+            // Signal EOS while draining outputs to avoid blocking full encoder queues
             var eosFed = false
             while (!eosFed && coroutineContext.isActive) {
                 val inId = codec.dequeueInputBuffer(10_000L)
@@ -713,33 +717,60 @@ class HonestMovieExporter(
                     codec.queueInputBuffer(inId, 0, 0, frameIdx * frameDurationUs, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                     eosFed = true
                 }
+                var outId = codec.dequeueOutputBuffer(bufferInfo, 0L)
+                while (outId != MediaCodec.INFO_TRY_AGAIN_LATER) {
+                    if (outId == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED && !muxerStarted) {
+                        trackIndex = muxer.addTrack(codec.outputFormat)
+                        muxer.start()
+                        muxerStarted = true
+                    } else if (outId >= 0) {
+                        val outBuf = codec.getOutputBuffer(outId)
+                        if (outBuf != null && bufferInfo.size > 0 && muxerStarted && trackIndex >= 0 &&
+                            (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                        ) {
+                            outBuf.position(bufferInfo.offset)
+                            outBuf.limit(bufferInfo.offset + bufferInfo.size)
+                            muxer.writeSampleData(trackIndex, outBuf, bufferInfo)
+                            wroteSample = true
+                        }
+                        codec.releaseOutputBuffer(outId, false)
+                        if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break
+                    }
+                    outId = codec.dequeueOutputBuffer(bufferInfo, 0L)
+                }
             }
 
             var eosDone = false
-            while (!eosDone && coroutineContext.isActive) {
+            var tryAgainRetries = 0
+            while (!eosDone && tryAgainRetries < 50 && coroutineContext.isActive) {
                 val outId = codec.dequeueOutputBuffer(bufferInfo, 10_000L)
                 if (outId == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED && !muxerStarted) {
+                    tryAgainRetries = 0
                     trackIndex = muxer.addTrack(codec.outputFormat)
                     muxer.start()
                     muxerStarted = true
                 } else if (outId >= 0) {
+                    tryAgainRetries = 0
                     val outBuf = codec.getOutputBuffer(outId)
-                    if (outBuf != null && bufferInfo.size > 0 && muxerStarted) {
+                    if (outBuf != null && bufferInfo.size > 0 && muxerStarted && trackIndex >= 0 &&
+                        (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                    ) {
                         outBuf.position(bufferInfo.offset)
                         outBuf.limit(bufferInfo.offset + bufferInfo.size)
                         muxer.writeSampleData(trackIndex, outBuf, bufferInfo)
+                        wroteSample = true
                     }
                     codec.releaseOutputBuffer(outId, false)
                     if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) eosDone = true
                 } else if (outId == MediaCodec.INFO_TRY_AGAIN_LATER) {
-                    eosDone = true
+                    tryAgainRetries++
                 }
             }
             onProgress(100, "Master MP4 verified")
         } finally {
             try { codec.stop() } catch (_: Exception) {}
             try { codec.release() } catch (_: Exception) {}
-            try { if (muxerStarted) muxer.stop() } catch (_: Exception) {}
+            try { if (muxerStarted && wroteSample) muxer.stop() } catch (_: Exception) {}
             try { muxer.release() } catch (_: Exception) {}
         }
     }

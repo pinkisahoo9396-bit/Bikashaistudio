@@ -1,0 +1,70 @@
+{
+  "schema_version": "mission72_real_android_installation_acceptance_v1",
+  "generated_at_utc": "2026-12-21T07:25:30Z",
+  "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
+  "owner": "Bikash Kumar Naik (pinkisahoo9396@gmail.com)",
+  "package_name": "com.aistudio.bikashcinema.kmp",
+  "test_package_name": "com.aistudio.bikashcinema.kmp.test",
+  "version_code": 1,
+  "version_name": "1.0",
+  "downloadable_artifacts": {
+    "app_apk_staged_path": "acceptance_evidence/mission72/BikashAIStudio-debug.apk",
+    "app_apk_source_path": "app/build/outputs/apk/debug/app-debug.apk",
+    "app_apk_size_bytes": 53903705,
+    "app_apk_sha256": "58dc7c51b0eab362d048ec491262618b1cc3685fcd47095f17d20d34031b9057",
+    "test_apk_staged_path": "acceptance_evidence/mission72/BikashAIStudio-debug-androidTest.apk",
+    "test_apk_source_path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+    "test_apk_size_bytes": 961478,
+    "test_apk_sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+    "checksums_file": "acceptance_evidence/mission72/SHA256SUMS.txt",
+    "stale_apk_do_not_use": ".build-outputs/app-debug.apk (missing assets/mission69 MP4)"
+  },
+  "apk_verification": {
+    "zipalign_app_apk": "PASS",
+    "zipalign_test_apk": "PASS",
+    "apksigner_v2_verified": true,
+    "signer_dn": "CN=Android Debug, O=Android, C=US",
+    "public_cert_sha1": "1778494f45ae8e93f97bca1ccefb6c1184b5e0c2",
+    "public_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "compile_sdk": "36.1",
+    "embedded_mission69_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "embedded_mission69_mp4_compress_type": 0,
+    "embedded_mission69_mp4_size_bytes": 3107654
+  },
+  "firebase_debug_sha1_verification": {
+    "status": "LOCAL_CONFIG_SHA1_MATCHED_LIVE_SIGN_IN_NOT_YET_TESTED",
+    "project_id": "gen-lang-client-0423243904",
+    "google_services_json_exists": true,
+    "target_package_present": true,
+    "android_oauth_client_count": 1,
+    "android_oauth_cert_sha1_matches_debug_apk": true,
+    "matched_public_sha1": "1778494f45ae8e93f97bca1ccefb6c1184b5e0c2",
+    "web_oauth_client_present": true,
+    "api_key_entry_present": true,
+    "secrets_exposed": false,
+    "live_google_sign_in_tested_on_device": false
+  },
+  "preservation": {
+    "modules": [":app", ":core-database", ":core-engines", ":core-production", ":feature-enterprise"],
+    "room_database_version": 40,
+    "unit_test_files_count": 153,
+    "android_test_files_count": 2,
+    "zero_cost_cap_inr": 0.0,
+    "actual_cost_inr": 0.0
+  },
+  "installation_and_acceptance_status": {
+    "adb_devices_attached": 0,
+    "device_installed": false,
+    "physical_device_tested": false,
+    "google_sign_in_verified_on_device": false,
+    "mission_69_genuine_ai_film_accepted": false
+  },
+  "remaining_blockers": [
+    "No physical Android device attached to build environment (0 ADB devices).",
+    "Google Sign-In and Firestore access cannot be verified until tested on a real device (and if rebuilt with a different debug keystore on another machine or CI, register that keystore's SHA-1 in Firebase Console).",
+    "Firebase Test Lab cloud execution requires owner-configured GitHub OIDC + GCP Workload Identity Federation secrets and Spark free-tier verification (billingEnabled == false).",
+    "Release keystore (my-upload-key.jks) is absent (only needed later for Google Play release uploads, not for debug device testing)."
+  ]
+}

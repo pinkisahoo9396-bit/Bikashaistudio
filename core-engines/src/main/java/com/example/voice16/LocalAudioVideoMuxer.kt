@@ -52,6 +52,13 @@ class LocalAudioVideoMuxer(private val context: Context) {
             File(outputFile.parentFile, "tmp_mux_${System.currentTimeMillis()}.aac")
         } else null
 
+        var videoExtractor: MediaExtractor? = null
+        var audioExtractor: MediaExtractor? = null
+        var muxer: MediaMuxer? = null
+        var muxerStarted = false
+        var wroteVideoSample = false
+        var wroteAudioSample = false
+        var audioOutTrack = -1
         try {
             val encodedAudioSource = if (tempAacFile != null) {
                 encodeWavToAdtsAac(audioFile, tempAacFile)
@@ -60,9 +67,9 @@ class LocalAudioVideoMuxer(private val context: Context) {
                 audioFile
             }
 
-            val videoExtractor = MediaExtractor().apply { setDataSource(videoFile.absolutePath) }
-            val audioExtractor = MediaExtractor().apply { setDataSource(encodedAudioSource.absolutePath) }
-            val muxer = MediaMuxer(outputFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            videoExtractor = MediaExtractor().apply { setDataSource(videoFile.absolutePath) }
+            audioExtractor = MediaExtractor().apply { setDataSource(encodedAudioSource.absolutePath) }
+            muxer = MediaMuxer(outputFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
 
             var videoTrackIn = -1
             var audioTrackIn = -1
@@ -85,20 +92,18 @@ class LocalAudioVideoMuxer(private val context: Context) {
             }
 
             if (videoTrackIn == -1) {
-                videoExtractor.release()
-                audioExtractor.release()
-                muxer.release()
                 return@withContext Result.failure(IllegalStateException("No readable video track found inside ${videoFile.name}."))
             }
 
             videoExtractor.selectTrack(videoTrackIn)
             val videoOutTrack = muxer.addTrack(videoExtractor.getTrackFormat(videoTrackIn))
-            val audioOutTrack = if (audioTrackIn != -1) {
+            audioOutTrack = if (audioTrackIn != -1) {
                 audioExtractor.selectTrack(audioTrackIn)
                 muxer.addTrack(audioExtractor.getTrackFormat(audioTrackIn))
             } else -1
 
             muxer.start()
+            muxerStarted = true
             val buf = ByteBuffer.allocate(512 * 1024)
             val info = MediaCodec.BufferInfo()
 
@@ -109,7 +114,10 @@ class LocalAudioVideoMuxer(private val context: Context) {
                 info.size = sampleSize
                 info.presentationTimeUs = videoExtractor.sampleTime
                 info.flags = mapExtractorFlagsToBufferFlags(videoExtractor.sampleFlags)
-                muxer.writeSampleData(videoOutTrack, buf, info)
+                if (info.size > 0 && (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                    muxer.writeSampleData(videoOutTrack, buf, info)
+                    wroteVideoSample = true
+                }
                 videoExtractor.advance()
             }
 
@@ -124,15 +132,20 @@ class LocalAudioVideoMuxer(private val context: Context) {
                     info.size = sampleSize
                     info.presentationTimeUs = sampleTime
                     info.flags = mapExtractorFlagsToBufferFlags(audioExtractor.sampleFlags)
-                    muxer.writeSampleData(audioOutTrack, buf, info)
+                    if (info.size > 0 && (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                        muxer.writeSampleData(audioOutTrack, buf, info)
+                        wroteAudioSample = true
+                    }
                     audioExtractor.advance()
                 }
             }
 
-            muxer.stop()
+            if (wroteVideoSample && (audioOutTrack == -1 || wroteAudioSample)) {
+                muxer.stop()
+                muxerStarted = false
+            }
             muxer.release()
-            videoExtractor.release()
-            audioExtractor.release()
+            muxer = null
 
             if (!outputFile.exists() || outputFile.length() == 0L) {
                 return@withContext Result.failure(IllegalStateException("Muxer finished but output MP4 is empty."))
@@ -152,6 +165,14 @@ class LocalAudioVideoMuxer(private val context: Context) {
                 IllegalStateException("On-device audio+video track muxing failed (${e.message ?: e::class.java.simpleName}).", e)
             )
         } finally {
+            runCatching {
+                if (muxerStarted && wroteVideoSample && (audioOutTrack == -1 || wroteAudioSample)) {
+                    muxer?.stop()
+                }
+            }
+            runCatching { muxer?.release() }
+            runCatching { videoExtractor?.release() }
+            runCatching { audioExtractor?.release() }
             tempAacFile?.delete()
         }
     }

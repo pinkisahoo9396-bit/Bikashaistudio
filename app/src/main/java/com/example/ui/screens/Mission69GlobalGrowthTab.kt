@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.supremeceo42.AllInOneOrchestratorReport
 import com.example.supremeceo42.AutonomousCompanyOsSnapshot
 import com.example.supremeceo42.CompanyGlobalGrowthProfileSnapshot
 import com.example.supremeceo42.InternationalMarketRegionSummary
@@ -72,7 +73,9 @@ fun Mission69GlobalGrowthTab(
     onDownloadRemoteFilm: (String) -> Unit = {},
     onExportFilmToGallery: () -> Unit = {},
     onFilmPlaybackEvent: (String) -> Unit = {},
-    companyOsHealth: AutonomousCompanyOsSnapshot? = null
+    companyOsHealth: AutonomousCompanyOsSnapshot? = null,
+    allInOneStatus: AllInOneOrchestratorReport? = null,
+    onRunAllInOne: () -> Unit = {}
 ) {
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
@@ -142,7 +145,9 @@ fun Mission69GlobalGrowthTab(
             AutonomousCompanyOsHealthCard(
                 snapshot = companyOsHealth,
                 isBusy = isBusy,
-                onRefresh = onRefreshAll
+                onRefresh = onRefreshAll,
+                allInOneStatus = allInOneStatus,
+                onRunAllInOne = onRunAllInOne
             )
         }
 

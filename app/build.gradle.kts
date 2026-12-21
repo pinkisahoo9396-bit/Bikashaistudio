@@ -414,6 +414,15 @@ val pitestCinemaEngineTask = tasks.register<JavaExec>("pitestCinemaEngine") {
   val reportDir = layout.buildDirectory.dir("reports/pitest/cinemaEngine").get().asFile
   val kotlinClassesPath = debugKotlinClassesDir.get().asFile.absolutePath
   val javaClassesPath = debugJavaClassesDir.get().asFile.absolutePath
+  val transformedClassesPath = layout.buildDirectory
+    .dir("intermediates/classes/debug/transformDebugClassesWithAsm/dirs")
+    .get().asFile.absolutePath
+  val runtimeClassesJarPath = layout.buildDirectory
+    .file("intermediates/runtime_app_classes_jar/debug/bundleDebugClassesToRuntimeJar/classes.jar")
+    .get().asFile.absolutePath
+  val compileClassesJarPath = layout.buildDirectory
+    .file("intermediates/compile_app_classes_jar/debug/bundleDebugClassesToCompileJar/classes.jar")
+    .get().asFile.absolutePath
   val sourcePath = "${project.projectDir}/src/main/java"
 
   doFirst {
@@ -425,7 +434,7 @@ val pitestCinemaEngineTask = tasks.register<JavaExec>("pitestCinemaEngine") {
     "--targetClasses", pitestTargetClasses,
     "--targetTests", pitestTargetTests,
     "--sourceDirs", sourcePath,
-    "--mutableCodePaths", "$kotlinClassesPath,$javaClassesPath",
+    "--mutableCodePaths", "$runtimeClassesJarPath,$compileClassesJarPath,$transformedClassesPath,$kotlinClassesPath,$javaClassesPath",
     "--excludedClasses", "*Hilt*,*_Factory*,*_MembersInjector*,*ComposableSingletons*,*\$DefaultImpls*,*\$WhenMappings*",
     "--mutators", "DEFAULTS",
     "--outputFormats", "HTML,XML,CSV",

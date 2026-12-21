@@ -74,7 +74,8 @@ data class Phase42SupremeCeoUiState(
     val mission69Snapshot: Mission69AcceptanceSnapshot? = null,
     val globalGrowthProfile: CompanyGlobalGrowthProfileSnapshot? = null,
     val mission69GenuineFilm: Mission69GenuineFilmState? = null,
-    val companyOsHealth: AutonomousCompanyOsSnapshot? = null
+    val companyOsHealth: AutonomousCompanyOsSnapshot? = null,
+    val allInOneOrchestrator: AllInOneOrchestratorReport? = null
 ) {
     val workInProgressCount: Int get() = workItems.count { it.workStatus == "IN_PROGRESS" }
     val workCompletedCount: Int get() = workItems.count { it.workStatus == "COMPLETED" }
@@ -113,7 +114,8 @@ private data class Phase42TransientBanner(
     val mission69Snapshot: Mission69AcceptanceSnapshot? = null,
     val globalGrowthProfile: CompanyGlobalGrowthProfileSnapshot? = null,
     val mission69GenuineFilm: Mission69GenuineFilmState? = null,
-    val companyOsHealth: AutonomousCompanyOsSnapshot? = null
+    val companyOsHealth: AutonomousCompanyOsSnapshot? = null,
+    val allInOneOrchestrator: AllInOneOrchestratorReport? = null
 )
 
 class Phase42SupremeAiCeoViewModel(
@@ -181,7 +183,8 @@ class Phase42SupremeAiCeoViewModel(
             mission69Snapshot = banner.mission69Snapshot,
             globalGrowthProfile = banner.globalGrowthProfile,
             mission69GenuineFilm = banner.mission69GenuineFilm,
-            companyOsHealth = banner.companyOsHealth
+            companyOsHealth = banner.companyOsHealth,
+            allInOneOrchestrator = banner.allInOneOrchestrator
         )
     }.stateIn(
         scope = viewModelScope,
@@ -233,7 +236,8 @@ class Phase42SupremeAiCeoViewModel(
                     mission69Snapshot = m69Deferred.await(),
                     globalGrowthProfile = globalGrowthDeferred.await(),
                     mission69GenuineFilm = genuineFilmDeferred.await(),
-                    companyOsHealth = companyOsDeferred.await()
+                    companyOsHealth = companyOsDeferred.await(),
+                    allInOneOrchestrator = runCatching { engine.inspectAllInOneOrchestratorStatus() }.getOrNull()
                 )
             }
         }
@@ -930,9 +934,26 @@ class Phase42SupremeAiCeoViewModel(
                     mission69Snapshot = m69Def.await() ?: transientState.value.mission69Snapshot,
                     globalGrowthProfile = globalDef.await() ?: transientState.value.globalGrowthProfile,
                     treasury68 = treasuryDef.await() ?: transientState.value.treasury68,
-                    companyOsHealth = companyOsDef.await() ?: transientState.value.companyOsHealth
+                    companyOsHealth = companyOsDef.await() ?: transientState.value.companyOsHealth,
+                    allInOneOrchestrator = runCatching { engine.inspectAllInOneOrchestratorStatus() }.getOrNull()
+                        ?: transientState.value.allInOneOrchestrator
                 )
             }
+        }
+    }
+
+    fun runAllInOneAutonomousCycleNow() {
+        viewModelScope.launch {
+            transientState.value = transientState.value.copy(isBusy = true)
+            val res = engine.runAllInOneAutonomousCycleNow("OWNER_ONE_TAP")
+            val companyOsSnap = runCatching { engine.inspectCompanyOsHealthSnapshot() }.getOrNull()
+            transientState.value = transientState.value.copy(
+                isBusy = false,
+                hindi = res.messageHindi,
+                english = res.messageEnglish,
+                allInOneOrchestrator = res.data ?: transientState.value.allInOneOrchestrator,
+                companyOsHealth = companyOsSnap ?: transientState.value.companyOsHealth
+            )
         }
     }
 

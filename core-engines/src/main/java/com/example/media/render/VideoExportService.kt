@@ -927,6 +927,7 @@ class VideoExportService(
         val muxer = MediaMuxer(outputFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         var trackIndex = -1
         var muxerStarted = false
+        var wroteSample = false
 
         val bufferInfo = MediaCodec.BufferInfo()
         var currentFrameIndex = 0
@@ -975,9 +976,10 @@ class VideoExportService(
                             codec.queueInputBuffer(inputBufferId, 0, bytesToWrite, ptsUs, 0)
                             inputFed = true
                         }
-                        drainSequenceEncoder(codec, muxer, bufferInfo, muxerStarted, trackIndex) { started, track ->
+                        drainSequenceEncoder(codec, muxer, bufferInfo, muxerStarted, trackIndex) { started, track, didWrite ->
                             muxerStarted = started
                             trackIndex = track
+                            if (didWrite) wroteSample = true
                         }
                     }
 
@@ -1002,9 +1004,10 @@ class VideoExportService(
                     codec.queueInputBuffer(inputBufferId, 0, 0, ptsUs, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                     eosFed = true
                 }
-                drainSequenceEncoder(codec, muxer, bufferInfo, muxerStarted, trackIndex) { started, track ->
+                drainSequenceEncoder(codec, muxer, bufferInfo, muxerStarted, trackIndex) { started, track, didWrite ->
                     muxerStarted = started
                     trackIndex = track
+                    if (didWrite) wroteSample = true
                 }
             }
 
@@ -1015,12 +1018,13 @@ class VideoExportService(
                 if (outIndex >= 0) {
                     tryAgainRetries = 0
                     val encodedData = codec.getOutputBuffer(outIndex)
-                    if (encodedData != null && bufferInfo.size > 0 && muxerStarted &&
+                    if (encodedData != null && bufferInfo.size > 0 && muxerStarted && trackIndex >= 0 &&
                         (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
                     ) {
                         encodedData.position(bufferInfo.offset)
                         encodedData.limit(bufferInfo.offset + bufferInfo.size)
                         muxer.writeSampleData(trackIndex, encodedData, bufferInfo)
+                        wroteSample = true
                     }
                     codec.releaseOutputBuffer(outIndex, false)
                     if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
@@ -1053,7 +1057,7 @@ class VideoExportService(
         } finally {
             runCatching { codec.stop() }
             runCatching { codec.release() }
-            runCatching { if (muxerStarted) muxer.stop() }
+            runCatching { if (muxerStarted && wroteSample) muxer.stop() }
             runCatching { muxer.release() }
         }
     }
@@ -1064,10 +1068,11 @@ class VideoExportService(
         bufferInfo: MediaCodec.BufferInfo,
         muxerStarted: Boolean,
         currentTrackIndex: Int,
-        onMuxerConfigured: (Boolean, Int) -> Unit
+        onMuxerConfigured: (Boolean, Int, Boolean) -> Unit
     ) {
         var isStarted = muxerStarted
         var trackIdx = currentTrackIndex
+        var wroteSample = false
 
         while (true) {
             val outputBufferId = codec.dequeueOutputBuffer(bufferInfo, 0L)
@@ -1076,7 +1081,7 @@ class VideoExportService(
                     trackIdx = muxer.addTrack(codec.outputFormat)
                     muxer.start()
                     isStarted = true
-                    onMuxerConfigured(isStarted, trackIdx)
+                    onMuxerConfigured(isStarted, trackIdx, wroteSample)
                 }
             } else if (outputBufferId >= 0) {
                 val encodedData = codec.getOutputBuffer(outputBufferId)
@@ -1086,6 +1091,7 @@ class VideoExportService(
                     encodedData.position(bufferInfo.offset)
                     encodedData.limit(bufferInfo.offset + bufferInfo.size)
                     muxer.writeSampleData(trackIdx, encodedData, bufferInfo)
+                    wroteSample = true
                 }
                 codec.releaseOutputBuffer(outputBufferId, false)
                 if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
@@ -1094,6 +1100,9 @@ class VideoExportService(
             } else {
                 break
             }
+        }
+        if (wroteSample) {
+            onMuxerConfigured(isStarted, trackIdx, true)
         }
     }
 

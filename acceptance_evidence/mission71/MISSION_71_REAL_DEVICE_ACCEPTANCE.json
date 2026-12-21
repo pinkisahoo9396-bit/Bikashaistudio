@@ -1,0 +1,142 @@
+{
+  "schema_version": "mission71_real_device_acceptance_v1",
+  "generated_at_utc": "2026-12-21T07:20:00Z",
+  "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
+  "owner": "Bikash Kumar Naik (pinkisahoo9396@gmail.com)",
+  "package_name": "com.aistudio.bikashcinema.kmp",
+  "test_package_name": "com.aistudio.bikashcinema.kmp.test",
+  "version_code": 1,
+  "version_name": "1.0",
+  "apk_verification": {
+    "status": "VERIFIED_READY_FOR_DEVICE_TEST",
+    "debug_apk": {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "exists": true,
+      "size_bytes": 48784657,
+      "sha256": "0094b73187dcc4c901609e88f87a86cd0eecba5d1b4dabd94b57a18b018332ab",
+      "zipalign_4_byte": "PASS",
+      "apksigner_verified": true,
+      "signature_scheme_v1": false,
+      "signature_scheme_v2": true,
+      "signature_scheme_v3": false,
+      "signer_dn": "CN=Android Debug, O=Android, C=US",
+      "signer_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+      "debuggable": true,
+      "allow_backup": true,
+      "uses_cleartext_traffic": false,
+      "network_security_config_present": true,
+      "embedded_mission69_mp4": {
+        "entry": "assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+        "compress_type": 0,
+        "size_bytes": 3107654,
+        "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+        "matches_source_byte_for_byte": true
+      },
+      "embedded_raw_mp4": {
+        "entry": "res/raw/videoplayback.mp4",
+        "compress_type": 0,
+        "size_bytes": 206166,
+        "sha256": "0a04eda8af893d9ba8156af96018ed0990b28a23b21ebba0a8f46d19b6415759"
+      }
+    },
+    "android_test_apk": {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "exists": true,
+      "size_bytes": 961478,
+      "sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+      "zipalign_4_byte": "PASS",
+      "apksigner_verified": true,
+      "signature_scheme_v2": true,
+      "signer_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+      "matches_debug_apk_signer": true
+    },
+    "stale_artifact_warning": {
+      "path": ".build-outputs/app-debug.apk",
+      "size_bytes": 45544200,
+      "sha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58",
+      "contains_mission69_mp4": false,
+      "instruction": "DO NOT install or submit .build-outputs/app-debug.apk to any device or Firebase Test Lab."
+    }
+  },
+  "android_sdk_compatibility": {
+    "min_sdk": 24,
+    "min_android_version": "Android 7.0 (Nougat)",
+    "target_sdk": 36,
+    "target_android_version": "Android 16",
+    "compile_sdk": "36.1",
+    "abis": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
+    "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.VIBRATE",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.CAMERA",
+      "android.permission.WRITE_EXTERNAL_STORAGE (maxSdkVersion=28)",
+      "android.permission.READ_EXTERNAL_STORAGE (maxSdkVersion=28)",
+      "android.permission.USE_BIOMETRIC",
+      "android.permission.USE_FINGERPRINT",
+      "android.permission.WAKE_LOCK",
+      "android.permission.RECEIVE_BOOT_COMPLETED",
+      "android.permission.FOREGROUND_SERVICE",
+      "com.google.android.providers.gsf.permission.READ_GSERVICES",
+      "com.aistudio.bikashcinema.kmp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "hardware_features_optional": [
+      "android.hardware.camera.any",
+      "android.hardware.sensor.accelerometer",
+      "android.hardware.sensor.gyroscope"
+    ]
+  },
+  "firebase_readiness": {
+    "status": "CONFIG_PRESENT_CLOUD_ACCESS_OWNER_SETUP_REQUIRED",
+    "google_services_json_exists": true,
+    "project_id": "gen-lang-client-0423243904",
+    "project_number": "147740048561",
+    "storage_bucket_configured": true,
+    "app_package_client_present": true,
+    "app_package_has_api_key_entry": true,
+    "app_package_oauth_client_count": 2,
+    "app_package_has_android_cert_oauth_client": true,
+    "extra_client_package_present": "com.aistudio.geminiassistant.rztfvp",
+    "firebase_json_exists": true,
+    "firestore_database_id": "ai-studio-android-bikashai-6062c703-d56a-4c1c-854d-b3915fea174a",
+    "firestore_rules_exists": true,
+    "firestore_rules_lines": 3352,
+    "firebase_applet_config_json_exists": false,
+    "secrets_exposed": false,
+    "live_cloud_auth_verified_in_container": false
+  },
+  "preservation_verification": {
+    "modules": [":app", ":core-database", ":core-engines", ":core-production", ":feature-enterprise"],
+    "modules_1_to_69_preserved": true,
+    "room_database_version": 40,
+    "unit_test_files_count": 153,
+    "android_test_files": [
+      "app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt",
+      "app/src/androidTest/java/com/example/supremeceo42/Mission69GenuineFilmInstrumentedTest.kt"
+    ],
+    "robo_scripts": [
+      "robo_scripts/mission69_cloud_acceptance_robo_script.json"
+    ]
+  },
+  "installation_and_device_runtime": {
+    "adb_cli_installed": true,
+    "adb_devices_attached": 0,
+    "physical_device_installed": false,
+    "physical_device_tested": false,
+    "mission_69_genuine_ai_film_accepted": false,
+    "fake_results_generated": false
+  },
+  "external_setup_blockers": [
+    "No physical Android device attached via USB/ADB (0 devices).",
+    "No authorized cloud credentials in container (gcloud/gh not installed; GCP_WORKLOAD_IDENTITY_PROVIDER, GCP_SERVICE_ACCOUNT, GCP_SA_KEY, GOOGLE_APPLICATION_CREDENTIALS, FIREBASE_TOKEN, GH_TOKEN, GITHUB_TOKEN all absent).",
+    "Firebase Test Lab Spark free-tier check (billingEnabled == false, testing.googleapis.com, toolresults.googleapis.com) requires owner GCP/Firebase Console authorization.",
+    "Release signing keystore (my-upload-key.jks / KEYSTORE_PATH / RELEASE_KEYSTORE_BASE64) is not present (not needed for Debug APK device testing, required only for Google Play release builds).",
+    "NVD_API_KEY is not present (only affects OWASP dependency vulnerability check).",
+    "firebase-applet-config.json is absent (app uses app/google-services.json + firebase.json directly; verify in Firebase Console if Google Sign-In SHA-1 fingerprint matches debug cert)."
+  ],
+  "cost_ledger": {
+    "zero_cost_cap_inr": 0.0,
+    "actual_cost_inr": 0.0
+  }
+}

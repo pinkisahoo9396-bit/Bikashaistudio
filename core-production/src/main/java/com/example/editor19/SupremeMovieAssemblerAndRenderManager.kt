@@ -818,6 +818,8 @@ class SupremeMovieAssemblerAndRenderManager(
         var videoTrackIdx = -1
         var audioTrackIdx = -1
         var muxerStarted = false
+        var wroteVideoSample = false
+        var wroteAudioSample = false
         val parsedWav = mixedWav?.let { RealAudioSynthesisAndQcService.parsePcm16Wav(it) }
         val aCodec: MediaCodec? = if (parsedWav != null && parsedWav.samples.isNotEmpty()) {
             runCatching {
@@ -904,10 +906,13 @@ class SupremeMovieAssemblerAndRenderManager(
                                 muxerStarted = true
                             } else if (outId >= 0) {
                                 val ob = vCodec.getOutputBuffer(outId)
-                                if (ob != null && vBufInfo.size > 0 && muxerStarted) {
+                                if (ob != null && vBufInfo.size > 0 && muxerStarted && videoTrackIdx >= 0 &&
+                                    (vBufInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                                ) {
                                     ob.position(vBufInfo.offset)
                                     ob.limit(vBufInfo.offset + vBufInfo.size)
                                     muxer.writeSampleData(videoTrackIdx, ob, vBufInfo)
+                                    wroteVideoSample = true
                                 }
                                 vCodec.releaseOutputBuffer(outId, false)
                             }
@@ -928,25 +933,52 @@ class SupremeMovieAssemblerAndRenderManager(
                     vCodec.queueInputBuffer(inId, 0, 0, frameIdx * frameDurationUs, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                     eosFed = true
                 }
+                var outId = vCodec.dequeueOutputBuffer(vBufInfo, 0L)
+                while (outId != MediaCodec.INFO_TRY_AGAIN_LATER) {
+                    if (outId == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED && !muxerStarted) {
+                        videoTrackIdx = muxer.addTrack(vCodec.outputFormat)
+                        muxer.start()
+                        muxerStarted = true
+                    } else if (outId >= 0) {
+                        val ob = vCodec.getOutputBuffer(outId)
+                        if (ob != null && vBufInfo.size > 0 && muxerStarted && videoTrackIdx >= 0 &&
+                            (vBufInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                        ) {
+                            ob.position(vBufInfo.offset)
+                            ob.limit(vBufInfo.offset + vBufInfo.size)
+                            muxer.writeSampleData(videoTrackIdx, ob, vBufInfo)
+                            wroteVideoSample = true
+                        }
+                        vCodec.releaseOutputBuffer(outId, false)
+                        if ((vBufInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break
+                    }
+                    outId = vCodec.dequeueOutputBuffer(vBufInfo, 0L)
+                }
             }
             var eosDone = false
-            while (!eosDone && coroutineContext.isActive) {
+            var tryAgainRetries = 0
+            while (!eosDone && tryAgainRetries < 50 && coroutineContext.isActive) {
                 val outId = vCodec.dequeueOutputBuffer(vBufInfo, 10_000L)
                 if (outId == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED && !muxerStarted) {
+                    tryAgainRetries = 0
                     videoTrackIdx = muxer.addTrack(vCodec.outputFormat)
                     muxer.start()
                     muxerStarted = true
                 } else if (outId >= 0) {
+                    tryAgainRetries = 0
                     val ob = vCodec.getOutputBuffer(outId)
-                    if (ob != null && vBufInfo.size > 0 && muxerStarted) {
+                    if (ob != null && vBufInfo.size > 0 && muxerStarted && videoTrackIdx >= 0 &&
+                        (vBufInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                    ) {
                         ob.position(vBufInfo.offset)
                         ob.limit(vBufInfo.offset + vBufInfo.size)
                         muxer.writeSampleData(videoTrackIdx, ob, vBufInfo)
+                        wroteVideoSample = true
                     }
                     vCodec.releaseOutputBuffer(outId, false)
                     if ((vBufInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) eosDone = true
                 } else if (outId == MediaCodec.INFO_TRY_AGAIN_LATER) {
-                    eosDone = true
+                    tryAgainRetries++
                 }
             }
 
@@ -983,10 +1015,13 @@ class SupremeMovieAssemblerAndRenderManager(
                     val outId = aCodec.dequeueOutputBuffer(aBufInfo, 5000L)
                     if (outId >= 0) {
                         val ob = aCodec.getOutputBuffer(outId)
-                        if (ob != null && aBufInfo.size > 0 && (aBufInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                        if (ob != null && aBufInfo.size > 0 &&
+                            (aBufInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                        ) {
                             ob.position(aBufInfo.offset)
                             ob.limit(aBufInfo.offset + aBufInfo.size)
                             muxer.writeSampleData(audioTrackIdx, ob, aBufInfo)
+                            wroteAudioSample = true
                         }
                         aCodec.releaseOutputBuffer(outId, false)
                         if ((aBufInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) aEosDone = true
@@ -997,9 +1032,16 @@ class SupremeMovieAssemblerAndRenderManager(
             }
             onProgress(100, "Verified MP4 master completed")
         } finally {
-            runCatching { vCodec.stop(); vCodec.release() }
-            runCatching { aCodec?.stop(); aCodec?.release() }
-            runCatching { if (muxerStarted) muxer.stop(); muxer.release() }
+            runCatching { vCodec.stop() }
+            runCatching { vCodec.release() }
+            runCatching { aCodec?.stop() }
+            runCatching { aCodec?.release() }
+            runCatching {
+                if (muxerStarted && wroteVideoSample && (audioTrackIdx < 0 || wroteAudioSample)) {
+                    muxer.stop()
+                }
+            }
+            runCatching { muxer.release() }
         }
     }
 

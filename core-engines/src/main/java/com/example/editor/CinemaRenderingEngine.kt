@@ -155,6 +155,7 @@ class CinemaRenderingEngine(
         val muxer = MediaMuxer(outputFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         var trackIndex = -1
         var muxerStarted = false
+        var wroteSample = false
 
         val bufferInfo = MediaCodec.BufferInfo()
         var currentFrameIndex = 0
@@ -215,9 +216,10 @@ class CinemaRenderingEngine(
                             codec.queueInputBuffer(inputBufferId, 0, yuvData.size, ptsUs, 0)
                             inputFed = true
                         }
-                        drainEncoder(codec, muxer, bufferInfo, muxerStarted) { started, track ->
+                        drainEncoder(codec, muxer, bufferInfo, muxerStarted, trackIndex) { started, track, didWrite ->
                             muxerStarted = started
                             trackIndex = track
+                            if (didWrite) wroteSample = true
                         }
                     }
 
@@ -253,9 +255,10 @@ class CinemaRenderingEngine(
                     codec.queueInputBuffer(inputBufferId, 0, 0, ptsUs, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                     eosFed = true
                 }
-                drainEncoder(codec, muxer, bufferInfo, muxerStarted) { started, track ->
+                drainEncoder(codec, muxer, bufferInfo, muxerStarted, trackIndex) { started, track, didWrite ->
                     muxerStarted = started
                     trackIndex = track
+                    if (didWrite) wroteSample = true
                 }
             }
 
@@ -265,10 +268,13 @@ class CinemaRenderingEngine(
                 val outIndex = codec.dequeueOutputBuffer(bufferInfo, TIMEOUT_USEC)
                 if (outIndex >= 0) {
                     val encodedData = codec.getOutputBuffer(outIndex)
-                    if (encodedData != null && bufferInfo.size > 0 && muxerStarted) {
+                    if (encodedData != null && bufferInfo.size > 0 && muxerStarted && trackIndex >= 0 &&
+                        (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                    ) {
                         encodedData.position(bufferInfo.offset)
                         encodedData.limit(bufferInfo.offset + bufferInfo.size)
                         muxer.writeSampleData(trackIndex, encodedData, bufferInfo)
+                        wroteSample = true
                     }
                     codec.releaseOutputBuffer(outIndex, false)
                     if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
@@ -298,7 +304,7 @@ class CinemaRenderingEngine(
         } finally {
             try { codec.stop() } catch (_: Exception) {}
             try { codec.release() } catch (_: Exception) {}
-            try { if (muxerStarted) muxer.stop() } catch (_: Exception) {}
+            try { if (muxerStarted && wroteSample) muxer.stop() } catch (_: Exception) {}
             try { muxer.release() } catch (_: Exception) {}
         }
     }
@@ -308,32 +314,43 @@ class CinemaRenderingEngine(
         muxer: MediaMuxer,
         bufferInfo: MediaCodec.BufferInfo,
         muxerStarted: Boolean,
-        onMuxerConfigured: (Boolean, Int) -> Unit
+        initialTrackIndex: Int,
+        onMuxerConfigured: (Boolean, Int, Boolean) -> Unit
     ) {
         var isStarted = muxerStarted
-        var trackIdx = -1
+        var trackIdx = initialTrackIndex
+        var wroteSample = false
 
-        var outputBufferId = codec.dequeueOutputBuffer(bufferInfo, 0L)
-        while (outputBufferId >= 0) {
-            val encodedData = codec.getOutputBuffer(outputBufferId)
-            if (encodedData != null && bufferInfo.size > 0 && isStarted) {
-                encodedData.position(bufferInfo.offset)
-                encodedData.limit(bufferInfo.offset + bufferInfo.size)
-                muxer.writeSampleData(trackIdx, encodedData, bufferInfo)
-            }
-            codec.releaseOutputBuffer(outputBufferId, false)
-            if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+        while (true) {
+            val outputBufferId = codec.dequeueOutputBuffer(bufferInfo, 0L)
+            if (outputBufferId == MediaCodec.INFO_TRY_AGAIN_LATER) {
                 break
+            } else if (outputBufferId == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                if (!isStarted) {
+                    val newFormat = codec.outputFormat
+                    trackIdx = muxer.addTrack(newFormat)
+                    muxer.start()
+                    isStarted = true
+                    onMuxerConfigured(isStarted, trackIdx, wroteSample)
+                }
+            } else if (outputBufferId >= 0) {
+                val encodedData = codec.getOutputBuffer(outputBufferId)
+                if (encodedData != null && bufferInfo.size > 0 && isStarted && trackIdx >= 0 &&
+                    (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
+                ) {
+                    encodedData.position(bufferInfo.offset)
+                    encodedData.limit(bufferInfo.offset + bufferInfo.size)
+                    muxer.writeSampleData(trackIdx, encodedData, bufferInfo)
+                    wroteSample = true
+                }
+                codec.releaseOutputBuffer(outputBufferId, false)
+                if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                    break
+                }
             }
-            outputBufferId = codec.dequeueOutputBuffer(bufferInfo, 0L)
         }
-
-        if (outputBufferId == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED && !isStarted) {
-            val newFormat = codec.outputFormat
-            trackIdx = muxer.addTrack(newFormat)
-            muxer.start()
-            isStarted = true
-            onMuxerConfigured(isStarted, trackIdx)
+        if (wroteSample) {
+            onMuxerConfigured(isStarted, trackIdx, true)
         }
     }
 
