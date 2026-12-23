@@ -38,7 +38,7 @@ class MissUTooXOttViewModel(
     }
 
     fun selectTab(index: Int) {
-        _uiState.update { it.copy(selectedTabIndex = index.coerceIn(0, 4)) }
+        _uiState.update { it.copy(selectedTabIndex = index.coerceIn(0, 5)) }
     }
 
     fun refreshSnapshot() {

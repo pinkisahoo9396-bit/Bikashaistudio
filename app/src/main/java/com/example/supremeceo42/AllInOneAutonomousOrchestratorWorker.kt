@@ -84,6 +84,7 @@ data class AllInOneOrchestratorReport(
  * 12. Zero-cost GPU / cloud provider readiness audit (never activates paid billing)
  * 13. Dual-account boundary audit (owner vs partnership OAuth, zero fake logins)
  * 14. Read-only GitHub Actions CI/CD monitor (pinkisahoo9396-bit/Bikashaistudio)
+ * 15. Mission 73 Movie Transformation Studio safety, consent & GPU handoff audit
  *
  * Strict guarantees:
  * - Mutex prevents duplicate/overlapping runs against Room v40.
@@ -321,11 +322,14 @@ class AllInOneAutonomousOrchestratorWorker(
 
                 // 13. Dual-Account Boundary Audit (Owner vs Partnership separate OAuth, zero fake logins)
                 outcomes += executeIsolated("account_boundary_audit", "Owner & Partnership Account Audit") {
+                    val expiredWiped = AuthorizedGmailService.auditEncryptedSessions(appContext)
+                    AuthorizedGmailService.restoreActiveSessionsFromVault(appContext)
                     val dual = AuthorizedAccountsManager.inspectAccounts(appContext, db)
                     ownerAcctState = dual.ownerAccount.status
                     partnerAcctState = dual.partnershipAccount.status
                     val detail = "owner=${dual.ownerAccount.expectedEmail}:${dual.ownerAccount.status}, " +
                         "partnership=${dual.partnershipAccount.expectedEmail}:${dual.partnershipAccount.status}, " +
+                        "expiredVaultSessionsWiped=$expiredWiped, " +
                         "passwordOrOtpRequested=${dual.passwordOrOtpRequested}"
                     val ownerOk = ownerAcctState == "CONNECTED_OAUTH" || ownerAcctState == "CONNECTED_GMAIL_OAUTH"
                     val partnerOk = partnerAcctState == "CONNECTED_OAUTH" || partnerAcctState == "CONNECTED_GMAIL_OAUTH"
@@ -342,11 +346,14 @@ class AllInOneAutonomousOrchestratorWorker(
                         githubStatusHindi = "GitHub CI/CD लाइव जाँच इस ऑफलाइन/टेस्ट मोड में रोकी गई।"
                         "SKIPPED_OFFLINE_TEST_MODE" to "External read-only GitHub probe skipped in unit test mode."
                     } else {
-                        val ci = AuthorizedGitHubCiMonitor.inspectRepository()
+                        val ghToken = runCatching {
+                            AutonomousSecureSessionManager.getValidAccessToken(appContext, ManagedAccountSlot.GITHUB_OAUTH)
+                        }.getOrNull()
+                        val ci = AuthorizedGitHubCiMonitor.inspectRepository(accessToken = ghToken)
                         githubStatusHindi = ci.detailHindi
                         when (ci.connectionStatus) {
-                            "CONNECTED_PUBLIC" -> {
-                                "COMPLETED" to "repo=${ci.repository}, branches=${ci.branchCount}, runs=${ci.recentRuns.size}, failed=${ci.failedRunsCount}"
+                            "CONNECTED_PUBLIC", "CONNECTED_AUTHORIZED" -> {
+                                "COMPLETED" to "repo=${ci.repository}, mode=${ci.connectionStatus}, branches=${ci.branchCount}, runs=${ci.recentRuns.size}, failed=${ci.failedRunsCount}"
                             }
                             "AUTH_REQUIRED" -> {
                                 "SKIPPED_OWNER_SETUP_REQUIRED" to ci.detailHindi
@@ -355,6 +362,54 @@ class AllInOneAutonomousOrchestratorWorker(
                                 "SKIPPED_ATTENTION_REQUIRED" to ci.detailHindi
                             }
                         }
+                    }
+                }
+
+                // 15. Mission 73 Movie Transformation Studio Safety, Consent & GPU Handoff Audit
+                outcomes += executeIsolated("movie_transformation_m73_audit", "Movie Transformation (M73) Audit") {
+                    val m73Repo = com.example.movietransform73.MovieTransformationRepository(appContext)
+                    val m73Projects = m73Repo.loadProjects()
+                    val safetyPassed = m73Projects.count {
+                        com.example.movietransform73.MovieTransformationSafetyGate.evaluate(it).isAllowed
+                    }
+                    val totalRefs = m73Projects.sumOf { p -> p.characters.sumOf { c -> c.referencePhotos.size } }
+                    val totalVoice = m73Projects.sumOf { it.voiceTracks.size }
+                    val totalMotion = m73Projects.sumOf { it.motionClips.size }
+                    "COMPLETED" to "projects=${m73Projects.size}, safetyPassed=$safetyPassed, refs=$totalRefs, motion=$totalMotion, voice=$totalVoice, costInr=0.0"
+                }
+
+                // 16. Mission 75 & MISS U TOO X – XXX International Compliance & Isolation Audit
+                outcomes += executeIsolated("missutoox_75_xxx_audit", "MISS U TOO X (M75/XXX Intl) Audit") {
+                    val m75Repo = com.example.missutoox75.AdultSeriesAndXxxRepository(appContext)
+                    val seriesCount = m75Repo.loadSeriesProjects().size
+                    val catalogCount = m75Repo.loadCatalog().size
+                    val openReports = m75Repo.loadReports().count { it.status == "OPEN" }
+                    "COMPLETED" to "series=$seriesCount, verifiedCatalog=$catalogCount, openReports=$openReports, isolatedFromPaAbXstreem=true, costInr=0.0"
+                }
+
+                // 17. Supreme Samyam Brain & Genius Super Brain Governance Audit
+                outcomes += executeIsolated("supreme_samyam_brain_audit", "Supreme Samyam Brain Audit") {
+                    val sRepo = com.example.samyambrain.SamyamAndGeniusRepository(appContext)
+                    val ctrl = sRepo.loadControlState()
+                    val rev = sRepo.verifiedRevenueTotalInr()
+                    val detail = "brains=${com.example.samyambrain.GeniusBrainDomain.entries.size}, " +
+                        "agents=${com.example.samyambrain.GeniusAgentRegistry.ALL_20_AGENTS.size}, " +
+                        "emergencyStop=${ctrl.emergencyStopActive}, verifiedRevenueInr=$rev, costInr=0.0"
+                    if (ctrl.emergencyStopActive) {
+                        "SKIPPED_OWNER_STOP" to detail
+                    } else {
+                        "COMPLETED" to detail
+                    }
+                }
+
+                // 18. Automatic Stalled-Work Recovery Sweep (safe bounded retries, respects Owner/Stop gates)
+                outcomes += executeIsolated("samyam_auto_recovery_sweep", "Automatic Stalled-Work Recovery") {
+                    val sRepo = com.example.samyambrain.SamyamAndGeniusRepository(appContext)
+                    val rec = com.example.samyambrain.SamyamAutoRecoveryEngine.runAutoRecoverySweep(sRepo)
+                    if (rec.blockedByOwnerControl) {
+                        "SKIPPED_OWNER_STOP" to rec.summaryHindi
+                    } else {
+                        "COMPLETED" to "recovered=${rec.recoveredTaskIds.size}, blocked=${rec.blockedMaxRetriesIds.size}, ownerGated=${rec.skippedOwnerApprovalIds.size}, costInr=0.0"
                     }
                 }
 

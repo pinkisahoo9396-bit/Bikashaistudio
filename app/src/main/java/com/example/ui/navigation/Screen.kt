@@ -77,6 +77,8 @@ sealed class Screen(
     object AutonomousQaCenter : Screen(route = "phase54_autonomous_qa_center", title = "Autonomous QA", defaultIcon = Icons.Default.Devices)
     object MayaviTestingEcosystem : Screen(route = "phase55_mayavi_testing_ecosystem", title = "Mayavi QA CEO", defaultIcon = Icons.Default.VerifiedUser)
     object MissUTooXOtt : Screen(route = "miss_u_too_x_ott_division", title = "MISS U TOO X (18+ OTT)", defaultIcon = Icons.Default.LiveTv)
+    object MovieTransformationStudio : Screen(route = "movie_transformation_studio", title = "Movie Transformation Studio", defaultIcon = Icons.Default.AutoFixHigh)
+    object SupremeSamyamBrain : Screen(route = "supreme_samyam_brain", title = "Supreme Samyam Brain", defaultIcon = Icons.Default.Psychology)
 
     // Phase 7 Production Launch, Auth & Subscriptions
     object Onboarding : Screen(route = "onboarding_screen", title = "Onboarding", defaultIcon = Icons.Default.AutoAwesomeMotion)

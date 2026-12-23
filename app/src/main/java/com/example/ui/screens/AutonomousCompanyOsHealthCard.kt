@@ -483,6 +483,10 @@ fun AutonomousCompanyOsHealthCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    EncryptedSessionVaultPanel(
+                        isBusy = isBusy,
+                        onStatusMessage = onGmailResolved
+                    )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),

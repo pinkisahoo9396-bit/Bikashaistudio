@@ -712,9 +712,44 @@ fun NavigationHost(
                         "MARKETING_REVENUE_CENTER" -> com.example.ui.AppScreen.MARKETING_REVENUE_CENTER
                         "FINANCE_CEO_CENTER" -> com.example.ui.AppScreen.FINANCE_CEO_CENTER
                         "GLOBAL_PREMIERE_CENTER" -> com.example.ui.AppScreen.GLOBAL_PREMIERE_CENTER
+                        "MOVIE_TRANSFORMATION_STUDIO" -> com.example.ui.AppScreen.MOVIE_TRANSFORMATION_STUDIO
+                        "SUPREME_SAMYAM_BRAIN" -> com.example.ui.AppScreen.SUPREME_SAMYAM_BRAIN
                         else -> com.example.ui.AppScreen.MISS_U_TOO_X_OTT
                     }
                     viewModel.navigateTo(target)
+                }
+            )
+        }
+        composable(Screen.MovieTransformationStudio.route) {
+            com.example.ui.screens.movietransform73.MovieTransformationStudioScreen(
+                onBack = {
+                    if (!navController.popBackStack()) {
+                        viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
+                    }
+                },
+                onOpenStudioRoute = { key ->
+                    val target = when (key) {
+                        "CHARACTER_DNA" -> com.example.ui.AppScreen.CHARACTER_CONSISTENCY_HUB
+                        "VOICE_LIPSYNC" -> com.example.ui.AppScreen.VOICE_LIPSYNC_CONTROL_ROOM
+                        "VFX_ROOM" -> com.example.ui.AppScreen.VFX_CONTROL_ROOM
+                        "AUDIO_ENGINE" -> com.example.ui.AppScreen.PHASE24_AUDIO_ENGINE
+                        "AI_COLOR_GRADE" -> com.example.ui.AppScreen.AI_COLOR_GRADE
+                        "FILM_EDITOR" -> com.example.ui.AppScreen.EDITOR
+                        else -> com.example.ui.AppScreen.MOVIE_TRANSFORMATION_STUDIO
+                    }
+                    viewModel.navigateTo(target)
+                }
+            )
+        }
+        composable(Screen.SupremeSamyamBrain.route) {
+            com.example.ui.screens.samyambrain.SupremeSamyamBrainScreen(
+                onBack = {
+                    if (!navController.popBackStack()) {
+                        viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
+                    }
+                },
+                onOpenStudioRoute = { key ->
+                    viewModel.navigateTo(CinemaRouteMapper.resolveSupremeAiCeoRoute(key))
                 }
             )
         }

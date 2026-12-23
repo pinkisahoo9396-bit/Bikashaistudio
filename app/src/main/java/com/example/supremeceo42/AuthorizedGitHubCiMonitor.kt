@@ -61,7 +61,8 @@ object AuthorizedGitHubCiMonitor {
     }
 
     suspend fun inspectRepository(
-        client: OkHttpClient = httpClient
+        client: OkHttpClient = httpClient,
+        accessToken: String? = null
     ): GitHubCiSnapshot = withContext(Dispatchers.IO) {
         val runsUrl = "https://api.github.com/repos/$DEFAULT_REPO/actions/runs?per_page=10"
         val branchesUrl = "https://api.github.com/repos/$DEFAULT_REPO/branches?per_page=30"
@@ -71,15 +72,18 @@ object AuthorizedGitHubCiMonitor {
                 detailHindi = "अमान्य GitHub API URL अस्वीकृत किया गया।"
             )
         }
+        val cleanToken = accessToken?.trim()?.takeIf { it.isNotEmpty() }
 
         runCatching {
-            val runsReq = Request.Builder()
+            val runsReqBuilder = Request.Builder()
                 .url(runsUrl)
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2022-11-28")
                 .header("User-Agent", "BikashAIStudio-Android-Monitor")
-                .get()
-                .build()
+            if (cleanToken != null) {
+                runsReqBuilder.header("Authorization", "Bearer $cleanToken")
+            }
+            val runsReq = runsReqBuilder.get().build()
 
             client.newCall(runsReq).execute().use { resp ->
                 if (resp.code == 401 || resp.code == 403 || resp.code == 404) {
@@ -99,13 +103,15 @@ object AuthorizedGitHubCiMonitor {
                 val parsedRuns = parseWorkflowRunsJson(runsJson)
 
                 val branchCount = runCatching {
-                    val bReq = Request.Builder()
+                    val bReqBuilder = Request.Builder()
                         .url(branchesUrl)
                         .header("Accept", "application/vnd.github+json")
                         .header("X-GitHub-Api-Version", "2022-11-28")
                         .header("User-Agent", "BikashAIStudio-Android-Monitor")
-                        .get()
-                        .build()
+                    if (cleanToken != null) {
+                        bReqBuilder.header("Authorization", "Bearer $cleanToken")
+                    }
+                    val bReq = bReqBuilder.get().build()
                     client.newCall(bReq).execute().use { bResp ->
                         if (bResp.isSuccessful) {
                             val arr = org.json.JSONArray(bResp.body?.string().orEmpty())
@@ -121,17 +127,19 @@ object AuthorizedGitHubCiMonitor {
                 val latestFailure = failedRuns.firstOrNull()?.let {
                     "${it.name} (${it.branch}): ${it.conclusion}"
                 }.orEmpty()
+                val modeLabel = if (cleanToken != null) "CONNECTED_AUTHORIZED" else "CONNECTED_PUBLIC"
+                val authTagHindi = if (cleanToken != null) " (अधिकृत OAuth)" else ""
 
                 GitHubCiSnapshot(
-                    connectionStatus = "CONNECTED_PUBLIC",
+                    connectionStatus = modeLabel,
                     branchCount = branchCount,
                     failedRunsCount = failedRuns.size,
                     recentRuns = parsedRuns,
                     latestFailureHint = latestFailure,
                     detailHindi = if (failedRuns.isEmpty()) {
-                        "GitHub Actions जुड़ा है: ${parsedRuns.size} हालिया रन, कोई विफलता नहीं।"
+                        "GitHub Actions जुड़ा है$authTagHindi: ${parsedRuns.size} हालिया रन, कोई विफलता नहीं।"
                     } else {
-                        "GitHub Actions में ${failedRuns.size} विफल वर्कफ़्लो मिले: $latestFailure"
+                        "GitHub Actions$authTagHindi में ${failedRuns.size} विफल वर्कफ़्लो मिले: $latestFailure"
                     }
                 )
             }

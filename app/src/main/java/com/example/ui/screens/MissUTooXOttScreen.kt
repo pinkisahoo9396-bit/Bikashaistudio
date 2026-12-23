@@ -24,8 +24,10 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.MovieFilter
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Security
+import com.example.ui.screens.missutoox75.XxxInternationalAndSeriesTab
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -64,7 +66,8 @@ private val MISS_U_TOO_X_TABS = listOf(
     MissUTooXNavTab("Studio & Library", "mutx_tab_library", Icons.Default.MovieFilter),
     MissUTooXNavTab("18+ Legal & KYC", "mutx_tab_compliance", Icons.Default.Gavel),
     MissUTooXNavTab("Scheduler & OTT", "mutx_tab_scheduler", Icons.Default.Schedule),
-    MissUTooXNavTab("Users & Revenue", "mutx_tab_revenue", Icons.Default.AccountBalanceWallet)
+    MissUTooXNavTab("Users & Revenue", "mutx_tab_revenue", Icons.Default.AccountBalanceWallet),
+    MissUTooXNavTab("XXX Intl & M75", "mutx_tab_xxx_intl", Icons.Default.Public)
 )
 
 /**
@@ -249,12 +252,15 @@ fun MissUTooXOttScreen(
                                 viewModel.resolveOwnerPublishApproval(id, approved)
                             }
                         )
-                        else -> MissUTooXSubscribersAndRevenueTab(
+                        4 -> MissUTooXSubscribersAndRevenueTab(
                             snapshot = snapshot,
                             isBusy = uiState.isBusy,
                             onRegisterSubscriber = { name, age, plan, region ->
                                 viewModel.registerSubscriber(name, age, plan, region)
                             }
+                        )
+                        else -> XxxInternationalAndSeriesTab(
+                            onOpenStudioRoute = onOpenStudioRoute
                         )
                     }
                 }

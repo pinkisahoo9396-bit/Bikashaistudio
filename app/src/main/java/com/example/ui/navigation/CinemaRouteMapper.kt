@@ -20,6 +20,8 @@ object CinemaRouteMapper {
             "STORY_STUDIO", "STORY_TO_MOVIE_STUDIO", "story_to_movie_studio" -> AppScreen.STORY_TO_MOVIE_STUDIO
             "PAABXSTREEM_OTT", "paabxstreem_ott_network", "paabxstreem_ott" -> AppScreen.PAABXSTREEM_OTT
             "MISS_U_TOO_X_OTT", "miss_u_too_x_ott_division" -> AppScreen.MISS_U_TOO_X_OTT
+            "MOVIE_TRANSFORMATION_STUDIO", "MOVIE_TRANSFORM", "movie_transformation_studio" -> AppScreen.MOVIE_TRANSFORMATION_STUDIO
+            "SUPREME_SAMYAM_BRAIN", "SAMYAM_BRAIN", "supreme_samyam_brain" -> AppScreen.SUPREME_SAMYAM_BRAIN
             "PHASE25_MOVIE_ORCHESTRATOR", "phase25_movie_orchestrator", "ONE_CLICK_ORCHESTRATOR" -> AppScreen.PHASE25_MOVIE_ORCHESTRATOR
             "EMPIRE_OS" -> AppScreen.EMPIRE_OS
             "CHARACTER_DNA", "character_consistency_hub" -> AppScreen.CHARACTER_CONSISTENCY_HUB
@@ -73,6 +75,8 @@ object CinemaRouteMapper {
             "SERIAL_TV_NETWORK", "serial_tv_network" -> AppScreen.SERIAL_TV_NETWORK
             "PAABXSTREEM_OTT", "paabxstreem_ott_network", "paabxstreem_ott" -> AppScreen.PAABXSTREEM_OTT
             "MISS_U_TOO_X_OTT", "miss_u_too_x_ott_division" -> AppScreen.MISS_U_TOO_X_OTT
+            "MOVIE_TRANSFORMATION_STUDIO", "MOVIE_TRANSFORM", "movie_transformation_studio" -> AppScreen.MOVIE_TRANSFORMATION_STUDIO
+            "SUPREME_SAMYAM_BRAIN", "SAMYAM_BRAIN", "supreme_samyam_brain" -> AppScreen.SUPREME_SAMYAM_BRAIN
             "MARKETING_REVENUE", "MARKETING_REVENUE_CENTER", "marketing_revenue_center" -> AppScreen.MARKETING_REVENUE_CENTER
             "FINANCE_CEO", "FINANCE_CEO_CENTER" -> AppScreen.FINANCE_CEO_CENTER
             "GPU_GRANTS", "GPU_GRANTS_CENTER" -> AppScreen.GPU_GRANTS_CENTER

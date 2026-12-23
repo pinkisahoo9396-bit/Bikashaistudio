@@ -2090,11 +2090,11 @@ class Phase42SupremeAiCeoEngine(
     }
 
     fun disconnectGmailOAuthSession(role: StudioAccountRole? = null): SupremeCeoActionResult<GmailOAuthStateSnapshot> {
-        val snap = AuthorizedGmailService.disconnectSession(role)
+        val snap = AuthorizedGmailService.disconnectSession(role = role, context = context)
         val enMsg = when (role) {
-            StudioAccountRole.OWNER -> "Owner Gmail OAuth session cleared from memory."
-            StudioAccountRole.PARTNERSHIP -> "Partnership Gmail OAuth session cleared from memory."
-            null -> "All Gmail OAuth sessions cleared from memory."
+            StudioAccountRole.OWNER -> "Owner Gmail OAuth session cleared from memory and encrypted vault."
+            StudioAccountRole.PARTNERSHIP -> "Partnership Gmail OAuth session cleared from memory and encrypted vault."
+            null -> "All Gmail OAuth sessions cleared from memory and encrypted vault."
         }
         return SupremeCeoActionResult(
             success = true,

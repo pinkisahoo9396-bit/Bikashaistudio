@@ -32,13 +32,13 @@ class AllInOneAutonomousOrchestratorWorkerTest {
         val result = worker.doWork()
         assertTrue(result is ListenableWorker.Result.Success)
         val output = (result as ListenableWorker.Result.Success).outputData
-        assertEquals(14, output.getInt("totalTasks", 0))
+        assertEquals(18, output.getInt("totalTasks", 0))
         assertEquals(0.0, output.getDouble("actualCostInr", -1.0), 0.0001)
-        assertTrue(output.getInt("completedCount", 0) >= 8)
+        assertTrue(output.getInt("completedCount", 0) >= 11)
 
         val saved = AllInOneAutonomousOrchestratorWorker.loadLastStatusJson(context)
         assertNotNull(saved)
-        assertEquals(14, saved?.optInt("totalTasks"))
+        assertEquals(18, saved?.optInt("totalTasks"))
         assertFalse(saved?.optBoolean("secretsExposed", true) ?: true)
         assertFalse(saved?.optBoolean("mission69DeviceAccepted", true) ?: true)
         assertEquals("TEST_RUN", saved?.optString("triggerSource"))
@@ -46,12 +46,16 @@ class AllInOneAutonomousOrchestratorWorkerTest {
 
         val snapshot = AllInOneAutonomousOrchestratorWorker.loadLastStatusSnapshot(context)
         assertNotNull(snapshot)
-        assertEquals(14, snapshot?.tasks?.size)
+        assertEquals(18, snapshot?.tasks?.size)
         assertTrue(snapshot?.tasks?.any { it.taskId == "security_firebase_audit" } == true)
         assertTrue(snapshot?.tasks?.any { it.taskId == "stalled_task_watchdog" } == true)
         assertTrue(snapshot?.tasks?.any { it.taskId == "zero_cost_gpu_readiness" } == true)
         assertTrue(snapshot?.tasks?.any { it.taskId == "account_boundary_audit" } == true)
         assertTrue(snapshot?.tasks?.any { it.taskId == "github_ci_monitor" } == true)
+        assertTrue(snapshot?.tasks?.any { it.taskId == "movie_transformation_m73_audit" } == true)
+        assertTrue(snapshot?.tasks?.any { it.taskId == "missutoox_75_xxx_audit" } == true)
+        assertTrue(snapshot?.tasks?.any { it.taskId == "supreme_samyam_brain_audit" } == true)
+        assertTrue(snapshot?.tasks?.any { it.taskId == "samyam_auto_recovery_sweep" } == true)
         assertEquals("OWNER_SETUP_REQUIRED", snapshot?.androidTestStatus)
     }
 

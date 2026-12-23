@@ -911,6 +911,18 @@ private fun StudioQuickShortcutsRow(
                 onClick = { onNavigate(AppScreen.SUPREME_MOVIE_STUDIO) }
             )
             ShortcutChip(
+                label = "Movie Transform M73",
+                icon = Icons.Default.AutoFixHigh,
+                accentColor = CyberCyan,
+                onClick = { onNavigate(AppScreen.MOVIE_TRANSFORMATION_STUDIO) }
+            )
+            ShortcutChip(
+                label = "Samyam Super Brain",
+                icon = Icons.Default.Psychology,
+                accentColor = NeonGold,
+                onClick = { onNavigate(AppScreen.SUPREME_SAMYAM_BRAIN) }
+            )
+            ShortcutChip(
                 label = "Mayavi Intel AI",
                 icon = Icons.Default.Public,
                 accentColor = CyberCyan,

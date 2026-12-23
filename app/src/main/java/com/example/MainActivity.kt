@@ -730,6 +730,8 @@ private fun StudioBottomNavigation(
                     AppScreen.AUTONOMOUS_QA_CENTER -> Icons.Default.Devices
                     AppScreen.MAYAVI_TESTING_ECOSYSTEM -> Icons.Default.VerifiedUser
                     AppScreen.MISS_U_TOO_X_OTT -> Icons.Default.LiveTv
+                    AppScreen.MOVIE_TRANSFORMATION_STUDIO -> Icons.Default.AutoFixHigh
+                    AppScreen.SUPREME_SAMYAM_BRAIN -> Icons.Default.Psychology
                 }
 
                 Surface(
@@ -839,6 +841,8 @@ private fun StudioBottomNavigation(
                                 AppScreen.AUTONOMOUS_QA_CENTER -> "Auto QA"
                                 AppScreen.MAYAVI_TESTING_ECOSYSTEM -> "QA CEO"
                                 AppScreen.MISS_U_TOO_X_OTT -> "MISS U TOO X"
+                                AppScreen.MOVIE_TRANSFORMATION_STUDIO -> "Transform"
+                                AppScreen.SUPREME_SAMYAM_BRAIN -> "Samyam"
                             },
                             color = if (isSelected) TextPrimary else TextSecondary,
                             fontSize = 9.sp,
@@ -1011,5 +1015,7 @@ private fun appScreenToRoute(screen: AppScreen): String = when (screen) {
     AppScreen.AUTONOMOUS_QA_CENTER -> Screen.AutonomousQaCenter.route
     AppScreen.MAYAVI_TESTING_ECOSYSTEM -> Screen.MayaviTestingEcosystem.route
     AppScreen.MISS_U_TOO_X_OTT -> Screen.MissUTooXOtt.route
+    AppScreen.MOVIE_TRANSFORMATION_STUDIO -> Screen.MovieTransformationStudio.route
+    AppScreen.SUPREME_SAMYAM_BRAIN -> Screen.SupremeSamyamBrain.route
 }
 

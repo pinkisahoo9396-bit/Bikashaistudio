@@ -1,2 +1,2 @@
-057c6b2a0126290466a9435118ded4e2db84720bdd421446cc9391a4165002f8  BikashAIStudio-debug.apk
+e9d16675324db5f5bd0710a19b6fb4e79fec11e84b79e7c760ad2b13b258341f  BikashAIStudio-debug.apk
 173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740  BikashAIStudio-debug-androidTest.apk

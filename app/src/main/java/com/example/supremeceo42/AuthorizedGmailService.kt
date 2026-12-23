@@ -200,6 +200,7 @@ object AuthorizedGmailService {
                 GmailAuthorizationLaunchResult.ResolutionRequired(pending)
             } else {
                 val snap = processAccessToken(
+                    context = activity.applicationContext,
                     token = result.accessToken,
                     grantedScopes = result.grantedScopes ?: emptyList(),
                     expectedRole = expectedRole
@@ -233,6 +234,7 @@ object AuthorizedGmailService {
             val result = Identity.getAuthorizationClient(context)
                 .getAuthorizationResultFromIntent(intent)
             val snap = processAccessToken(
+                context = context.applicationContext,
                 token = result.accessToken,
                 grantedScopes = result.grantedScopes ?: emptyList(),
                 expectedRole = expectedRole
@@ -248,6 +250,7 @@ object AuthorizedGmailService {
     }
 
     private suspend fun processAccessToken(
+        context: Context,
         token: String?,
         grantedScopes: List<String>,
         expectedRole: StudioAccountRole?
@@ -300,15 +303,27 @@ object AuthorizedGmailService {
             grantedScopes = grantedScopes,
             authorizedAtMs = System.currentTimeMillis()
         )
-        if (matchedRole == StudioAccountRole.OWNER) {
+        val slot = if (matchedRole == StudioAccountRole.OWNER) {
             ownerSession = newSession
+            ManagedAccountSlot.OWNER_GOOGLE
         } else {
             partnershipSession = newSession
+            ManagedAccountSlot.PARTNERSHIP_GOOGLE
+        }
+        runCatching {
+            AutonomousSecureSessionManager.saveEncryptedSession(
+                context = context,
+                slot = slot,
+                verifiedIdentity = verifiedEmail,
+                accessToken = token,
+                grantedScopes = grantedScopes,
+                expiresAtMs = System.currentTimeMillis() + AutonomousSecureSessionManager.DEFAULT_GOOGLE_ACCESS_TOKEN_TTL_MS
+            )
         }
 
         return rebuildSnapshot(
             statusCode = "CONNECTED_GMAIL_OAUTH",
-            messageHindi = "${matchedRole.labelHindi} ($verifiedEmail) अलग Gmail OAuth से सुरक्षित जुड़ा है।"
+            messageHindi = "${matchedRole.labelHindi} ($verifiedEmail) अलग एन्क्रिप्टेड Gmail OAuth से सुरक्षित जुड़ा है।"
         )
     }
 
@@ -516,9 +531,85 @@ object AuthorizedGmailService {
     }
 
     /**
-     * Clears one specific account session or both sessions cleanly from memory.
+     * Evaluates encrypted vault expiration and clears any expired OAuth tokens automatically.
      */
-    fun disconnectSession(role: StudioAccountRole? = null): GmailOAuthStateSnapshot {
+    fun auditEncryptedSessions(context: Context): Int =
+        runCatching { AutonomousSecureSessionManager.clearExpiredSessions(context.applicationContext) }.getOrDefault(0)
+
+    /**
+     * Restores unexpired, identity-verified Owner and Partnership Gmail OAuth sessions from
+     * AndroidKeyStore AES-256-GCM storage so the owner does not need to re-login after restart.
+     * Expired or mismatched entries are automatically wiped and never restored.
+     */
+    fun restoreActiveSessionsFromVault(
+        context: Context,
+        nowMs: Long = System.currentTimeMillis()
+    ): GmailOAuthStateSnapshot {
+        val appCtx = context.applicationContext
+        runCatching { AutonomousSecureSessionManager.clearExpiredSessions(appCtx, nowMs) }
+
+        val ownerToken = runCatching {
+            AutonomousSecureSessionManager.getValidAccessToken(appCtx, ManagedAccountSlot.OWNER_GOOGLE, nowMs)
+        }.getOrNull()
+        val ownerHealthState = AutonomousSecureSessionManager.healthSnapshots.value[ManagedAccountSlot.OWNER_GOOGLE]?.state
+        if (ownerToken != null) {
+            val health = AutonomousSecureSessionManager.evaluateSessionHealth(appCtx, ManagedAccountSlot.OWNER_GOOGLE, nowMs)
+            val id = health.verifiedIdentity.orEmpty()
+            if (isEmailAllowedForRole(id, StudioAccountRole.OWNER) && health.grantedScopes.contains(SCOPE_GMAIL_SEND)) {
+                ownerSession = GmailAccountSession(
+                    role = StudioAccountRole.OWNER,
+                    verifiedEmail = id,
+                    accessToken = ownerToken,
+                    grantedScopes = health.grantedScopes,
+                    authorizedAtMs = health.authorizedAtMs
+                )
+            }
+        } else if (ownerSession != null && (ownerHealthState == ManagedSessionState.EXPIRED_REAUTH_REQUIRED || ownerHealthState == ManagedSessionState.REVOKED_BY_OWNER)) {
+            ownerSession = null
+        }
+
+        val partnerToken = runCatching {
+            AutonomousSecureSessionManager.getValidAccessToken(appCtx, ManagedAccountSlot.PARTNERSHIP_GOOGLE, nowMs)
+        }.getOrNull()
+        val partnerHealthState = AutonomousSecureSessionManager.healthSnapshots.value[ManagedAccountSlot.PARTNERSHIP_GOOGLE]?.state
+        if (partnerToken != null) {
+            val health = AutonomousSecureSessionManager.evaluateSessionHealth(appCtx, ManagedAccountSlot.PARTNERSHIP_GOOGLE, nowMs)
+            val id = health.verifiedIdentity.orEmpty()
+            if (isEmailAllowedForRole(id, StudioAccountRole.PARTNERSHIP) && health.grantedScopes.contains(SCOPE_GMAIL_SEND)) {
+                partnershipSession = GmailAccountSession(
+                    role = StudioAccountRole.PARTNERSHIP,
+                    verifiedEmail = id,
+                    accessToken = partnerToken,
+                    grantedScopes = health.grantedScopes,
+                    authorizedAtMs = health.authorizedAtMs
+                )
+            }
+        } else if (partnershipSession != null && (partnerHealthState == ManagedSessionState.EXPIRED_REAUTH_REQUIRED || partnerHealthState == ManagedSessionState.REVOKED_BY_OWNER)) {
+            partnershipSession = null
+        }
+
+        val restoredAny = isOwnerSessionAuthorized() || isPartnershipSessionAuthorized()
+        return if (restoredAny) {
+            rebuildSnapshot(
+                statusCode = "CONNECTED_GMAIL_OAUTH",
+                messageHindi = "सक्रिय एन्क्रिप्टेड Gmail OAuth सत्र सुरक्षित रूप से बहाल हुए।"
+            )
+        } else if (ownerSession == null && partnershipSession == null &&
+            (ownerHealthState == ManagedSessionState.EXPIRED_REAUTH_REQUIRED || partnerHealthState == ManagedSessionState.EXPIRED_REAUTH_REQUIRED)
+        ) {
+            rebuildSnapshot(
+                statusCode = "SESSION_EXPIRED_REAUTH_REQUIRED",
+                messageHindi = "समाप्त OAuth सत्र सुरक्षित रूप से हटा दिया गया; कृपया आधिकारिक अनुमति पुनः दें।"
+            )
+        } else {
+            currentSnapshot()
+        }
+    }
+
+    /**
+     * Clears one specific account session or both sessions cleanly from memory (and encrypted vault when [context] is given).
+     */
+    fun disconnectSession(role: StudioAccountRole? = null, context: Context? = null): GmailOAuthStateSnapshot {
         when (role) {
             StudioAccountRole.OWNER -> ownerSession = null
             StudioAccountRole.PARTNERSHIP -> partnershipSession = null
@@ -526,6 +617,14 @@ object AuthorizedGmailService {
                 ownerSession = null
                 partnershipSession = null
             }
+        }
+        if (context != null) {
+            val slot = when (role) {
+                StudioAccountRole.OWNER -> ManagedAccountSlot.OWNER_GOOGLE
+                StudioAccountRole.PARTNERSHIP -> ManagedAccountSlot.PARTNERSHIP_GOOGLE
+                null -> null
+            }
+            runCatching { AutonomousSecureSessionManager.revokeSession(context.applicationContext, slot) }
         }
         val label = when (role) {
             StudioAccountRole.OWNER -> "मालिक Gmail सत्र सुरक्षित रूप से हटा दिया गया।"

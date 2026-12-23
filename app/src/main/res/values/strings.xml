@@ -343,4 +343,14 @@
     <string name="phase52_zerocost_genius_subtitle">Phase 52 • Autonomous Resource Discovery, 10 BIKASH Free Engines &amp; Self-Managing AI</string>
     <string name="m68_treasury_title">MODULE 68 • AUTONOMOUS AI TREASURY</string>
     <string name="m68_treasury_subtitle">Autonomous Revenue, Reserves, Procurement &amp; Business Governance</string>
+    <string name="m73_title">Movie Transformation Studio</string>
+    <string name="m73_subtitle">Mission 73–74 • Zero-Cost AI Movie &amp; Full-Body Engine</string>
+    <string name="m73_tab_import">Import &amp; AI</string>
+    <string name="m73_tab_characters">Characters</string>
+    <string name="m73_tab_motion_voice">Motion &amp; Voice</string>
+    <string name="m73_tab_render_vfx">Render &amp; VFX</string>
+    <string name="m73_cd_back">Back to previous screen</string>
+    <string name="m73_cd_undo">Undo last change</string>
+    <string name="m73_cd_redo">Redo last change</string>
+    <string name="m73_cd_new_project">Create new transformation project</string>
 </resources>

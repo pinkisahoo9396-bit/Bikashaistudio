@@ -455,8 +455,34 @@ fun CinemaNavigationHost(
                             "MARKETING_REVENUE_CENTER" -> viewModel.navigateTo(AppScreen.MARKETING_REVENUE_CENTER)
                             "FINANCE_CEO_CENTER" -> viewModel.navigateTo(AppScreen.FINANCE_CEO_CENTER)
                             "GLOBAL_PREMIERE_CENTER" -> viewModel.navigateTo(AppScreen.GLOBAL_PREMIERE_CENTER)
+                            "MOVIE_TRANSFORMATION_STUDIO" -> viewModel.navigateTo(AppScreen.MOVIE_TRANSFORMATION_STUDIO)
+                            "SUPREME_SAMYAM_BRAIN" -> viewModel.navigateTo(AppScreen.SUPREME_SAMYAM_BRAIN)
                             else -> viewModel.navigateTo(AppScreen.MISS_U_TOO_X_OTT)
                         }
+                    }
+                )
+            }
+            AppScreen.MOVIE_TRANSFORMATION_STUDIO -> {
+                com.example.ui.screens.movietransform73.MovieTransformationStudioScreen(
+                    onBack = { viewModel.navigateTo(AppScreen.DASHBOARD) },
+                    onOpenStudioRoute = { key ->
+                        when (key) {
+                            "CHARACTER_DNA" -> viewModel.navigateTo(AppScreen.CHARACTER_CONSISTENCY_HUB)
+                            "VOICE_LIPSYNC" -> viewModel.navigateTo(AppScreen.VOICE_LIPSYNC_CONTROL_ROOM)
+                            "VFX_ROOM" -> viewModel.navigateTo(AppScreen.VFX_CONTROL_ROOM)
+                            "AUDIO_ENGINE" -> viewModel.navigateTo(AppScreen.PHASE24_AUDIO_ENGINE)
+                            "AI_COLOR_GRADE" -> viewModel.navigateTo(AppScreen.AI_COLOR_GRADE)
+                            "FILM_EDITOR" -> viewModel.navigateTo(AppScreen.EDITOR)
+                            else -> viewModel.navigateTo(AppScreen.MOVIE_TRANSFORMATION_STUDIO)
+                        }
+                    }
+                )
+            }
+            AppScreen.SUPREME_SAMYAM_BRAIN -> {
+                com.example.ui.screens.samyambrain.SupremeSamyamBrainScreen(
+                    onBack = { viewModel.navigateTo(AppScreen.DASHBOARD) },
+                    onOpenStudioRoute = { key ->
+                        viewModel.navigateTo(CinemaRouteMapper.resolveSupremeAiCeoRoute(key))
                     }
                 )
             }

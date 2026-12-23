@@ -147,6 +147,7 @@ fun Mission69GlobalGrowthTab(
                         QuickRouteButton("JSON स्क्रिप्ट इंजन", "SCRIPT_TO_CINEMA", "m69_route_script_json", onOpenRoute)
                         QuickRouteButton("AI सीरियल / सीरीज़", "SERIAL_TV_NETWORK", "m69_route_serial_tv", onOpenRoute)
                         QuickRouteButton("वन-क्लिक मूवी (20-Step)", "PHASE25_MOVIE_ORCHESTRATOR", "m69_route_one_click_movie", onOpenRoute)
+                        QuickRouteButton("मूवी ट्रांसफ़ॉर्मेशन M73", "MOVIE_TRANSFORMATION_STUDIO", "m69_route_movie_transform", onOpenRoute)
                     }
                 }
             }

@@ -237,7 +237,13 @@ enum class AppScreen(val title: String, val iconRes: String) {
     MAYAVI_TESTING_ECOSYSTEM("Mayavi QA CEO", "verified_user"),
 
     // MISS U TOO X: Integrated 18+ Mature Entertainment OTT Business Division
-    MISS_U_TOO_X_OTT("MISS U TOO X (18+)", "live_tv")
+    MISS_U_TOO_X_OTT("MISS U TOO X (18+)", "live_tv"),
+
+    // Mission 73: Adya Supreme Movie Transformation & Character Replacement Studio
+    MOVIE_TRANSFORMATION_STUDIO("Movie Transformation Studio", "auto_fix_high"),
+
+    // Supreme Samyam Brain & Genius Super Brain (15 brains, 20 agents, 7 principles)
+    SUPREME_SAMYAM_BRAIN("Supreme Samyam Brain", "psychology")
 }
 
 @HiltViewModel

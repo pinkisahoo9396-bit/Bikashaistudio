@@ -267,7 +267,7 @@ jobs:
           set -euo pipefail
           mkdir -p qa57-python
           python3 tier2-cloud-worker/deploy/build_hf_zerogpu_bundle.py > qa57-python/bundle-build.json
-          python3 -m unittest discover -s tier2-cloud-worker/tests -v
+          PYTHONPATH=tier2-cloud-worker python3 -m unittest discover -s tier2-cloud-worker/tests -v
           python3 tier2-cloud-worker/deploy/startup_check.py > qa57-python/preflight-audit.json
           python3 tier2-cloud-worker/deploy/tier311_setup_preflight.py > qa57-python/tier311-setup-preflight.json
 

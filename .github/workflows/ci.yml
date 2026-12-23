@@ -83,7 +83,6 @@ jobs:
         run: |
           ./gradlew :app:testCinemaEngine \
             -Pandroid.builder.sdkDownload=true \
-            --refresh-dependencies \
             --stacktrace \
             -PcinemaEngineMaxParallelForks=2 \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"
@@ -91,7 +90,7 @@ jobs:
       - name: Generate JaCoCo CinemaEngine coverage report
         if: success()
         run: |
-          gradle :app:jacocoCinemaEngineReport \
+          ./gradlew :app:jacocoCinemaEngineReport \
             --stacktrace \
             -PcinemaEngineMaxParallelForks=2 \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"
@@ -100,7 +99,7 @@ jobs:
         id: generate_coverage_badge
         if: success()
         run: |
-          gradle :app:generateCoverageBadge \
+          ./gradlew :app:generateCoverageBadge \
             --stacktrace \
             -PcinemaEngineMaxParallelForks=2 \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"
@@ -252,7 +251,8 @@ jobs:
         id: benchmark_cinema_engine
         if: success()
         run: |
-          gradle :app:benchmarkCinemaEngine \
+          ./gradlew :app:benchmarkCinemaEngine \
+            -Pandroid.builder.sdkDownload=true \
             --stacktrace \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"
 
@@ -505,7 +505,7 @@ jobs:
         id: analyze_test_performance
         if: ${{ success() && steps.benchmark_cinema_engine.outcome == 'success' }}
         run: |
-          gradle :app:analyzeTestPerformance \
+          ./gradlew :app:analyzeTestPerformance \
             -PskipBenchmarkRun=true \
             -PbenchmarkMaxRegressionPct=10.0 \
             --stacktrace
@@ -584,7 +584,7 @@ jobs:
         id: generate_benchmark_trend
         if: ${{ !cancelled() && (steps.benchmark_cinema_engine.outcome == 'success' || steps.benchmark_cinema_engine.outcome == 'failure') }}
         run: |
-          gradle :app:generateBenchmarkTrendReport \
+          ./gradlew :app:generateBenchmarkTrendReport \
             --stacktrace
 
       - name: Archive CinemaEngine D3 benchmark trend report
@@ -602,7 +602,8 @@ jobs:
         id: pitest_cinema_engine
         if: success()
         run: |
-          gradle :app:pitestCinemaEngine \
+          ./gradlew :app:pitestCinemaEngine \
+            -Pandroid.builder.sdkDownload=true \
             --stacktrace \
             -PpitestThreads=2 \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -Dfile.encoding=UTF-8"

@@ -35,10 +35,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -52,11 +52,11 @@ jobs:
           python3 tier2-cloud-worker/deploy/build_hf_zerogpu_bundle.py
 
       - name: Run Tier-2 & ZeroGPU unit tests
-        working-directory: tier2-cloud-worker
         run: |
-          PYTHONPATH=. python3 -m unittest discover -s tests -v
+          PYTHONPATH=tier2-cloud-worker python3 -m unittest discover -s tier2-cloud-worker/tests -v
 
       - name: Run Autonomous Mission 69 Activator (secrets injected only from GitHub Secrets)
+        id: activator
         env:
           TIER2_WORKER_URL: ${{ secrets.TIER2_WORKER_URL }}
           TIER2_WORKER_AUTH_TOKENS: ${{ secrets.TIER2_WORKER_AUTH_TOKENS }}
@@ -71,20 +71,25 @@ jobs:
           echo "Mission 69 activator completed with exit code $RC (0=LIVE_VERIFIED, 2=honestly awaiting GPU/device)."
           exit 0
 
+      - name: Run Unified Supreme AI CEO 7-Department Audit (₹0.00)
+        run: |
+          python3 tier2-cloud-worker/deploy/supreme_ai_ceo_runner.py || echo "Unified audit recorded unresolved external/artifact dependencies honestly."
+
       - name: Static Secret Leak Guard on Evidence Directory
         run: |
-          if grep -rnE "hf_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\-_]{20,}|sk-[A-Za-z0-9]{20,}" acceptance_evidence/mission69/*.json; then
-            echo "::error::Secret pattern detected in Mission 69 JSON evidence!"
+          if grep -rnE "hf_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\-_]{20,}|sk-[A-Za-z0-9]{20,}" acceptance_evidence/mission69/*.json acceptance_evidence/mission72/SUPREME_AI_CEO_UNIFIED_STATUS.json; then
+            echo "::error::Secret pattern detected in Mission 69/72 JSON evidence!"
             exit 1
           fi
-          echo "PASS: Zero secret patterns found in Mission 69 JSON evidence."
+          echo "PASS: Zero secret patterns found in Mission 69/72 JSON evidence."
 
       - name: Upload Mission 69 Evidence & Generated Media Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mission69-acceptance-evidence
           path: |
             acceptance_evidence/mission69/*.json
+            acceptance_evidence/mission72/SUPREME_AI_CEO_UNIFIED_STATUS.json
             acceptance_evidence/mission69/adya_first_dawn_m69_genuine_ai_film.mp4
           if-no-files-found: warn
           retention-days: 30

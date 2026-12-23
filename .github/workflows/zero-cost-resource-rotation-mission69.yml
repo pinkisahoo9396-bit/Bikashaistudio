@@ -82,22 +82,22 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
       - name: Run Zero-Cost Resource Router & Tier-2 Unit Tests
-        working-directory: tier2-cloud-worker
         run: |
-          PYTHONPATH=. python3 deploy/build_hf_zerogpu_bundle.py
-          PYTHONPATH=. python3 -m unittest \
-            tests/test_zero_cost_resource_router.py \
-            tests/test_mission69_acceptance.py \
-            tests/test_mission69_auto_activator.py \
-            tests/test_tier2_worker.py -v
+          python3 tier2-cloud-worker/deploy/build_hf_zerogpu_bundle.py
+          PYTHONPATH=tier2-cloud-worker python3 -m unittest \
+            tier2-cloud-worker/tests/test_zero_cost_resource_router.py \
+            tier2-cloud-worker/tests/test_mission69_acceptance.py \
+            tier2-cloud-worker/tests/test_mission69_auto_activator.py \
+            tier2-cloud-worker/tests/test_supreme_ai_ceo_runner.py \
+            tier2-cloud-worker/tests/test_tier2_worker.py -v
 
       - name: Set up JDK 21 (Temurin)
         uses: actions/setup-java@v5
@@ -202,7 +202,7 @@ jobs:
             $FTL_FLAG $CONFIRM_FLAG
 
       - name: Upload Verified App APK, Test APK & Resource Ledger
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mission69-verified-apk-and-ledger
           path: |
@@ -223,10 +223,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -372,7 +372,7 @@ jobs:
 
       - name: Upload Genuine FTL Evidence Artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ftl-mission69-instrumentation-artifacts
           path: ftl-evidence/
