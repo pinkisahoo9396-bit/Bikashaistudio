@@ -327,7 +327,9 @@ class AllInOneAutonomousOrchestratorWorker(
                     val detail = "owner=${dual.ownerAccount.expectedEmail}:${dual.ownerAccount.status}, " +
                         "partnership=${dual.partnershipAccount.expectedEmail}:${dual.partnershipAccount.status}, " +
                         "passwordOrOtpRequested=${dual.passwordOrOtpRequested}"
-                    if (ownerAcctState == "CONNECTED_OAUTH" && partnerAcctState == "CONNECTED_OAUTH") {
+                    val ownerOk = ownerAcctState == "CONNECTED_OAUTH" || ownerAcctState == "CONNECTED_GMAIL_OAUTH"
+                    val partnerOk = partnerAcctState == "CONNECTED_OAUTH" || partnerAcctState == "CONNECTED_GMAIL_OAUTH"
+                    if (ownerOk && partnerOk) {
                         "COMPLETED" to detail
                     } else {
                         "SKIPPED_OWNER_SETUP_REQUIRED" to detail
@@ -368,10 +370,10 @@ class AllInOneAutonomousOrchestratorWorker(
 
                 val ownerActionParts = mutableListOf<String>()
                 if (pendingApprovals > 0) ownerActionParts += "$pendingApprovals मालिक अनुमोदन (Level-3 Approval) लंबित हैं"
-                if (ownerAcctState != "CONNECTED_OAUTH") {
+                if (ownerAcctState != "CONNECTED_OAUTH" && ownerAcctState != "CONNECTED_GMAIL_OAUTH") {
                     ownerActionParts += "मालिक Google OAuth (${AuthorizedAccountsManager.OWNER_EMAIL}) साइन-इन"
                 }
-                if (partnerAcctState != "CONNECTED_OAUTH") {
+                if (partnerAcctState != "CONNECTED_OAUTH" && partnerAcctState != "CONNECTED_GMAIL_OAUTH") {
                     ownerActionParts += "पार्टनरशिप Gmail OAuth (${AuthorizedAccountsManager.PARTNERSHIP_EMAIL})"
                 }
                 ownerActionParts += "Mission 69 वास्तविक Android डिवाइस प्लेबैक व गैलरी जाँच शेष है"

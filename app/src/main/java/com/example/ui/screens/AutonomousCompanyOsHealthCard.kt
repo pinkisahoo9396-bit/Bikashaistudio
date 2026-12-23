@@ -46,10 +46,29 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import com.example.auth.AuthManager
+import com.example.auth.findActivity
 import com.example.supremeceo42.AllInOneOrchestratorReport
+import com.example.supremeceo42.AuthorizedAccountsManager
 import com.example.supremeceo42.AutonomousCompanyOsSnapshot
+import com.example.supremeceo42.AuthorizedGmailService
 import com.example.supremeceo42.CompanyOsPillarRow
+import com.example.supremeceo42.GmailAuthorizationLaunchResult
+import com.example.supremeceo42.GmailOAuthStateSnapshot
 import com.example.supremeceo42.Mission69CanonicalStatus
+import com.example.supremeceo42.StudioAccountRole
+import com.google.firebase.FirebaseApp
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
@@ -65,9 +84,52 @@ fun AutonomousCompanyOsHealthCard(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     allInOneStatus: AllInOneOrchestratorReport? = null,
-    onRunAllInOne: () -> Unit = {}
+    onRunAllInOne: () -> Unit = {},
+    gmailOAuthStatus: GmailOAuthStateSnapshot = AuthorizedGmailService.currentSnapshot(),
+    onGmailResolved: (GmailOAuthStateSnapshot, String, String) -> Unit = { _, _, _ -> },
+    onSendOwnerReportEmail: () -> Unit = {},
+    onDisconnectGmail: () -> Unit = {},
+    onDisconnectGmailRole: (StudioAccountRole?) -> Unit = { _ -> onDisconnectGmail() }
 ) {
     var expanded by rememberSaveable { mutableStateOf(true) }
+    val ctx = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val authManager = remember(ctx) {
+        runCatching {
+            if (FirebaseApp.getApps(ctx).isNotEmpty()) AuthManager(ctx.applicationContext) else null
+        }.getOrNull()
+    }
+    val firebaseUser = authManager?.currentUser?.collectAsState()?.value
+    var pendingGmailRole by rememberSaveable { mutableStateOf(StudioAccountRole.OWNER) }
+    val gmailConsentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { activityResult ->
+        coroutineScope.launch {
+            when (val res = AuthorizedGmailService.handleAuthorizationResult(ctx, activityResult.data, pendingGmailRole)) {
+                is GmailAuthorizationLaunchResult.Authorized -> {
+                    onGmailResolved(
+                        res.snapshot,
+                        res.snapshot.statusMessageHindi,
+                        "Gmail OAuth status: ${res.snapshot.statusCode}"
+                    )
+                }
+                is GmailAuthorizationLaunchResult.Failure -> {
+                    onGmailResolved(
+                        AuthorizedGmailService.currentSnapshot(),
+                        res.messageHindi,
+                        res.messageEnglish
+                    )
+                }
+                is GmailAuthorizationLaunchResult.ResolutionRequired -> {
+                    onGmailResolved(
+                        AuthorizedGmailService.currentSnapshot(),
+                        "कृपया Google अनुमति स्क्रीन पूरी करें।",
+                        "Additional Google consent resolution required."
+                    )
+                }
+            }
+        }
+    }
 
     ElevatedCard(
         modifier = modifier
@@ -280,6 +342,305 @@ fun AutonomousCompanyOsHealthCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                    Text(
+                        text = "Google OAuth खाता • साइन-अप व साइन-इन",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    val activeEmail = firebaseUser?.email
+                    val isOwnerSignedIn = activeEmail?.equals(AuthorizedAccountsManager.OWNER_EMAIL, ignoreCase = true) == true
+                    Text(
+                        text = when {
+                            isOwnerSignedIn -> "सत्यापित मालिक खाता जुड़ा है: $activeEmail"
+                            !activeEmail.isNullOrBlank() -> "जुड़ा खाता: $activeEmail (मालिक अनुमति के लिए ${AuthorizedAccountsManager.OWNER_EMAIL} उपयोग करें)"
+                            else -> "अभी कोई Google खाता साइन-इन नहीं है। नया खाता बनाने (Sign Up) या लॉगिन (Sign In) के लिए नीचे टैप करें।"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isOwnerSignedIn) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        FilledTonalButton(
+                            onClick = {
+                                val hostActivity = ctx.findActivity()
+                                if (authManager == null || hostActivity == null) {
+                                    onGmailResolved(
+                                        gmailOAuthStatus,
+                                        "Google साइन-इन शुरू करने के लिए Activity या Firebase तैयार नहीं मिला।",
+                                        "Host Activity or Firebase Auth unavailable."
+                                    )
+                                } else {
+                                    authManager.signInWithGoogle(
+                                        activity = hostActivity,
+                                        scope = coroutineScope,
+                                        onSuccess = { user ->
+                                            val mail = user.email ?: "Google account"
+                                            onRefresh()
+                                            onGmailResolved(
+                                                AuthorizedGmailService.currentSnapshot(),
+                                                "Google OAuth साइन-इन सफल: $mail",
+                                                "Signed in with Google OAuth: $mail"
+                                            )
+                                        },
+                                        onError = { err ->
+                                            onGmailResolved(
+                                                AuthorizedGmailService.currentSnapshot(),
+                                                "Google साइन-इन त्रुटि: $err",
+                                                "Google Sign-In failed: $err"
+                                            )
+                                        },
+                                        onCancelled = {
+                                            onGmailResolved(
+                                                AuthorizedGmailService.currentSnapshot(),
+                                                "Google साइन-इन रद्द किया गया।",
+                                                "Google Sign-In cancelled."
+                                            )
+                                        }
+                                    )
+                                }
+                            },
+                            enabled = !isBusy,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("owner_google_signin_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = "Sign up or sign in with Google OAuth",
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = if (firebaseUser == null) "Google से साइन-इन / साइन-अप" else "खाता बदलें (Google)",
+                                maxLines = 1
+                            )
+                        }
+                        if (firebaseUser != null && authManager != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    authManager.signOut(coroutineScope) {
+                                        onDisconnectGmail()
+                                        onRefresh()
+                                    }
+                                },
+                                enabled = !isBusy,
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("owner_google_signout_btn")
+                            ) {
+                                Text("साइन-आउट", maxLines = 1)
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                    Text(
+                        text = "Gmail OAuth ईमेल ऑटोमेशन (अलग खाते) • प्रोजेक्ट ${gmailOAuthStatus.oauthProjectId}",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "मालिक (${AuthorizedAccountsManager.OWNER_EMAIL}): " +
+                            if (gmailOAuthStatus.isOwnerVerified) "सत्यापित जुड़ा है" else "इस डिवाइस पर अनुमति बाकी",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (gmailOAuthStatus.isOwnerVerified) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                    Text(
+                        text = "पार्टनरशिप (${AuthorizedAccountsManager.PARTNERSHIP_EMAIL}): " +
+                            if (gmailOAuthStatus.isPartnershipVerified) "सत्यापित जुड़ा है" else "इस डिवाइस पर अनुमति बाकी",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (gmailOAuthStatus.isPartnershipVerified) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                    Text(
+                        text = gmailOAuthStatus.statusMessageHindi,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (gmailOAuthStatus.isAuthorizedOnDevice) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                    Text(
+                        text = "सुरक्षा नियम: पासवर्ड/OTP कभी नहीं माँगा जाता; अनुबंध व भुगतान ईमेल मालिक स्वीकृति के बिना नहीं भेजे जाते।",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val hostActivity = ctx.findActivity()
+                                if (hostActivity == null) {
+                                    onGmailResolved(
+                                        gmailOAuthStatus,
+                                        "Google अनुमति खोलने के लिए Activity उपलब्ध नहीं मिली।",
+                                        "Host Activity unavailable for Owner Gmail OAuth authorization."
+                                    )
+                                } else {
+                                    pendingGmailRole = StudioAccountRole.OWNER
+                                    coroutineScope.launch {
+                                        when (val launch = AuthorizedGmailService.requestAuthorization(hostActivity, StudioAccountRole.OWNER)) {
+                                            is GmailAuthorizationLaunchResult.ResolutionRequired -> {
+                                                gmailConsentLauncher.launch(
+                                                    IntentSenderRequest.Builder(launch.pendingIntent.intentSender).build()
+                                                )
+                                            }
+                                            is GmailAuthorizationLaunchResult.Authorized -> {
+                                                onGmailResolved(
+                                                    launch.snapshot,
+                                                    launch.snapshot.statusMessageHindi,
+                                                    "Owner Gmail OAuth status: ${launch.snapshot.statusCode}"
+                                                )
+                                            }
+                                            is GmailAuthorizationLaunchResult.Failure -> {
+                                                onGmailResolved(
+                                                    AuthorizedGmailService.currentSnapshot(),
+                                                    launch.messageHindi,
+                                                    launch.messageEnglish
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = !isBusy,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("connect_gmail_oauth_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Email,
+                                contentDescription = "Connect Owner Gmail with Google OAuth",
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = if (gmailOAuthStatus.isOwnerVerified) "मालिक Gmail पुनः सत्यापित करें" else "मालिक Gmail जोड़ें",
+                                maxLines = 1
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                val hostActivity = ctx.findActivity()
+                                if (hostActivity == null) {
+                                    onGmailResolved(
+                                        gmailOAuthStatus,
+                                        "Google अनुमति खोलने के लिए Activity उपलब्ध नहीं मिली।",
+                                        "Host Activity unavailable for Partnership Gmail OAuth authorization."
+                                    )
+                                } else {
+                                    pendingGmailRole = StudioAccountRole.PARTNERSHIP
+                                    coroutineScope.launch {
+                                        when (val launch = AuthorizedGmailService.requestAuthorization(hostActivity, StudioAccountRole.PARTNERSHIP)) {
+                                            is GmailAuthorizationLaunchResult.ResolutionRequired -> {
+                                                gmailConsentLauncher.launch(
+                                                    IntentSenderRequest.Builder(launch.pendingIntent.intentSender).build()
+                                                )
+                                            }
+                                            is GmailAuthorizationLaunchResult.Authorized -> {
+                                                onGmailResolved(
+                                                    launch.snapshot,
+                                                    launch.snapshot.statusMessageHindi,
+                                                    "Partnership Gmail OAuth status: ${launch.snapshot.statusCode}"
+                                                )
+                                            }
+                                            is GmailAuthorizationLaunchResult.Failure -> {
+                                                onGmailResolved(
+                                                    AuthorizedGmailService.currentSnapshot(),
+                                                    launch.messageHindi,
+                                                    launch.messageEnglish
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = !isBusy,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("connect_partnership_gmail_oauth_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Email,
+                                contentDescription = "Connect Partnership Gmail with Google OAuth",
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = if (gmailOAuthStatus.isPartnershipVerified) "पार्टनरशिप Gmail पुनः सत्यापित करें" else "पार्टनरशिप Gmail जोड़ें",
+                                maxLines = 1
+                            )
+                        }
+
+                        if (gmailOAuthStatus.isOwnerVerified) {
+                            FilledTonalButton(
+                                onClick = onSendOwnerReportEmail,
+                                enabled = !isBusy,
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("send_owner_report_email_btn")
+                            ) {
+                                Text("रिपोर्ट ईमेल भेजें", maxLines = 1)
+                            }
+                        }
+
+                        if (gmailOAuthStatus.isOwnerVerified) {
+                            OutlinedButton(
+                                onClick = { onDisconnectGmailRole(StudioAccountRole.OWNER) },
+                                enabled = !isBusy,
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("disconnect_owner_gmail_oauth_btn")
+                            ) {
+                                Text("मालिक सत्र हटाएँ", maxLines = 1)
+                            }
+                        }
+
+                        if (gmailOAuthStatus.isPartnershipVerified) {
+                            OutlinedButton(
+                                onClick = { onDisconnectGmailRole(StudioAccountRole.PARTNERSHIP) },
+                                enabled = !isBusy,
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("disconnect_partnership_gmail_oauth_btn")
+                            ) {
+                                Text("पार्टनरशिप सत्र हटाएँ", maxLines = 1)
+                            }
+                        }
+
+                        if (gmailOAuthStatus.isAuthorizedOnDevice) {
+                            OutlinedButton(
+                                onClick = { onDisconnectGmailRole(null) },
+                                enabled = !isBusy,
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("disconnect_gmail_oauth_btn")
+                            ) {
+                                Text("सभी सत्र हटाएँ", maxLines = 1)
+                            }
+                        }
                     }
                 }
             }

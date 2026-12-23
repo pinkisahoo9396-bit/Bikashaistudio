@@ -75,7 +75,8 @@ data class Phase42SupremeCeoUiState(
     val globalGrowthProfile: CompanyGlobalGrowthProfileSnapshot? = null,
     val mission69GenuineFilm: Mission69GenuineFilmState? = null,
     val companyOsHealth: AutonomousCompanyOsSnapshot? = null,
-    val allInOneOrchestrator: AllInOneOrchestratorReport? = null
+    val allInOneOrchestrator: AllInOneOrchestratorReport? = null,
+    val gmailOAuthStatus: GmailOAuthStateSnapshot = AuthorizedGmailService.currentSnapshot()
 ) {
     val workInProgressCount: Int get() = workItems.count { it.workStatus == "IN_PROGRESS" }
     val workCompletedCount: Int get() = workItems.count { it.workStatus == "COMPLETED" }
@@ -115,7 +116,8 @@ private data class Phase42TransientBanner(
     val globalGrowthProfile: CompanyGlobalGrowthProfileSnapshot? = null,
     val mission69GenuineFilm: Mission69GenuineFilmState? = null,
     val companyOsHealth: AutonomousCompanyOsSnapshot? = null,
-    val allInOneOrchestrator: AllInOneOrchestratorReport? = null
+    val allInOneOrchestrator: AllInOneOrchestratorReport? = null,
+    val gmailOAuthStatus: GmailOAuthStateSnapshot = AuthorizedGmailService.currentSnapshot()
 )
 
 class Phase42SupremeAiCeoViewModel(
@@ -184,7 +186,8 @@ class Phase42SupremeAiCeoViewModel(
             globalGrowthProfile = banner.globalGrowthProfile,
             mission69GenuineFilm = banner.mission69GenuineFilm,
             companyOsHealth = banner.companyOsHealth,
-            allInOneOrchestrator = banner.allInOneOrchestrator
+            allInOneOrchestrator = banner.allInOneOrchestrator,
+            gmailOAuthStatus = banner.gmailOAuthStatus
         )
     }.stateIn(
         scope = viewModelScope,
@@ -237,7 +240,8 @@ class Phase42SupremeAiCeoViewModel(
                     globalGrowthProfile = globalGrowthDeferred.await(),
                     mission69GenuineFilm = genuineFilmDeferred.await(),
                     companyOsHealth = companyOsDeferred.await(),
-                    allInOneOrchestrator = runCatching { engine.inspectAllInOneOrchestratorStatus() }.getOrNull()
+                    allInOneOrchestrator = runCatching { engine.inspectAllInOneOrchestratorStatus() }.getOrNull(),
+                    gmailOAuthStatus = engine.inspectGmailOAuthStatus()
                 )
             }
         }
@@ -952,9 +956,41 @@ class Phase42SupremeAiCeoViewModel(
                 hindi = res.messageHindi,
                 english = res.messageEnglish,
                 allInOneOrchestrator = res.data ?: transientState.value.allInOneOrchestrator,
-                companyOsHealth = companyOsSnap ?: transientState.value.companyOsHealth
+                companyOsHealth = companyOsSnap ?: transientState.value.companyOsHealth,
+                gmailOAuthStatus = engine.inspectGmailOAuthStatus()
             )
         }
+    }
+
+    fun onGmailAuthorizationResolved(snapshot: GmailOAuthStateSnapshot, messageHindi: String, messageEnglish: String) {
+        transientState.value = transientState.value.copy(
+            isBusy = false,
+            gmailOAuthStatus = snapshot,
+            hindi = messageHindi,
+            english = messageEnglish
+        )
+    }
+
+    fun sendOwnerProgressReportEmailNow() {
+        viewModelScope.launch {
+            transientState.value = transientState.value.copy(isBusy = true)
+            val res = engine.sendOwnerProgressReportEmail(transientState.value.allInOneOrchestrator)
+            transientState.value = transientState.value.copy(
+                isBusy = false,
+                hindi = res.messageHindi,
+                english = res.messageEnglish,
+                gmailOAuthStatus = res.data ?: engine.inspectGmailOAuthStatus()
+            )
+        }
+    }
+
+    fun disconnectGmailOAuthSession(role: StudioAccountRole? = null) {
+        val res = engine.disconnectGmailOAuthSession(role)
+        transientState.value = transientState.value.copy(
+            hindi = res.messageHindi,
+            english = res.messageEnglish,
+            gmailOAuthStatus = res.data ?: engine.inspectGmailOAuthStatus()
+        )
     }
 
     fun runMission69AcceptanceNow() {

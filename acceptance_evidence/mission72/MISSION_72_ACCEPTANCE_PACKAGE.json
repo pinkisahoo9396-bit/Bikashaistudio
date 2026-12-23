@@ -1,7 +1,7 @@
 {
   "schema_version": "mission72_real_android_installation_acceptance_v1",
-  "generated_at_utc": "2026-12-21T07:25:30Z",
-  "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
+  "generated_at_utc": "2026-12-23T09:38:53Z",
+  "project": "BIKASH AI STUDIO \u2013 ADYA SUPREME CINEMA ENGINE",
   "owner": "Bikash Kumar Naik (pinkisahoo9396@gmail.com)",
   "package_name": "com.aistudio.bikashcinema.kmp",
   "test_package_name": "com.aistudio.bikashcinema.kmp.test",
@@ -10,8 +10,8 @@
   "downloadable_artifacts": {
     "app_apk_staged_path": "acceptance_evidence/mission72/BikashAIStudio-debug.apk",
     "app_apk_source_path": "app/build/outputs/apk/debug/app-debug.apk",
-    "app_apk_size_bytes": 53903705,
-    "app_apk_sha256": "58dc7c51b0eab362d048ec491262618b1cc3685fcd47095f17d20d34031b9057",
+    "app_apk_size_bytes": 54005504,
+    "app_apk_sha256": "057c6b2a0126290466a9435118ded4e2db84720bdd421446cc9391a4165002f8",
     "test_apk_staged_path": "acceptance_evidence/mission72/BikashAIStudio-debug-androidTest.apk",
     "test_apk_source_path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
     "test_apk_size_bytes": 961478,
@@ -47,9 +47,15 @@
     "live_google_sign_in_tested_on_device": false
   },
   "preservation": {
-    "modules": [":app", ":core-database", ":core-engines", ":core-production", ":feature-enterprise"],
+    "modules": [
+      ":app",
+      ":core-database",
+      ":core-engines",
+      ":core-production",
+      ":feature-enterprise"
+    ],
     "room_database_version": 40,
-    "unit_test_files_count": 153,
+    "unit_test_files_count": 158,
     "android_test_files_count": 2,
     "zero_cost_cap_inr": 0.0,
     "actual_cost_inr": 0.0
@@ -66,5 +72,30 @@
     "Google Sign-In and Firestore access cannot be verified until tested on a real device (and if rebuilt with a different debug keystore on another machine or CI, register that keystore's SHA-1 in Firebase Console).",
     "Firebase Test Lab cloud execution requires owner-configured GitHub OIDC + GCP Workload Identity Federation secrets and Spark free-tier verification (billingEnabled == false).",
     "Release keystore (my-upload-key.jks) is absent (only needed later for Google Play release uploads, not for debug device testing)."
-  ]
+  ],
+  "gmail_oauth_integration": {
+    "status": "DUAL_ACCOUNT_OAUTH_CONFIGURED_ON_DEVICE_CONSENT_PENDING",
+    "project_id": "gen-lang-client-0423243904",
+    "owner_account": "pinkisahoo9396@gmail.com",
+    "partnership_account": "partnership.bikashaistudio@gmail.com",
+    "session_isolation": "SEPARATE_IN_MEMORY_OWNER_AND_PARTNERSHIP_SESSIONS",
+    "scopes": [
+      "https://www.googleapis.com/auth/gmail.send",
+      "https://www.googleapis.com/auth/userinfo.email"
+    ],
+    "token_storage": "IN_MEMORY_ONLY_NO_DISK_PERSISTENCE",
+    "binding_contract_policy_guard": "BLOCKED_POLICY_BEFORE_SESSION_CHECK",
+    "unit_tests_passed": "28/28 targeted Android/Robolectric (AuthorizedGmailService 7/7, AuthorizedAutonomousOps 3/3, AllInOneOrchestrator 3/3, Mission69 15/15) + 46/46 Python Tier-2/ZeroGPU/OTT/Router",
+    "live_send_tested_on_device": false,
+    "independent_per_role_disconnect": true
+  },
+  "cloud_ci_billing_guards": {
+    "workflows_hardened_with_oidc_wif_and_strict_billing_check": [
+      ".github/workflows/phase54-autonomous-multi-device-qa.yml",
+      ".github/workflows/phase55-supreme-mayavi-qa-ecosystem.yml",
+      ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+      ".github/workflows/zero-cost-resource-rotation-mission69.yml"
+    ],
+    "billing_enabled_live_status": "UNKNOWN_NO_GCP_AUTH_HARD_STOPPED"
+  }
 }

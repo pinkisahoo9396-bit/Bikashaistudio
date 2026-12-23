@@ -23,6 +23,7 @@ on:
 permissions:
   contents: read
   actions: read
+  id-token: write
 
 concurrency:
   group: phase55-supreme-mayavi-qa-${{ github.ref }}
@@ -436,12 +437,16 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # JOB 4: Firebase Test Lab Cloud Physical Device (Spark Free Tier Only — ₹0)
+  # Zero paid spend: prefers keyless GitHub OIDC/WIF, hard-stops unless billingEnabled == false
   # ---------------------------------------------------------------------------
   phase55-firebase-test-lab-free-tier:
     name: Firebase Test Lab Cloud Physical Device (Spark Free Quota ₹0)
     needs: phase55-supreme-regression-security-apk
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_firebase_test_lab_free_tier == true }}
 
     steps:
@@ -451,22 +456,39 @@ jobs:
           name: bikash-ai-studio-phase55-debug-apk
           path: apk-artifact
 
-      - name: Check Authorized GCP_SA_KEY Secret
+      - name: Detect Authorized GCP Auth Mode (OIDC/WIF Preferred)
         id: ftl_secret
         env:
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
         run: |
-          if [ -z "$GCP_SA_KEY" ]; then
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::OWNER_SETUP_REQUIRED — GCP_SA_KEY secret missing. Add secret to run Spark free-tier Firebase Test Lab physical device Robo tests (5 physical + 10 virtual/day, ₹0)."
-          else
+          if [ -n "$GCP_WORKLOAD_IDENTITY_PROVIDER" ] && [ -n "$GCP_SERVICE_ACCOUNT" ]; then
+            echo "mode=WIF_OIDC" >> "$GITHUB_OUTPUT"
             echo "configured=true" >> "$GITHUB_OUTPUT"
             echo "project_id=${FIREBASE_PROJECT_ID:-gen-lang-client-0423243904}" >> "$GITHUB_OUTPUT"
+            echo "Using preferred keyless GitHub OIDC + GCP Workload Identity Federation."
+          elif [ -n "$GCP_SA_KEY" ]; then
+            echo "mode=SA_KEY" >> "$GITHUB_OUTPUT"
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "project_id=${FIREBASE_PROJECT_ID:-gen-lang-client-0423243904}" >> "$GITHUB_OUTPUT"
+            echo "Using fallback GCP_SA_KEY secret."
+          else
+            echo "mode=NONE" >> "$GITHUB_OUTPUT"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::OWNER_SETUP_REQUIRED — Configure GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT (preferred) or GCP_SA_KEY for Spark free-tier Firebase Test Lab physical device Robo tests (5 physical + 10 virtual/day, ₹0.00)."
           fi
 
-      - name: Authenticate Google Cloud CLI
-        if: ${{ steps.ftl_secret.outputs.configured == 'true' }}
+      - name: Authenticate via GitHub OIDC + GCP Workload Identity Federation (Preferred)
+        if: ${{ steps.ftl_secret.outputs.mode == 'WIF_OIDC' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Authenticate via Fallback GCP_SA_KEY (Only if WIF/OIDC Not Configured)
+        if: ${{ steps.ftl_secret.outputs.mode == 'SA_KEY' }}
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
@@ -475,11 +497,19 @@ jobs:
         if: ${{ steps.ftl_secret.outputs.configured == 'true' }}
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Run Firebase Test Lab Robo Test on Real Physical Device (Spark Free Quota)
+      - name: Enforce ZERO_COST_CAP (Hard-Stop Unless billingEnabled == false) and Run FTL
         if: ${{ steps.ftl_secret.outputs.configured == 'true' }}
         run: |
+          set -euo pipefail
+          PROJECT_ID="${{ steps.ftl_secret.outputs.project_id }}"
+          BILLING_INFO=$(gcloud billing projects describe "$PROJECT_ID" --format="value(billingEnabled)" 2>/dev/null || echo "UNKNOWN")
+          echo "billingEnabled=$BILLING_INFO"
+          if [ "$BILLING_INFO" != "False" ] && [ "$BILLING_INFO" != "false" ]; then
+            echo "::error::HARD STOP: billingEnabled=$BILLING_INFO (paid billing enabled or cost uncertain) on $PROJECT_ID. Refusing dispatch to guarantee ZERO_COST_CAP = ₹0.00!"
+            exit 1
+          fi
           gcloud firebase test android run \
-            --project="${{ steps.ftl_secret.outputs.project_id }}" \
+            --project="$PROJECT_ID" \
             --type=robo \
             --app=apk-artifact/app-debug.apk \
             --device=model=redfin,version=30,locale=en,orientation=portrait \

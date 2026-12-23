@@ -23,7 +23,10 @@ object CinemaRouteMapper {
             "PHASE25_MOVIE_ORCHESTRATOR", "phase25_movie_orchestrator", "ONE_CLICK_ORCHESTRATOR" -> AppScreen.PHASE25_MOVIE_ORCHESTRATOR
             "EMPIRE_OS" -> AppScreen.EMPIRE_OS
             "CHARACTER_DNA", "character_consistency_hub" -> AppScreen.CHARACTER_CONSISTENCY_HUB
-            "VISUAL_STUDIO", "visual_production_studio" -> AppScreen.VISUAL_PRODUCTION_STUDIO
+            "VISUAL_STUDIO", "visual_production_studio", "CINEMATOGRAPHY", "CINEMATOGRAPHY_STUDIO" -> AppScreen.VISUAL_PRODUCTION_STUDIO
+            "STORYBOARD", "STORYBOARD_STUDIO", "storyboard_studio" -> AppScreen.STORYBOARD_STUDIO
+            "AI_DIRECTOR_CONSOLE", "DIRECTOR_CONSOLE", "ai_director_console" -> AppScreen.AI_DIRECTOR_CONSOLE
+            "SCRIPT_TO_CINEMA", "JSON_PROMPT_ENGINE", "script_to_cinema" -> AppScreen.SCRIPT_TO_CINEMA
             "IMAGE_STUDIO" -> AppScreen.IMAGE_STUDIO
             "VIDEO_ENGINE", "phase23_video_engine" -> AppScreen.PHASE23_VIDEO_ENGINE
             "AUDIO_ENGINE", "phase24_audio_engine" -> AppScreen.PHASE24_AUDIO_ENGINE

@@ -2074,6 +2074,36 @@ class Phase42SupremeAiCeoEngine(
         )
     }
 
+    fun inspectGmailOAuthStatus(): GmailOAuthStateSnapshot =
+        AuthorizedGmailService.currentSnapshot()
+
+    suspend fun sendOwnerProgressReportEmail(
+        report: AllInOneOrchestratorReport? = inspectAllInOneOrchestratorStatus()
+    ): SupremeCeoActionResult<GmailOAuthStateSnapshot> {
+        val res = AuthorizedGmailService.sendOwnerProgressReport(report)
+        return SupremeCeoActionResult(
+            success = res.sent,
+            data = AuthorizedGmailService.currentSnapshot(),
+            messageHindi = res.messageHindi,
+            messageEnglish = res.messageEnglish
+        )
+    }
+
+    fun disconnectGmailOAuthSession(role: StudioAccountRole? = null): SupremeCeoActionResult<GmailOAuthStateSnapshot> {
+        val snap = AuthorizedGmailService.disconnectSession(role)
+        val enMsg = when (role) {
+            StudioAccountRole.OWNER -> "Owner Gmail OAuth session cleared from memory."
+            StudioAccountRole.PARTNERSHIP -> "Partnership Gmail OAuth session cleared from memory."
+            null -> "All Gmail OAuth sessions cleared from memory."
+        }
+        return SupremeCeoActionResult(
+            success = true,
+            data = snap,
+            messageHindi = snap.statusMessageHindi,
+            messageEnglish = enMsg
+        )
+    }
+
     suspend fun inspectMission69GenuineFilm(): Mission69GenuineFilmState? {
         val importer = mission69FilmImporter ?: return null
         return importer.inspectCurrentState()

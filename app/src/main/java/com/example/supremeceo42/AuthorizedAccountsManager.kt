@@ -67,22 +67,34 @@ object AuthorizedAccountsManager {
             }
         }.getOrNull()
 
+        val gmailSnap = AuthorizedGmailService.currentSnapshot()
+        val ownerGmailReady = AuthorizedGmailService.isOwnerSessionAuthorized()
+        val partnerGmailReady = AuthorizedGmailService.isPartnershipSessionAuthorized()
+
         val ownerStatus = when {
+            ownerGmailReady -> AccountConnectionStatus(
+                role = StudioAccountRole.OWNER,
+                expectedEmail = OWNER_EMAIL,
+                activeEmail = gmailSnap.authorizedEmail,
+                status = "CONNECTED_GMAIL_OAUTH",
+                permissionsSummary = "Approvals, verified Gmail owner progress reports, security & release gates",
+                detailHindi = "मालिक का Google खाता और Gmail OAuth अनुमति सक्रिय है।"
+            )
             currentFirebaseEmail == null -> AccountConnectionStatus(
                 role = StudioAccountRole.OWNER,
                 expectedEmail = OWNER_EMAIL,
                 activeEmail = null,
                 status = "NOT_CONNECTED",
                 permissionsSummary = "Approvals, owner progress reports, security & release gates",
-                detailHindi = "Google OAuth साइन-इन लंबित है (कोई नकली लॉगिन नहीं)।"
+                detailHindi = "Google OAuth साइन-इन और Gmail अनुमति लंबित है (कोई नकली लॉगिन नहीं)।"
             )
             currentFirebaseEmail.equals(OWNER_EMAIL, ignoreCase = true) -> AccountConnectionStatus(
                 role = StudioAccountRole.OWNER,
                 expectedEmail = OWNER_EMAIL,
                 activeEmail = currentFirebaseEmail,
                 status = "CONNECTED_OAUTH",
-                permissionsSummary = "Approvals, owner progress reports, security & release gates",
-                detailHindi = "मालिक का Google खाता सत्यापित रूप से जुड़ा है।"
+                permissionsSummary = "Approvals, security & release gates (Gmail send consent pending)",
+                detailHindi = "मालिक का Google खाता जुड़ा है। रिपोर्ट भेजने के लिए 'Gmail जोड़ें (OAuth)' पूरा करें।"
             )
             else -> AccountConnectionStatus(
                 role = StudioAccountRole.OWNER,
@@ -100,6 +112,14 @@ object AuthorizedAccountsManager {
         val backendUrl = pConfig?.trustedEmailBackendUrl.orEmpty()
 
         val partnershipStatus = when {
+            partnerGmailReady -> AccountConnectionStatus(
+                role = StudioAccountRole.PARTNERSHIP,
+                expectedEmail = PARTNERSHIP_EMAIL,
+                activeEmail = gmailSnap.partnershipAuthorizedEmail ?: PARTNERSHIP_EMAIL,
+                status = "CONNECTED_GMAIL_OAUTH",
+                permissionsSummary = "Business outreach & follow-ups (binding/financial blocked without owner approval)",
+                detailHindi = "पार्टनरशिप Gmail OAuth सक्रिय है (अनुबंध/भुगतान के लिए मालिक स्वीकृति अनिवार्य)।"
+            )
             pConfig == null -> AccountConnectionStatus(
                 role = StudioAccountRole.PARTNERSHIP,
                 expectedEmail = PARTNERSHIP_EMAIL,
@@ -185,10 +205,7 @@ object AuthorizedAccountsManager {
             return EmailDispatchDecision(true, false, senderEmail, "Authorized owner progress report.")
         }
 
-        // Partnership role checks
-        if (!partnershipOAuthConnected) {
-            return EmailDispatchDecision(false, false, senderEmail, "Partnership Gmail OAuth is not connected.")
-        }
+        // Partnership role checks: enforce owner approval policy BEFORE session check
         val combined = "${subject.lowercase()} ${body.lowercase()}"
         val containsBindingTerm = isExplicitlyBindingOrFinancial || BINDING_KEYWORDS.any { combined.contains(it) }
         if (containsBindingTerm && !ownerApproved) {
@@ -198,6 +215,9 @@ object AuthorizedAccountsManager {
                 senderAccount = senderEmail,
                 reason = "Contracts, financial commitments, and legally binding messages require explicit owner approval."
             )
+        }
+        if (!partnershipOAuthConnected) {
+            return EmailDispatchDecision(false, false, senderEmail, "Partnership Gmail OAuth is not connected.")
         }
         return EmailDispatchDecision(true, false, senderEmail, "Authorized non-binding partnership correspondence.")
     }

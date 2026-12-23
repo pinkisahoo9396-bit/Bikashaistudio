@@ -47,16 +47,14 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y ffmpeg
 
+      - name: Rebuild HF ZeroGPU Space Bundle Zip
+        run: |
+          python3 tier2-cloud-worker/deploy/build_hf_zerogpu_bundle.py
+
       - name: Run Tier-2 & ZeroGPU unit tests
         working-directory: tier2-cloud-worker
         run: |
-          PYTHONPATH=. python3 -m unittest \
-            tests/test_mission69_acceptance.py \
-            tests/test_mission69_auto_activator.py \
-            tests/test_ott_streaming.py \
-            tests/test_tier2_worker.py \
-            tests/test_tier311_setup_preflight.py \
-            tests/test_tier325_zerogpu_bundle_and_video.py -v
+          PYTHONPATH=. python3 -m unittest discover -s tests -v
 
       - name: Run Autonomous Mission 69 Activator (secrets injected only from GitHub Secrets)
         env:

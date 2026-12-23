@@ -64,7 +64,7 @@ fun AuthScreen(viewModel: CinemaStudioViewModel) {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Google Credential Manager & Cloud Firestore Isolation",
+                    text = "Google OAuth Sign-Up & Sign-In • साइन-अप व साइन-इन",
                     color = TextSecondary,
                     fontSize = 11.sp
                 )
@@ -154,7 +154,7 @@ fun AuthScreen(viewModel: CinemaStudioViewModel) {
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "Sign in with Google to synchronize movie projects, script drafts, assets, and credit ledgers under your private Firestore user scope (/users/{uid}).",
+                        text = "Sign up (new account) or sign in with your Google account via secure OAuth. No passwords or OTPs are ever asked in this app. Your data stays isolated under /users/{uid}.",
                         color = TextSecondary,
                         fontSize = 12.sp
                     )
@@ -182,7 +182,7 @@ fun AuthScreen(viewModel: CinemaStudioViewModel) {
                         } else {
                             Icon(Icons.Default.AccountCircle, contentDescription = null, tint = StudioBackground, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Sign In with Google", color = StudioBackground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Continue with Google (Sign Up / Sign In)", color = StudioBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 

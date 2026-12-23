@@ -580,6 +580,9 @@ jobs:
     needs: build-apk-and-security
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_firebase_test_lab_free_tier == true && inputs.confirm_spark_zero_cost_quota == true }}
 
     steps:
@@ -611,20 +614,36 @@ jobs:
           echo "$EMBEDDED_MP4_SHA" > qa57-ftl/embedded-mp4-sha256.txt
           echo "PASS: Verified embedded genuine Mission 69 MP4 SHA-256 inside APK artifact."
 
-      - name: Verify Authorized GCP_SA_KEY Secret
+      - name: Detect Authorized GCP Auth Mode (OIDC/WIF Preferred)
         id: auth_check
         env:
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
         run: |
-          if [ -z "$GCP_SA_KEY" ]; then
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::OWNER_SETUP_REQUIRED — Configure GCP_SA_KEY to run Spark free-tier physical device tests (5/day, ₹0.00)."
-          else
+          if [ -n "$GCP_WORKLOAD_IDENTITY_PROVIDER" ] && [ -n "$GCP_SERVICE_ACCOUNT" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "mode=WIF_OIDC" >> "$GITHUB_OUTPUT"
+            echo "Using preferred keyless GitHub OIDC + GCP Workload Identity Federation."
+          elif [ -n "$GCP_SA_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "mode=SERVICE_ACCOUNT_KEY" >> "$GITHUB_OUTPUT"
+            echo "Using fallback GCP_SA_KEY secret."
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "mode=NONE" >> "$GITHUB_OUTPUT"
+            echo "::warning::OWNER_SETUP_REQUIRED — Configure GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT (preferred) or GCP_SA_KEY for Spark free-tier physical device tests (5/day, ₹0.00)."
           fi
 
-      - name: Authenticate & Run Physical Device Robo Test
-        if: ${{ steps.auth_check.outputs.configured == 'true' }}
+      - name: Authenticate via GitHub OIDC + GCP Workload Identity Federation (Preferred)
+        if: ${{ steps.auth_check.outputs.mode == 'WIF_OIDC' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Authenticate via Fallback GCP_SA_KEY (Only if WIF/OIDC Not Configured)
+        if: ${{ steps.auth_check.outputs.mode == 'SERVICE_ACCOUNT_KEY' }}
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
@@ -640,10 +659,9 @@ jobs:
           set -euo pipefail
           PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}"
           mkdir -p qa57-ftl
-          # Minimal least-privilege IAM required for GCP_SA_KEY:
+          # Minimal least-privilege IAM required for GCP Service Account:
           #   1. roles/cloudtestservice.testAdmin (Firebase Test Lab execution)
           #   2. roles/storage.objectAdmin scoped strictly to the Test Lab results bucket
-          # Never share or commit JSON keys; store strictly in GitHub Repository Secrets.
           ENABLED_APIS=$(gcloud services list --project="$PROJECT_ID" --enabled --format="value(config.name)" 2>qa57-ftl/api-check-stderr.txt || true)
           echo "$ENABLED_APIS" > qa57-ftl/enabled-apis.txt
           if ! echo "$ENABLED_APIS" | grep -q "^testing.googleapis.com$"; then
@@ -656,8 +674,8 @@ jobs:
           fi
           BILLING_INFO=$(gcloud billing projects describe "$PROJECT_ID" --format="value(billingEnabled)" 2>qa57-ftl/billing-check-stderr.txt || echo "UNKNOWN")
           echo "billingEnabled=$BILLING_INFO" > qa57-ftl/zero-cost-guard.txt
-          if [ "$BILLING_INFO" = "True" ]; then
-            echo "::error::Paid billingEnabled=True detected on $PROJECT_ID. Refusing dispatch to guarantee ZERO_COST_CAP = ₹0.00!"
+          if [ "$BILLING_INFO" != "False" ] && [ "$BILLING_INFO" != "false" ]; then
+            echo "::error::HARD STOP: billingEnabled=$BILLING_INFO (paid billing enabled or cost uncertain) on $PROJECT_ID. Refusing dispatch to guarantee ZERO_COST_CAP = ₹0.00!"
             exit 1
           fi
           gcloud firebase test android models list --project="$PROJECT_ID" --filter="make=Google AND form=PHYSICAL" > qa57-ftl/available-physical-models.txt

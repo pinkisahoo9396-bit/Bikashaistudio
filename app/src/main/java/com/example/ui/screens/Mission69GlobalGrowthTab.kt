@@ -49,7 +49,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.supremeceo42.AllInOneOrchestratorReport
 import com.example.supremeceo42.AutonomousCompanyOsSnapshot
+import com.example.supremeceo42.AuthorizedGmailService
 import com.example.supremeceo42.CompanyGlobalGrowthProfileSnapshot
+import com.example.supremeceo42.GmailOAuthStateSnapshot
 import com.example.supremeceo42.InternationalMarketRegionSummary
 import com.example.supremeceo42.Mission69AcceptanceSnapshot
 import com.example.supremeceo42.Mission69CanonicalStatus
@@ -75,7 +77,12 @@ fun Mission69GlobalGrowthTab(
     onFilmPlaybackEvent: (String) -> Unit = {},
     companyOsHealth: AutonomousCompanyOsSnapshot? = null,
     allInOneStatus: AllInOneOrchestratorReport? = null,
-    onRunAllInOne: () -> Unit = {}
+    onRunAllInOne: () -> Unit = {},
+    gmailOAuthStatus: GmailOAuthStateSnapshot = AuthorizedGmailService.currentSnapshot(),
+    onGmailResolved: (GmailOAuthStateSnapshot, String, String) -> Unit = { _, _, _ -> },
+    onSendOwnerReportEmail: () -> Unit = {},
+    onDisconnectGmail: () -> Unit = {},
+    onDisconnectGmailRole: (com.example.supremeceo42.StudioAccountRole?) -> Unit = { _ -> onDisconnectGmail() }
 ) {
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
@@ -100,17 +107,47 @@ fun Mission69GlobalGrowthTab(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                FlowRow(
+                Column(
                     modifier = Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    QuickRouteButton("ग्लोबल प्रीमियर", "GLOBAL_PREMIERE", "m69_route_global_premiere", onOpenRoute)
-                    QuickRouteButton("मार्केटिंग व आय", "MARKETING_REVENUE", "m69_route_marketing", onOpenRoute)
-                    QuickRouteButton("ट्रेज़री M68", "TREASURY_M68", "m69_route_treasury", onOpenRoute)
-                    QuickRouteButton("Empire OS", "EMPIRE_OS", "m69_route_empire_os", onOpenRoute)
-                    QuickRouteButton("PaAbXstreem OTT", "PAABXSTREEM_OTT", "m69_route_paabxstreem", onOpenRoute)
-                    QuickRouteButton("ग्लोबल पार्टनरशिप", "GLOBAL_PARTNERSHIPS", "m69_route_partnerships", onOpenRoute)
+                    Text(
+                        text = "ग्लोबल रिलीज़ व कंट्रोल हब",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        QuickRouteButton("ग्लोबल प्रीमियर", "GLOBAL_PREMIERE", "m69_route_global_premiere", onOpenRoute)
+                        QuickRouteButton("मार्केटिंग व आय", "MARKETING_REVENUE", "m69_route_marketing", onOpenRoute)
+                        QuickRouteButton("ट्रेज़री M68", "TREASURY_M68", "m69_route_treasury", onOpenRoute)
+                        QuickRouteButton("Empire OS", "EMPIRE_OS", "m69_route_empire_os", onOpenRoute)
+                        QuickRouteButton("PaAbXstreem OTT", "PAABXSTREEM_OTT", "m69_route_paabxstreem", onOpenRoute)
+                        QuickRouteButton("ग्लोबल पार्टनरशिप", "GLOBAL_PARTNERSHIPS", "m69_route_partnerships", onOpenRoute)
+                    }
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+                    Text(
+                        text = "वर्ल्ड-क्लास सिनेमा क्रू • लॉन्ग-ड्यूरेशन सीरियल व JSON इंजन",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        QuickRouteButton("डायरेक्टर कंसोल", "AI_DIRECTOR_CONSOLE", "m69_route_director", onOpenRoute)
+                        QuickRouteButton("कैमरामैन / सिनेमेटोग्राफी", "CINEMATOGRAPHY", "m69_route_cinematography", onOpenRoute)
+                        QuickRouteButton("स्टोरीबोर्ड", "STORYBOARD", "m69_route_storyboard", onOpenRoute)
+                        QuickRouteButton("VFX कंट्रोल रूम", "VFX_ROOM", "m69_route_vfx", onOpenRoute)
+                        QuickRouteButton("म्यूजिक व साउंड", "MUSIC_STUDIO", "m69_route_music", onOpenRoute)
+                        QuickRouteButton("JSON स्क्रिप्ट इंजन", "SCRIPT_TO_CINEMA", "m69_route_script_json", onOpenRoute)
+                        QuickRouteButton("AI सीरियल / सीरीज़", "SERIAL_TV_NETWORK", "m69_route_serial_tv", onOpenRoute)
+                        QuickRouteButton("वन-क्लिक मूवी (20-Step)", "PHASE25_MOVIE_ORCHESTRATOR", "m69_route_one_click_movie", onOpenRoute)
+                    }
                 }
             }
         }
@@ -147,7 +184,12 @@ fun Mission69GlobalGrowthTab(
                 isBusy = isBusy,
                 onRefresh = onRefreshAll,
                 allInOneStatus = allInOneStatus,
-                onRunAllInOne = onRunAllInOne
+                onRunAllInOne = onRunAllInOne,
+                gmailOAuthStatus = gmailOAuthStatus,
+                onGmailResolved = onGmailResolved,
+                onSendOwnerReportEmail = onSendOwnerReportEmail,
+                onDisconnectGmail = onDisconnectGmail,
+                onDisconnectGmailRole = onDisconnectGmailRole
             )
         }
 

@@ -437,7 +437,12 @@ private fun Ceo42TabHostContent(
                 onFilmPlaybackEvent = { event -> viewModel.onMission69PlaybackEvent(event) },
                 companyOsHealth = uiState.companyOsHealth,
                 allInOneStatus = uiState.allInOneOrchestrator,
-                onRunAllInOne = { viewModel.runAllInOneAutonomousCycleNow() }
+                onRunAllInOne = { viewModel.runAllInOneAutonomousCycleNow() },
+                gmailOAuthStatus = uiState.gmailOAuthStatus,
+                onGmailResolved = { snap, hi, en -> viewModel.onGmailAuthorizationResolved(snap, hi, en) },
+                onSendOwnerReportEmail = { viewModel.sendOwnerProgressReportEmailNow() },
+                onDisconnectGmail = { viewModel.disconnectGmailOAuthSession(null) },
+                onDisconnectGmailRole = { role -> viewModel.disconnectGmailOAuthSession(role) }
             )
         }
     }
