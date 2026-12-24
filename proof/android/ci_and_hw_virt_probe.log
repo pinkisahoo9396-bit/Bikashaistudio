@@ -1,0 +1,23 @@
+=== CHECKING SDKMANAGER / EMULATOR INSTALLABILITY (DRY CHECK) ===
+total 44
+drwxr-xr-x 1 appuser appuser    0 Dec 11 23:13 .
+drwxr-xr-x 1 appuser appuser    0 Dec 11 23:13 ..
+-rwxr-xr-x 1 appuser appuser 5321 Jan  1  2010 apkanalyzer
+-rwxr-xr-x 1 appuser appuser 5312 Jan  1  2010 avdmanager
+-rwxr-xr-x 1 appuser appuser 5280 Jan  1  2010 lint
+-rwxr-xr-x 1 appuser appuser 5253 Jan  1  2010 profgen
+-rwxr-xr-x 1 appuser appuser 5308 Jan  1  2010 resourceshrinker
+-rwxr-xr-x 1 appuser appuser 5253 Jan  1  2010 retrace
+-rwxr-xr-x 1 appuser appuser 5309 Jan  1  2010 screenshot2
+-rwxr-xr-x 1 appuser appuser 5319 Jan  1  2010 sdkmanager
+=== CHECKING CPU VIRT FLAGS ===
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm rdt_a avx512f avx512dq rdseed adx smap clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid cldemote movdiri movdir64b fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt avx512_fp16 flush_l1d arch_capabilities
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm rdt_a avx512f avx512dq rdseed adx smap clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid cldemote movdiri movdir64b fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt avx512_fp16 flush_l1d arch_capabilities
+=== CHECKING RAM / DISK ===
+               total        used        free      shared  buff/cache   available
+Mem:            12Gi       4.9Gi       4.3Gi       2.4Gi       2.8Gi       4.3Gi
+Swap:             0B          0B          0B
+Filesystem      Size  Used Avail Use% Mounted on
+none            504G  2.4G  502G   1% /
+=== FIREBASE LOGIN CHECK ===
+⚠  No authorized accounts, run "firebase login"

@@ -1,0 +1,45 @@
+{
+  "mission": "MISSION_REAL_ANDROID_FILM_PLAYBACK",
+  "core_principle": "NO EVIDENCE = NO SUCCESS CLAIM. Zero fake testing, zero simulated device results, zero false LIVE_VERIFIED claims.",
+  "generated_at": "2026-12-24T09:41:33Z",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "paid_services_activated": false,
+  "preserved_systems": [
+    "Modules 1-69",
+    "Room Database v40",
+    "Firebase gen-lang-client-0423243904"
+  ],
+  "verified_apk_pair_matching_signer": {
+    "signer_sha1": "1778494f45ae8e93f97bca1ccefb6c1184b5e0c2",
+    "app_apk_path": "proof/builds/preserved_gradle_app-debug.apk",
+    "app_apk_bytes": 51435039,
+    "app_apk_sha256": "525b4ad2675c53896d979595396e330806947f2321b9705580c62b9643d1cb56",
+    "embedded_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "android_test_apk_path": "proof/builds/preserved_gradle_app-debug-androidTest.apk",
+    "android_test_apk_sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+    "excluded_stale_apk": ".build-outputs/app-debug.apk (omits assets/mission69/)"
+  },
+  "ready_zero_cost_ci_workflows": [
+    ".github/workflows/zero-cost-resource-rotation-mission69.yml (runs Mission69GenuineFilmInstrumentedTest on FTL Spark <=5 phys/day with strict billingEnabled==false guard)",
+    ".github/workflows/phase57-supreme-cloud-android-lab.yml (reactivecircus/android-emulator-runner@v2 KVM emulator)",
+    ".github/workflows/phase54-autonomous-multi-device-qa.yml (reactivecircus/android-emulator-runner@v2)",
+    ".github/workflows/phase55-supreme-mayavi-qa-ecosystem.yml (reactivecircus/android-emulator-runner@v2)"
+  ],
+  "final_acceptance": {
+    "REAL_APK_INSTALLATION": "BLOCKED",
+    "REAL_MP4_PLAYBACK": "BLOCKED",
+    "REAL_AUDIO_TEST": "BLOCKED",
+    "REAL_GALLERY_EXPORT": "BLOCKED",
+    "INDEPENDENT_REOPEN": "BLOCKED",
+    "GENUINE_EVIDENCE_CONTAINER_APK_PAIR_AND_MP4_HASH": "AVAILABLE",
+    "MISSION_69_LIVE_VERIFIED": false,
+    "LIVE_VERIFIED_COUNT": 0
+  },
+  "exact_remaining_blockers": [
+    "No ADB devices, no emulator binary, and no /dev/kvm exist in this cloud build container",
+    "Container has NO_GIT_REMOTE and firebase login:list reports 'No authorized accounts' — agent cannot push or dispatch GitHub Actions KVM emulator or Firebase Test Lab Spark directly",
+    "Owner must push/trigger .github/workflows/zero-cost-resource-rotation-mission69.yml (or phase57 KVM workflow) on github.com/pinkisahoo9396-bit/Bikashaistudio, or install proof/builds/preserved_gradle_app-debug.apk on a physical Android device / Appetize.io free tier"
+  ]
+}

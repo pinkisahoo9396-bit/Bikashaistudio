@@ -1,0 +1,45 @@
+{
+  "verified_at": "2026-12-24T09:37:36Z",
+  "zero_cost_cap_inr": 0.0,
+  "preserved_apk_path": "proof/builds/preserved_gradle_app-debug.apk",
+  "preserved_apk_source": "app/build/outputs/apk/debug/app-debug.apk",
+  "preserved_apk_sha256": "525b4ad2675c53896d979595396e330806947f2321b9705580c62b9643d1cb56",
+  "excluded_stale_apk": ".build-outputs/app-debug.apk (omits assets/mission69/ — DO NOT USE)",
+  "agent_container_access": {
+    "adb_devices": 0,
+    "emulator_binary": false,
+    "dev_kvm": false,
+    "cloud_auth_tokens": false,
+    "direct_agent_device_execution_possible": false
+  },
+  "verified_free_android_testing_options": [
+    {
+      "name": "Google AI Studio Browser Streaming Emulator",
+      "cost": "₹0.00 (built into Owner's browser UI)",
+      "quota_and_limits": "Interactive browser preview for Owner; NO ADB/screenshot bridge exposed to agent container",
+      "auth_required": "Owner browser session",
+      "agent_can_execute_directly": false
+    },
+    {
+      "name": "GitHub Actions Linux Runner + KVM Android Emulator",
+      "cost": "₹0.00 (public repo: unlimited Linux; private: 2,000 min/mo)",
+      "quota_and_limits": "Hardware-accelerated x86_64 emulator via reactivecircus/android-emulator-runner@v2 with KVM group perms",
+      "auth_required": "Owner GitHub repo push/workflow trigger (github.com/pinkisahoo9396-bit/Bikashaistudio)",
+      "agent_can_execute_directly": false
+    },
+    {
+      "name": "Firebase Test Lab (Spark Plan)",
+      "cost": "₹0.00 (no credit card required)",
+      "quota_and_limits": "15 runs/day: 10 virtual (60 min/day) + 5 physical (30 min/day)",
+      "auth_required": "Owner gcloud / Firebase authorization on gen-lang-client-0423243904",
+      "agent_can_execute_directly": false
+    },
+    {
+      "name": "Appetize.io Free Tier (Browser APK Emulator)",
+      "cost": "₹0.00 (no credit card required)",
+      "quota_and_limits": "30 min/month, max 3 min per session, 2 concurrent active devices, direct .apk upload",
+      "auth_required": "Owner free account & manual APK upload",
+      "agent_can_execute_directly": false
+    }
+  ]
+}

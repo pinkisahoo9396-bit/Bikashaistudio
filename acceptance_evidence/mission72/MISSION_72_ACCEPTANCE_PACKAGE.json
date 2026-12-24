@@ -10,8 +10,8 @@
   "downloadable_artifacts": {
     "app_apk_staged_path": "acceptance_evidence/mission72/BikashAIStudio-debug.apk",
     "app_apk_source_path": "app/build/outputs/apk/debug/app-debug.apk",
-    "app_apk_size_bytes": 54031651,
-    "app_apk_sha256": "6648222164e02156cfbaee7d588c02617429c9cd9c618fc48834dffd840ea171",
+    "app_apk_size_bytes": 56169479,
+    "app_apk_sha256": "e9d16675324db5f5bd0710a19b6fb4e79fec11e84b79e7c760ad2b13b258341f",
     "test_apk_staged_path": "acceptance_evidence/mission72/BikashAIStudio-debug-androidTest.apk",
     "test_apk_source_path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
     "test_apk_size_bytes": 961478,

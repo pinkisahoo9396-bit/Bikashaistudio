@@ -1,0 +1,215 @@
+{
+  "mission": "SUPREME_AUTONOMOUS_SELF_RESOURCEFUL_AI_SYSTEM",
+  "generated_at": "2026-12-24",
+  "owner": "Bikash Kumar Naik",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "zero_cost_cap_inr": 0.0,
+  "no_paid_billing": true,
+  "no_unauthorized_access": true,
+  "preserved_systems": [
+    "Modules 1-69",
+    "Room Database v40",
+    "Firebase project gen-lang-client-0423243904",
+    "Supreme AI CEO",
+    "Company Brain",
+    "PaAbXstreem",
+    "MISS U TOO X",
+    "ADYA Supreme Cinema Engine",
+    "Supreme Samyam Brain (7 tabs additive)"
+  ],
+  "available_free_resources": [
+    {
+      "id": "res_hf_zerogpu",
+      "name": "Hugging Face ZeroGPU (Gradio SDK)",
+      "category": "FREE_GPU",
+      "quota": "5 min/day free account (2 min unauth); rolling 24h reset; max 2 free Spaces",
+      "limitations": "Requires Gradio 4+ SDK and @spaces.GPU; reserved duration billing",
+      "access_status": "DOCUMENTED_FREE_TIER_OWNER_AUTH_REQUIRED",
+      "verified_live_access": false,
+      "documentation_url": "https://huggingface.co/docs/hub/spaces-zerogpu"
+    },
+    {
+      "id": "res_kaggle_t4",
+      "name": "Kaggle Notebooks (GPU T4 x2)",
+      "category": "FREE_GPU",
+      "quota": "30 hours/week (phone-verified); resets Sat 00:00 UTC",
+      "limitations": "12h max session; 60m idle timeout; batch/interactive only",
+      "access_status": "DOCUMENTED_FREE_TIER_OWNER_AUTH_REQUIRED",
+      "verified_live_access": false,
+      "documentation_url": "https://www.kaggle.com/docs/notebooks"
+    },
+    {
+      "id": "res_colab_t4",
+      "name": "Google Colab Free Tier (T4)",
+      "category": "FREE_GPU",
+      "quota": "Intermittent free NVIDIA T4 (~15 GB VRAM); max 12h session",
+      "limitations": "Dynamic cooldowns & aggressive idle disconnects; no SLA",
+      "access_status": "BEST_EFFORT_LIMITED_QUOTA",
+      "verified_live_access": false,
+      "documentation_url": "https://research.google.com/colaboratory/faq.html"
+    },
+    {
+      "id": "res_firebase_ai_logic",
+      "name": "Firebase AI Logic (Gemini)",
+      "category": "FREE_AI_INFERENCE",
+      "quota": "Configured in app with App Check; zero hardcoded API keys",
+      "limitations": "Live device sign-in and Firebase quota check required",
+      "access_status": "DOCUMENTED_FREE_TIER_OWNER_AUTH_REQUIRED",
+      "verified_live_access": false,
+      "documentation_url": "https://firebase.google.com/docs/ai-logic"
+    },
+    {
+      "id": "res_wan21_13b",
+      "name": "Wan2.1 T2V-1.3B (Apache 2.0)",
+      "category": "OPEN_SOURCE_VIDEO_MODEL",
+      "quota": "~8-16 GB VRAM; fits T4 with offload (480p/720p clips)",
+      "limitations": "14B variant needs 40-80 GB VRAM (not free tier)",
+      "access_status": "BEST_EFFORT_LIMITED_QUOTA",
+      "verified_live_access": false,
+      "documentation_url": "https://github.com/Wan-Video/Wan2.1"
+    },
+    {
+      "id": "res_ltx_video",
+      "name": "LTX-Video (Open-Weights)",
+      "category": "OPEN_SOURCE_VIDEO_MODEL",
+      "quota": "~8-16 GB VRAM base; fast prototyping",
+      "limitations": "Higher resolutions/multi-shot require 24-32 GB+ VRAM",
+      "access_status": "BEST_EFFORT_LIMITED_QUOTA",
+      "verified_live_access": false,
+      "documentation_url": "https://github.com/Lightricks/LTX-Video"
+    },
+    {
+      "id": "res_cogvideox_5b",
+      "name": "CogVideoX-5B (Apache 2.0)",
+      "category": "OPEN_SOURCE_VIDEO_MODEL",
+      "quota": "~16 GB VRAM with 8-bit quantization",
+      "limitations": "Slower per clip than LTX-Video",
+      "access_status": "BEST_EFFORT_LIMITED_QUOTA",
+      "verified_live_access": false,
+      "documentation_url": "https://github.com/THUDM/CogVideoX"
+    },
+    {
+      "id": "res_gh_actions",
+      "name": "GitHub Actions CI/CD",
+      "category": "FREE_CI_CD",
+      "quota": "Public repos: unlimited Linux; Private: 2,000 min/mo ($12 credit)",
+      "limitations": "No free GPU runners",
+      "access_status": "DOCUMENTED_FREE_TIER_OWNER_AUTH_REQUIRED",
+      "verified_live_access": false,
+      "documentation_url": "https://docs.github.com/en/billing/managing-billing-for-github-actions"
+    },
+    {
+      "id": "res_firebase_firestore",
+      "name": "Firebase Firestore (Spark Plan)",
+      "category": "FREE_CLOUD_COMPUTE",
+      "quota": "1 GiB stored, 50k reads/day, 20k writes/day, 10 GiB/mo egress",
+      "limitations": "1 free DB/project; no free backups/PITR",
+      "access_status": "DOCUMENTED_FREE_TIER_OWNER_AUTH_REQUIRED",
+      "verified_live_access": false,
+      "documentation_url": "https://firebase.google.com/docs/firestore/quotas"
+    },
+    {
+      "id": "res_firebase_storage",
+      "name": "Firebase Cloud Storage (Spark)",
+      "category": "FREE_STORAGE",
+      "quota": "5 GB stored, 100 GB/mo egress, 5k uploads/mo (US regions only)",
+      "limitations": "Requires us-central1/us-west1/us-east1 bucket",
+      "access_status": "DOCUMENTED_FREE_TIER_OWNER_AUTH_REQUIRED",
+      "verified_live_access": false,
+      "documentation_url": "https://firebase.google.com/docs/storage/pricing"
+    },
+    {
+      "id": "res_cloudflare_r2",
+      "name": "Cloudflare R2 Object Storage",
+      "category": "FREE_STORAGE",
+      "quota": "10 GB Standard/mo, 1M Class A, 10M Class B, zero egress fee",
+      "limitations": "Payment card required to activate \u2014 BLOCKED under zero-card rule until Owner approves",
+      "access_status": "CARD_REQUIRED_BLOCKED_BY_ZERO_CAP",
+      "requires_payment_card": true,
+      "verified_live_access": false,
+      "documentation_url": "https://developers.cloudflare.com/r2/pricing/"
+    },
+    {
+      "id": "res_local_app_storage",
+      "name": "On-Device App Storage & MediaStore",
+      "category": "FREE_STORAGE",
+      "quota": "Device local storage at \u20b90.00",
+      "limitations": "Local only; not global OTT CDN streaming",
+      "access_status": "AVAILABLE_ON_DEVICE",
+      "verified_live_access": true,
+      "documentation_url": "https://developer.android.com/training/data-storage"
+    },
+    {
+      "id": "res_aistudio_emulator",
+      "name": "AI Studio Streaming Emulator",
+      "category": "FREE_ANDROID_EMULATOR",
+      "quota": "Available in browser UI to Owner",
+      "limitations": "No ADB/screenshot bridge exposed to agent container",
+      "access_status": "DOCUMENTED_FREE_TIER_OWNER_AUTH_REQUIRED",
+      "verified_live_access": false,
+      "documentation_url": "https://developer.android.com/studio/run/emulator"
+    },
+    {
+      "id": "res_ftl_spark",
+      "name": "Firebase Test Lab (Spark Plan)",
+      "category": "FREE_TESTING_SERVICE",
+      "quota": "15 runs/day (10 virtual / 60m + 5 physical / 30m)",
+      "limitations": "Requires Owner authorization; UTC daily reset",
+      "access_status": "DOCUMENTED_FREE_TIER_OWNER_AUTH_REQUIRED",
+      "verified_live_access": false,
+      "documentation_url": "https://firebase.google.com/docs/test-lab"
+    },
+    {
+      "id": "res_ffmpeg_media3",
+      "name": "FFmpeg + Android Media3",
+      "category": "OPEN_SOURCE_EDITING_RENDER",
+      "quota": "Unlimited local editing/playback/MP4 muxing at \u20b90.00",
+      "limitations": "CPU-bound without GPU for heavy VFX",
+      "access_status": "AVAILABLE_ON_DEVICE",
+      "verified_live_access": true,
+      "documentation_url": "https://developer.android.com/media/media3"
+    },
+    {
+      "id": "res_kokoro_whisper",
+      "name": "Kokoro-82M / Piper TTS + Faster-Whisper",
+      "category": "FREE_VOICE_SUBTITLE",
+      "quota": "Open-source Hindi/English TTS & SRT subtitles",
+      "limitations": "Odia packs require manual QA; runs on Colab/Kaggle/PC",
+      "access_status": "BEST_EFFORT_LIMITED_QUOTA",
+      "verified_live_access": false,
+      "documentation_url": "https://github.com/SYSTRAN/faster-whisper"
+    }
+  ],
+  "verified_resource_access": {
+    "on_device_verified_count": 2,
+    "external_cloud_accounts_verified_live": 0,
+    "note": "No unauthorized external accounts accessed. Live cloud/GPU/Firebase access requires Owner sign-in or device verification."
+  },
+  "active_jobs": 0,
+  "completed_tasks": 2,
+  "failed_tasks": 0,
+  "recovery_attempts": 0,
+  "gpu_availability": "NO_DEDICATED_GPU; FREE_TIER_ONLY (HF ZeroGPU 5 min/day + Gradio SDK, Kaggle T4 x2 30 hrs/wk, Colab best-effort)",
+  "storage_availability": "LOCAL_DEVICE_READY; FIREBASE_SPARK_5GB_US_REGIONS_ONLY; CLOUDFLARE_R2_BLOCKED_CARD_REQUIRED",
+  "apk_build_status": "FRESH_DEBUG_APK_COMPILED_SHA256_525b4ad2675c53896d979595396e330806947f2321b9705580c62b9643d1cb56",
+  "film_production_status": "MISSION_69_MP4_EMBEDDED_3107654_BYTES_DEVICE_ACCEPTANCE_PENDING",
+  "mission_69_accepted": false,
+  "ott_readiness": "PAABXSTREEM_LOCAL_UI_READY; EXTERNAL_HTTPS_STREAMING_URLS_AND_LEGAL_SIGN_OFF_PENDING",
+  "actual_revenue_inr": 0.0,
+  "actual_expenses_inr": 0.0,
+  "monthly_revenue_target_inr": 1000000.0,
+  "monthly_revenue_target_note": "Goal only, not guaranteed income; zero verified paying customers yet.",
+  "owner_setup_requirements": [
+    "Run existing app in Google AI Studio Streaming Emulator or Android device to verify Mission 69 MP4 playback & Gallery export",
+    "Sign in with Google to test live Firestore & Firebase AI Logic responses",
+    "Sign in to Hugging Face / Kaggle / Colab if running external free GPU generation jobs",
+    "Provide authorized HTTPS streaming URLs, KYC/consent docs, and expert IT Act 67A legal review before any OTT/18+ commercial launch",
+    "Give explicit approval before adding any payment card or paid subscription"
+  ],
+  "remaining_blockers": [
+    "No ADB emulator bridge or physical Android device inside build container",
+    "Unlimited global streaming & unlimited AI GPU are not possible at \u20b90.00",
+    "India IT Act 67A prohibits sexually explicit content regardless of A-rating; expert legal review required before 18+/uncut release",
+    "Public 'world's first' claim remains unverified per independent market research"
+  ]
+}

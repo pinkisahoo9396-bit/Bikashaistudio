@@ -695,9 +695,7 @@ fun NavigationHost(
         composable(Screen.MissUTooXOtt.route) {
             MissUTooXOttScreen(
                 onBack = {
-                    if (!navController.popBackStack()) {
-                        viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
-                    }
+                    viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
                 },
                 onOpenStudioRoute = { key ->
                     val target = when (key) {
@@ -723,9 +721,7 @@ fun NavigationHost(
         composable(Screen.MovieTransformationStudio.route) {
             com.example.ui.screens.movietransform73.MovieTransformationStudioScreen(
                 onBack = {
-                    if (!navController.popBackStack()) {
-                        viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
-                    }
+                    viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
                 },
                 onOpenStudioRoute = { key ->
                     val target = when (key) {
@@ -744,9 +740,7 @@ fun NavigationHost(
         composable(Screen.SupremeSamyamBrain.route) {
             com.example.ui.screens.samyambrain.SupremeSamyamBrainScreen(
                 onBack = {
-                    if (!navController.popBackStack()) {
-                        viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
-                    }
+                    viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
                 },
                 onOpenStudioRoute = { key ->
                     viewModel.navigateTo(CinemaRouteMapper.resolveSupremeAiCeoRoute(key))

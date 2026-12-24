@@ -1,0 +1,114 @@
+{
+  "schema_version": "bikash_independent_market_legal_readiness_v1",
+  "generated_at_utc": "2026-12-23T10:04:00Z",
+  "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
+  "owner": "Bikash Kumar Naik (pinkisahoo9396@gmail.com)",
+  "actual_cost_inr": 0.0,
+  "independent_market_research": {
+    "status": "PUBLIC_SOURCE_RESEARCH_COMPLETED",
+    "classification": "VERIFIED_PUBLIC_SOURCE",
+    "worlds_first_claim_verified": false,
+    "worlds_first_verdict": "DO_NOT_CLAIM_WORLDS_FIRST_PUBLICLY — Multiple end-to-end AI cinema/filmmaking studio platforms already exist with scripts, character consistency, storyboards, native audio, and multi-shot editing.",
+    "comparable_platforms_observed": [
+      {
+        "name": "LTX Studio (Lightricks)",
+        "category": "End-to-end AI filmmaking studio",
+        "capabilities": "Script/concept to storyboard, character generation, scene visualization, multi-shot timeline editing, native 4K & synchronized audio (LTX-2.5)."
+      },
+      {
+        "name": "Higgsfield (Cinema & Marketing Studios)",
+        "category": "End-to-end AI cinema pipeline",
+        "capabilities": "Persistent character identity (Soul ID), native audio/lip-sync, cinematic camera controls."
+      },
+      {
+        "name": "OpenArt (Director) / Hyperdream / Arcana (MovieFlo)",
+        "category": "Agentic script-to-edit AI studio orchestration",
+        "capabilities": "Multi-minute narrative workflows, multi-scene budgets, orchestration of foundational models."
+      },
+      {
+        "name": "Runway (Gen-4 / Gen-4.5)",
+        "category": "Foundational video model + editing controls",
+        "capabilities": "Camera tracking, motion brush, post-refinement."
+      },
+      {
+        "name": "Google Veo (via Flow / Vertex AI)",
+        "category": "Foundational video model + workflow UI",
+        "capabilities": "Photorealism, lighting cues, native dialogue/ambient audio, reusable character anchoring."
+      },
+      {
+        "name": "Kling AI & ByteDance Seedance / Dreamina",
+        "category": "Foundational video models",
+        "capabilities": "Fluid human motion, multi-input cross-referencing, multi-shot consistency."
+      }
+    ],
+    "industry_notes": [
+      "OpenAI Sora app and video APIs were sunsetted in 2026; creators increasingly rely on Veo, Runway, Kling, and open-weights frameworks.",
+      "Cryptographic provenance (C2PA) and synthetic media labeling have become industry standards for AI-assisted film releases."
+    ],
+    "sources": [
+      "ltx.io",
+      "pixflow.net",
+      "hyperdream.co",
+      "forbes.com",
+      "thespinozajournal.com",
+      "creativehut.org",
+      "camxfilms.com"
+    ]
+  },
+  "legal_and_platform_compliance_audit": {
+    "status": "OWNER_LEGAL_COUNSEL_REQUIRED",
+    "formal_legal_approval_granted": false,
+    "india_it_rules_2021_and_sgi_amendments": {
+      "key_requirements": [
+        "Explicit labeling/watermarking of Synthetically Generated Information (SGI) / AI media.",
+        "Rapid takedown capability: up to 3 hours for general unlawful SGI and 2 hours for non-consensual intimate/explicit material.",
+        "OTT age-rating self-classification (U, U/A 7+, U/A 13+, U/A 16+, A) and reliable age verification for adult-only content.",
+        "Three-tier grievance redressal structure with an India-based Grievance Officer for commercial OTT operations."
+      ],
+      "app_readiness": "PARTIAL — App includes synthetic labeling checks, in-app reporting/takedown queue, and strict 18+ DOB gate; formal Grievance Officer, legal entity, and counsel review require Owner setup."
+    },
+    "india_dpdp_act_2023": {
+      "key_requirements": [
+        "Free, explicit, informed, unbundled consent before using any real person's photo, likeness, or voice for AI media.",
+        "Data principal rights: correction, erasure, and withdrawal of consent."
+      ],
+      "app_readiness": "IMPLEMENTED_IN_APP_CONTROLS — Mandatory consent attestation IDs and one-tap personal photo/voice reference wipe exist; signed legal consent templates require counsel review."
+    },
+    "google_play_policies": {
+      "key_requirements": [
+        "Strict ban on non-consensual deepfake sexual material (NCII / nudify apps), CSAM/CSAE, and deceptive impersonation scams.",
+        "Mandatory in-app reporting/flagging mechanism for AI-generated content and UGC.",
+        "Store listing AI-generated asset declarations in Play Console.",
+        "Zero-permission Android Photo Picker instead of broad media storage permissions."
+      ],
+      "app_readiness": "ALIGNED_IN_CODE — No explicit/NCII generation allowed, in-app flagging wired, zero-permission Photo Picker implemented, zero broad storage permissions in new modules."
+    },
+    "sources": [
+      "pib.gov.in",
+      "meity.gov.in",
+      "forbesindia.com",
+      "livelaw.in",
+      "legal500.com",
+      "support.google.com (Google Play Developer Policies)"
+    ]
+  },
+  "https_streaming_and_kyc_consent_status": {
+    "authorized_production_https_urls_supplied": false,
+    "signed_performer_kyc_documents_supplied": false,
+    "signed_consent_and_copyright_docs_supplied": false,
+    "fake_urls_or_fake_documents_generated": false,
+    "owner_setup_required": [
+      "Supply real, rights-cleared HTTPS HLS (.m3u8), DASH (.mpd), or MP4 URLs in MISS U TOO X -> XXX Intl & M75 -> Add.",
+      "Attach real signed performer KYC (age 18+), consent attestation IDs, and copyright ownership references.",
+      "Complete formal review with a qualified lawyer before commercial distribution or monetized 18+ OTT launch."
+    ]
+  },
+  "external_oauth_status": {
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "debug_apk_sha1_matched_in_google_services_json": true,
+    "google_sign_in_and_dual_gmail_oauth_in_app": "CONFIGURED_ON_DEVICE_USER_CONSENT_PENDING",
+    "github_device_flow_in_app": "READY_CLIENT_ID_NOT_SET_IN_CONTAINER",
+    "gcp_oidc_wif_for_firebase_test_lab": "OWNER_SETUP_REQUIRED",
+    "fake_oauth_tokens_created": false
+  }
+}

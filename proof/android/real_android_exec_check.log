@@ -1,0 +1,8 @@
+=== ADB ===
+List of devices attached
+
+=== FIREBASE CLI ===
+15.38.1
+=== ENV AUTH CHECK (names only) ===
+GOOGLE_RUNTIME
+FIREBASE_EMULATORS_PATH

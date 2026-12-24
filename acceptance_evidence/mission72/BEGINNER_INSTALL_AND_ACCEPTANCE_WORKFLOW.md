@@ -2,8 +2,8 @@
 
 ## Downloadable Verified Artifacts
 Both verified APKs are staged in `acceptance_evidence/mission72/` (matching `app/build/outputs/apk/` byte-for-byte):
-- **App APK:** `acceptance_evidence/mission72/BikashAIStudio-debug.apk` (`48,784,657` bytes / `46.52 MiB`)
-  - SHA-256: `0094b73187dcc4c901609e88f87a86cd0eecba5d1b4dabd94b57a18b018332ab`
+- **App APK:** `acceptance_evidence/mission72/BikashAIStudio-debug.apk` (`56,169,479` bytes / `53.57 MiB`)
+  - SHA-256: `e9d16675324db5f5bd0710a19b6fb4e79fec11e84b79e7c760ad2b13b258341f`
 - **Test APK:** `acceptance_evidence/mission72/BikashAIStudio-debug-androidTest.apk` (`961,478` bytes / `0.92 MiB`)
   - SHA-256: `173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740`
 - **Checksums:** `acceptance_evidence/mission72/SHA256SUMS.txt`

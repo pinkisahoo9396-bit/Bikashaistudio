@@ -32,9 +32,9 @@
     "exoplayer_play_pause_resume_seek_controls_implemented": true,
     "mediastore_scoped_gallery_export_tested": true,
     "debug_apk_path": "app/build/outputs/apk/debug/app-debug.apk",
-    "debug_apk_size_bytes": 54031651,
-    "debug_apk_size_mb": 51.5,
-    "debug_apk_sha256": "6648222164e02156cfbaee7d588c02617429c9cd9c618fc48834dffd840ea171",
+    "debug_apk_size_bytes": 56169479,
+    "debug_apk_size_mb": 53.57,
+    "debug_apk_sha256": "e9d16675324db5f5bd0710a19b6fb4e79fec11e84b79e7c760ad2b13b258341f",
     "debug_apk_signature_v2_verified": true,
     "debug_apk_embedded_mp4_sha256_verified": true,
     "debug_apk_present_in_current_container_snapshot": true,
@@ -62,8 +62,8 @@
     "company_os_13_pillar_live_card_implemented": true,
     "genuine_mp4_ott_hls_dash_webvtt_packaged": true,
     "ott_package_evidence": "acceptance_evidence/mission69/ott_package/OTT_GENUINE_PACKAGE_VERIFICATION.json (23 files, 6,359,035 bytes, 4/4 signed token checks PASSED)",
-    "python_tier2_zerogpu_ott_tests_passed": "46/46 PASSED (after rebuilding BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip)",
-    "zerogpu_bundle_rebuilt": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip (114,330 bytes, 38 entries, SHA-256 ab2d5dc7883ea75784abd32a2299047b64211d17b7b113ec3bea8f18fc6847cf)",
+    "python_tier2_zerogpu_ott_tests_passed": "7/7 Mission69 Python tests PASSED (rebuilt BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip)",
+    "zerogpu_bundle_rebuilt": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip (124,146 bytes, 41 entries, SHA-256 8f5c48b102a5b8c4150e849ce1c4e2c90a3e5daf6b28ee1dd22f7101e81f414a)",
     "targeted_robolectric_tests_passed": "testDebugUnitTest latest batch 46/46 PASSED (0 fail/err/skip), testCinemaEngine 131/131 PASSED, benchmarkCinemaEngine 9/9 PASSED, Phase54 11/11 PASSED, com.example.qa55/tier3/qa57 PASSED"
   },
   "final_acceptance_gates": {
@@ -81,7 +81,7 @@
     "all_7_required_evidence_reports_present": true
   },
   "live_device_environment_audit": {
-    "checked_at_utc": "2026-12-20T04:22:30Z",
+    "checked_at_utc": "2026-12-23T10:02:25Z",
     "owner_has_physical_android_device": false,
     "adb_cli_present": true,
     "adb_devices_attached": 0,

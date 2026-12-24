@@ -1,0 +1,31 @@
+{
+  "schema_version": "mission75_emulator_firebase_verification_v1",
+  "generated_at_utc": "2026-12-24T07:15:00Z",
+  "project": "BIKASH AI STUDIO – ADYA SUPREME CINEMA ENGINE",
+  "package_name": "com.aistudio.bikashcinema.kmp",
+  "owner": "Bikash Kumar Naik (pinkisahoo9396@gmail.com)",
+  "preservation": {
+    "modules_1_to_69_preserved": true,
+    "existing_code_copied_or_overwritten": false,
+    "room_database_version": 40,
+    "database_reset_performed": false,
+    "zero_cost_cap_inr": 0.0,
+    "actual_cost_inr": 0.0,
+    "secrets_exposed": false,
+    "hf_zerogpu_policy": "Free account published daily quota: 5 minutes/day (300s), sdk: gradio required, zero paid overage allowed."
+  },
+  "EMULATOR_STATUS": "UNAVAILABLE_IN_AGENT_CONTAINER (0 ADB devices attached; /dev/kvm, emulator binary, and AVDs absent inside build container; browser Streaming Android Emulator is user-facing only with no agent ADB access).",
+  "NATIVE_APP_LAUNCH": "PENDING_BROWSER_EMULATOR_OR_REAL_DEVICE (MainActivity + NavigationHost + DarkCinematicTheme compile; agent cannot launch/observe live emulator directly).",
+  "DASHBOARD_TEST": "CODE_AND_PRIOR_JVM_VERIFIED_DEVICE_PENDING (Dashboard + 20 Production Engines routes wired; live emulator UI run pending user/browser preview).",
+  "NAVIGATION_TEST": "CODE_AND_PRIOR_JVM_VERIFIED_DEVICE_PENDING (NavigationHost, CinemaRouteMapper, BackHandler, and Bottom/Rail navigation wired across Dashboard, 20 Engines, M73-M75, MISS U TOO X, and Supreme Samyam Brain).",
+  "FIREBASE_TEST": "CONFIG_VERIFIED_LIVE_DEVICE_PENDING (app/google-services.json real for project gen-lang-client-0423243904, debug cert SHA-1 matched, firestore.rules 175KB present, zero signInAnonymously(), AppCheckVariantInstaller uses synchronous .commit(); live Auth/Firestore round-trip requires interactive sign-in on emulator or device).",
+  "AI_API_TEST": "SDK_INTEGRATED_LIVE_CALL_PENDING (Firebase.ai wired across ScriptToCinemaService, AiCinematicColorGradeEngine, Phase22MovieIntelligenceWorkflow, MovieTransformationPlanner, MovieNaturalLanguageDirector, and SamyamReasoningClient with zero hardcoded GEMINI_API_KEY and zero mock fallbacks; live Story API response must be verified interactively inside the running emulator/device).",
+  "RUNTIME_ERRORS": "NONE_OBSERVED_IN_BUILD (No live emulator logcat accessible inside this container; Gradle test command timed out once during cold :app:kspDebugKotlin after container restart).",
+  "SCREENSHOT_EVIDENCE": "NONE_FABRICATED (No agent access to Streaming Android Emulator framebuffer; zero fake screenshots generated).",
+  "REMAINING_BLOCKERS": [
+    "Streaming Android Emulator in Google AI Studio browser is inaccessible to the server-side agent (no ADB bridge).",
+    "Interactive Google Sign-In, live Firestore read/write test, and live Firebase.ai Story Generation API response must be verified directly in the browser emulator or on a physical Android device.",
+    "Hugging Face ZeroGPU requires a free HF Space with sdk: gradio (5 min/day cap); external paid billing remains disabled (₹0.00).",
+    "Mission 69 genuine AI film acceptance remains false until live emulator/device ExoPlayer playback and Gallery export reopen evidence are captured."
+  ]
+}

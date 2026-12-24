@@ -41,7 +41,14 @@ class SamyamBrainViewModel(
     }
 
     fun selectTab(index: Int) {
-        _uiState.update { it.copy(selectedTabIndex = index.coerceIn(0, 4)) }
+        _uiState.update { it.copy(selectedTabIndex = index.coerceIn(0, 6)) }
+    }
+
+    fun notifyBanner(message: String, isError: Boolean) {
+        _uiState.update {
+            if (isError) it.copy(errorBanner = message, statusBanner = null)
+            else it.copy(statusBanner = message, errorBanner = null)
+        }
     }
 
     fun refresh() {

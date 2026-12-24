@@ -1,0 +1,189 @@
+Parallel Configuration Cache is an incubating feature.
+Configuration on demand is an incubating feature.
+Reusing configuration cache.
+> Task :app:preBuild UP-TO-DATE
+> Task :core-database:preBuild UP-TO-DATE
+> Task :core-engines:preBuild UP-TO-DATE
+> Task :core-database:preDebugBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :core-engines:preDebugBuild UP-TO-DATE
+> Task :app:processDebugGoogleServices UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :core-database:processDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :core-engines:processDebugNavigationResources UP-TO-DATE
+> Task :feature-enterprise:preBuild UP-TO-DATE
+> Task :core-production:preBuild UP-TO-DATE
+> Task :core-production:preDebugBuild UP-TO-DATE
+> Task :feature-enterprise:preDebugBuild UP-TO-DATE
+> Task :core-database:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :core-production:processDebugNavigationResources UP-TO-DATE
+> Task :feature-enterprise:processDebugNavigationResources UP-TO-DATE
+> Task :core-database:packageDebugResources UP-TO-DATE
+> Task :core-database:javaPreCompileDebug UP-TO-DATE
+> Task :core-engines:generateDebugResources UP-TO-DATE
+> Task :core-database:parseDebugLocalResources UP-TO-DATE
+> Task :core-database:kspDebugKotlin UP-TO-DATE
+> Task :core-engines:packageDebugResources UP-TO-DATE
+> Task :core-database:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :core-engines:parseDebugLocalResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :core-engines:javaPreCompileDebug UP-TO-DATE
+> Task :core-production:generateDebugResources UP-TO-DATE
+> Task :core-engines:generateDebugRFile UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :core-production:packageDebugResources UP-TO-DATE
+> Task :core-production:javaPreCompileDebug UP-TO-DATE
+> Task :feature-enterprise:javaPreCompileDebug UP-TO-DATE
+> Task :feature-enterprise:generateDebugResources UP-TO-DATE
+> Task :core-production:parseDebugLocalResources UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :feature-enterprise:packageDebugResources UP-TO-DATE
+> Task :core-production:generateDebugRFile UP-TO-DATE
+> Task :core-database:writeDebugAarMetadata UP-TO-DATE
+> Task :core-engines:writeDebugAarMetadata UP-TO-DATE
+> Task :feature-enterprise:parseDebugLocalResources UP-TO-DATE
+> Task :core-production:writeDebugAarMetadata UP-TO-DATE
+> Task :feature-enterprise:writeDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature-enterprise:generateDebugRFile UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :core-database:extractDeepLinksDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :core-database:compileDebugKotlin UP-TO-DATE
+> Task :core-database:processDebugManifest UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :core-engines:extractDeepLinksDebug UP-TO-DATE
+> Task :core-production:extractDeepLinksDebug UP-TO-DATE
+> Task :core-production:processDebugManifest UP-TO-DATE
+> Task :core-engines:processDebugManifest UP-TO-DATE
+> Task :feature-enterprise:extractDeepLinksDebug UP-TO-DATE
+> Task :feature-enterprise:processDebugManifest UP-TO-DATE
+> Task :core-database:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-database:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core-engines:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-database:compileDebugLibraryResources UP-TO-DATE
+> Task :core-database:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core-database:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core-engines:compileDebugLibraryResources UP-TO-DATE
+> Task :core-production:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature-enterprise:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-production:compileDebugLibraryResources UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :feature-enterprise:compileDebugLibraryResources UP-TO-DATE
+> Task :app:syncDebugReadmeAndCoverageAssets UP-TO-DATE
+> Task :core-database:generateDebugAssets UP-TO-DATE
+> Task :core-engines:generateDebugAssets UP-TO-DATE
+> Task :core-database:mergeDebugAssets UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :core-production:generateDebugAssets UP-TO-DATE
+> Task :core-engines:mergeDebugAssets UP-TO-DATE
+> Task :feature-enterprise:generateDebugAssets UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :core-production:mergeDebugAssets UP-TO-DATE
+> Task :feature-enterprise:mergeDebugAssets UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :core-database:processDebugJavaRes UP-TO-DATE
+> Task :core-engines:compileDebugKotlin UP-TO-DATE
+> Task :core-engines:compileDebugJavaWithJavac NO-SOURCE
+> Task :core-engines:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core-engines:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core-engines:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :core-production:compileDebugKotlin UP-TO-DATE
+> Task :core-production:compileDebugJavaWithJavac NO-SOURCE
+> Task :core-production:processDebugJavaRes UP-TO-DATE
+> Task :core-production:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core-production:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature-enterprise:compileDebugKotlin UP-TO-DATE
+> Task :feature-enterprise:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature-enterprise:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature-enterprise:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature-enterprise:processDebugJavaRes UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:hiltSyncDebug UP-TO-DATE
+> Task :app:hiltAggregateDepsDebug UP-TO-DATE
+> Task :app:hiltJavaCompileDebug UP-TO-DATE
+> Task :app:transformDebugClassesWithAsm UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kspDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestKotlin
+w: file:///app/applet/app/src/test/java/com/example/ai/security/ApiKeySentinelVideoEngineTest.kt:34:79 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/BaseEngineTest.kt:52:20 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/CinematicEngineRegistryTest.kt:24:34 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/CinematicEngineRegistryTest.kt:140:77 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/EngineControllerTest.kt:20:20 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/EngineTelemetryTest.kt:72:20 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/media/export17/SupremeExportValidationTest.kt:41:8 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/orchestrator25/Tier1RealDeviceVerificationTest.kt:155:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa54/Phase54MultiDeviceAutonomousQaTest.kt:105:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa54/Phase54MultiDeviceAutonomousQaTest.kt:150:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa54/Phase54MultiDeviceAutonomousQaTest.kt:202:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa54/Phase54MultiDeviceAutonomousQaTest.kt:304:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa55/Phase56_1MultiDeviceAndMediaPipelineQaTest.kt:87:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa55/Phase56_1MultiDeviceAndMediaPipelineQaTest.kt:157:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa55/Phase56_1MultiDeviceAndMediaPipelineQaTest.kt:248:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa55/Phase56_1MultiDeviceAndMediaPipelineQaTest.kt:306:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac UP-TO-DATE
+> Task :app:hiltSyncDebugUnitTest
+> Task :app:hiltAggregateDepsDebugUnitTest UP-TO-DATE
+> Task :app:hiltJavaCompileDebugUnitTest UP-TO-DATE
+> Task :app:transformDebugUnitTestClassesWithAsm
+
+> Task :app:testDebugUnitTest
+
+SupremeProofVerificationBrainTest > liveVerifiedRequiresAllSixMandatoryGates PASSED
+
+SupremeProofVerificationBrainTest > sha256HelperAndJsonBuilderMatchExpectedValues PASSED
+
+GlobalEntertainmentHubTest > productionOrder_advancesLocalStages_stopsHonestAtGpuStage4 PASSED
+
+GlobalEntertainmentHubTest > catalogs_containAll10Departments14Stages10Motion11Roles8Revenue PASSED
+
+GlobalEntertainmentHubTest > composeUi_rendersGlobalEntertainmentHubTab PASSED
+
+GlobalEntertainmentHubTest > complianceGate_enforcesItAct67AConsentIsolationAndZeroCost PASSED
+
+MicroDramaFormatsTest > blueprintStorePersistsAcrossReloads PASSED
+
+MicroDramaFormatsTest > generatesAudioAndVerticalShortDramaBlueprintsAndBlocksExplicit PASSED
+
+SelfResourcefulAiTest > selfResourcefulTabRendersButtonsAndCatalog PASSED
+
+SelfResourcefulAiTest > checkpointedJobPersistsAdvancesSwitchesFallbackAndExportsJson PASSED
+
+SelfResourcefulAiTest > catalogHasAllTenCategoriesAndElevenRolesAndBlocksCardRequired PASSED
+
+SupremeSamyamBrainTest > composeUi_phoneLayout_runsCycleTestsPaidGateAndSwitchesTabs PASSED
+
+SupremeSamyamBrainTest > autoRecovery_retriesSafeTasks_blocksMaxRetries_skipsOwnerApproval_andHonorsStop PASSED
+
+SupremeSamyamBrainTest > repository_enforcesEmergencyStopPauseIsolationDeduplicationAndVerifiedRevenue PASSED
+
+SupremeSamyamBrainTest > futureTechKnowledgeAndLiveVerifiedEvidenceGuard PASSED
+
+SupremeSamyamBrainTest > statusReporters_emitBothRequiredHonestJsonReports PASSED
+
+SupremeSamyamBrainTest > registry_containsAll15Brains20Agents7PrinciplesAnd12Stages PASSED
+
+SupremeSamyamBrainTest > decisionEngine_blocksUnverifiedClaimsHarmAndRequiresOwnerApprovalForSpend PASSED
+
+BUILD SUCCESSFUL in 1m 40s
+107 actionable tasks: 6 executed, 101 up-to-date
+Configuration cache entry reused.

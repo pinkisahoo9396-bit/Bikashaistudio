@@ -1,0 +1,188 @@
+Parallel Configuration Cache is an incubating feature.
+Configuration on demand is an incubating feature.
+Calculating task graph as no cached configuration is available for tasks: :app:testDebugUnitTest --tests com.example.supremeceo42.Mission69* --tests com.example.ui.screens.CinematicDashboardTest
+
+> Configure project :app
+WARNING: The option setting 'android.enableResourceOptimizations=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 9.0 of the Android Gradle plugin.
+WARNING: The option 'android.defaults.buildfeatures.renderscript' is deprecated.
+The current default is 'false'.
+It was removed in version 9.0 of the Android Gradle plugin.
+The buildfeatures.renderscript property has no effect
+WARNING: The option 'android.defaults.buildfeatures.aidl' is deprecated.
+The current default is 'false'.
+It was removed in version 9.0 of the Android Gradle plugin.
+The buildfeatures.aidl property has no effect
+
+> Task :core-engines:preBuild UP-TO-DATE
+> Task :core-database:preBuild UP-TO-DATE
+> Task :core-engines:preDebugBuild UP-TO-DATE
+> Task :core-database:preDebugBuild UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :core-engines:processDebugNavigationResources UP-TO-DATE
+> Task :core-database:processDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:processDebugGoogleServices UP-TO-DATE
+> Task :core-production:preBuild UP-TO-DATE
+> Task :core-production:preDebugBuild UP-TO-DATE
+> Task :feature-enterprise:preBuild UP-TO-DATE
+> Task :core-database:generateDebugResources UP-TO-DATE
+> Task :feature-enterprise:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :core-production:processDebugNavigationResources UP-TO-DATE
+> Task :feature-enterprise:processDebugNavigationResources UP-TO-DATE
+> Task :core-database:packageDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :core-database:javaPreCompileDebug UP-TO-DATE
+> Task :core-database:parseDebugLocalResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :core-database:generateDebugRFile UP-TO-DATE
+> Task :core-engines:javaPreCompileDebug UP-TO-DATE
+> Task :core-engines:generateDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :core-database:kspDebugKotlin UP-TO-DATE
+> Task :core-production:generateDebugResources UP-TO-DATE
+> Task :core-engines:packageDebugResources UP-TO-DATE
+> Task :core-production:packageDebugResources UP-TO-DATE
+> Task :core-engines:parseDebugLocalResources UP-TO-DATE
+> Task :core-production:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :core-production:javaPreCompileDebug UP-TO-DATE
+> Task :core-production:generateDebugRFile UP-TO-DATE
+> Task :core-engines:generateDebugRFile UP-TO-DATE
+> Task :feature-enterprise:javaPreCompileDebug UP-TO-DATE
+> Task :feature-enterprise:generateDebugResources UP-TO-DATE
+> Task :core-database:writeDebugAarMetadata UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :core-engines:writeDebugAarMetadata UP-TO-DATE
+> Task :feature-enterprise:writeDebugAarMetadata UP-TO-DATE
+> Task :core-production:writeDebugAarMetadata UP-TO-DATE
+> Task :feature-enterprise:packageDebugResources UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature-enterprise:parseDebugLocalResources UP-TO-DATE
+> Task :feature-enterprise:generateDebugRFile UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :core-database:extractDeepLinksDebug UP-TO-DATE
+> Task :core-database:compileDebugKotlin UP-TO-DATE
+> Task :core-database:processDebugManifest UP-TO-DATE
+> Task :core-engines:extractDeepLinksDebug UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :core-production:processDebugManifest UP-TO-DATE
+> Task :core-production:extractDeepLinksDebug UP-TO-DATE
+> Task :feature-enterprise:extractDeepLinksDebug UP-TO-DATE
+> Task :core-engines:processDebugManifest UP-TO-DATE
+> Task :feature-enterprise:processDebugManifest UP-TO-DATE
+> Task :core-database:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-engines:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-engines:compileDebugLibraryResources UP-TO-DATE
+> Task :core-production:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-database:compileDebugLibraryResources UP-TO-DATE
+> Task :core-database:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core-production:compileDebugLibraryResources UP-TO-DATE
+> Task :feature-enterprise:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-database:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core-database:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature-enterprise:compileDebugLibraryResources UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:syncDebugReadmeAndCoverageAssets UP-TO-DATE
+> Task :core-engines:generateDebugAssets UP-TO-DATE
+> Task :core-engines:mergeDebugAssets UP-TO-DATE
+> Task :core-production:generateDebugAssets UP-TO-DATE
+> Task :core-production:mergeDebugAssets UP-TO-DATE
+> Task :core-database:generateDebugAssets UP-TO-DATE
+> Task :feature-enterprise:generateDebugAssets UP-TO-DATE
+> Task :core-database:mergeDebugAssets UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :feature-enterprise:mergeDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :core-database:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :core-engines:compileDebugKotlin UP-TO-DATE
+> Task :core-engines:processDebugJavaRes UP-TO-DATE
+> Task :core-engines:compileDebugJavaWithJavac NO-SOURCE
+> Task :core-engines:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core-engines:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core-production:compileDebugKotlin UP-TO-DATE
+> Task :core-production:compileDebugJavaWithJavac NO-SOURCE
+> Task :core-production:processDebugJavaRes UP-TO-DATE
+> Task :core-production:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core-production:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature-enterprise:compileDebugKotlin UP-TO-DATE
+> Task :feature-enterprise:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature-enterprise:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature-enterprise:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature-enterprise:processDebugJavaRes UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:hiltSyncDebug UP-TO-DATE
+> Task :app:hiltAggregateDepsDebug UP-TO-DATE
+> Task :app:hiltJavaCompileDebug UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:transformDebugClassesWithAsm UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:kspDebugUnitTestKotlin UP-TO-DATE
+> Task :app:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac UP-TO-DATE
+> Task :app:hiltSyncDebugUnitTest UP-TO-DATE
+> Task :app:hiltAggregateDepsDebugUnitTest UP-TO-DATE
+> Task :app:hiltJavaCompileDebugUnitTest UP-TO-DATE
+> Task :app:transformDebugUnitTestClassesWithAsm UP-TO-DATE
+
+> Task :app:testDebugUnitTest
+
+Mission69AndGlobalGrowthTest > mission69AcceptanceCheckKeepsZeroSpendAndHonestVerdict PASSED
+
+Mission69AndGlobalGrowthTest > globalGrowthProfileAggregatesCompanyProfileTerritoriesAndTreasuryHonesty PASSED
+
+Mission69AndGlobalGrowthTest > mission69SnapshotReportsAll8PhasesAndNeverFakesLiveGpuOrDeviceAcceptance PASSED
+
+Mission69AndGlobalGrowthTest > ceo42Mission69AndGlobalGrowthTabRendersTriggersCyclesAndRoutes PASSED
+
+Mission69RealMp4AndroidAcceptanceTest > realFfmpegMp4ImportsIntoAppStoresInRoomV40ChecksExoPlayerAndGalleryHonestly PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > androidExoPlayerVerifierHonestlyReportsBlockedOnHeadlessJvm PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > galleryExportReopensVerifiesSha256AndPersistsUriInRoomV40 PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > secureRemoteHttpsValidatorBlocksInsecureSchemesAndSsrfTargets PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > mediaStorePermissionPolicyUsesZeroPermissionOnApi29PlusAndLegacyOnApi28 PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > genuineFilmPlayerCardRendersImportAndGalleryButtons PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > safImportVerifiesGenuineMp4RegistersInRoomAndRejectsInvalidScheme PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > companyOsHealthSnapshotReadsRoomV40AndKeepsDeviceLabBlocked PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > companyOsHealthCardRendersPillarsAndRefreshAction PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > importAndRegisterPersistsMetadataInExistingRoomV40WithoutSchemaReset PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > bundledGenuineAiMp4ExistsPassesIsoBmffAndMatchesEvidenceSha256 PASSED
+
+CinematicDashboardTest > cinematicDashboard_displaysRealTimeOnlineAndOfflineConnectivityDots PASSED
+
+CinematicDashboardTest > cinematicDashboard_togglesFavoritesAndFiltersStarredEnginesOnly PASSED
+
+CinematicDashboardTest > cinematicDashboard_displaysHeroAndNavigatesToEngineCards PASSED
+
+CinematicDashboardTest > cinematicDashboard_filtersBySearchAndPhaseAndResetsEmptyState PASSED
+
+BUILD SUCCESSFUL in 56s
+107 actionable tasks: 1 executed, 106 up-to-date
+Configuration cache entry stored.

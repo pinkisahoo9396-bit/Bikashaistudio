@@ -1,0 +1,57 @@
+=== ALL APKS ===
+     1308  44477 -rw-r--r--   1 root     root     45544200 Dec 24 09:26 ./.build-outputs/app-debug.apk
+=== ALL MP4S ===
+     1091   3035 -rw-r--r--   1 root     root      3107654 Dec 24 07:02 ./app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4
+      147   3035 -rw-r--r--   1 root     root      3107654 Dec 24 07:02 ./public/assets/aistudio/adya_first_dawn_m69_genuine_ai_film_2a0272f0.mp4
+=== ASSETS DIR ===
+app/src/main/assets:
+total 0
+drwxr-xr-x 1 root root  60 Dec 24 07:02 .
+drwxr-xr-x 1 root root 120 Dec 24 07:02 ..
+drwxr-xr-x 1 root root  80 Dec 24 07:02 mission69
+
+app/src/main/assets/mission69:
+total 3036
+drwxr-xr-x 1 root root      80 Dec 24 07:02 .
+drwxr-xr-x 1 root root      60 Dec 24 07:02 ..
+-rw-r--r-- 1 root root 3107654 Dec 24 07:02 adya_first_dawn_m69_genuine_ai_film.mp4
+-rw-r--r-- 1 root root     862 Dec 24 07:02 adya_first_dawn_m69_genuine.srt
+=== APKSIGNER VERIFY ===
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Android Debug, O=Android, C=US
+Signer #1 certificate SHA-256 digest: d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97
+Signer #1 certificate SHA-1 digest: 1778494f45ae8e93f97bca1ccefb6c1184b5e0c2
+Signer #1 certificate MD5 digest: fd02385fc4213335f94403f90504194b
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 05d6e0836fc48d9871740777e7eccf1cd16954f7cc62658a7a45abe1220c0e73
+Signer #1 public key SHA-1 digest: 3dc9194b5558b719bc18ddb7ad3a874b323cdebe
+Signer #1 public key MD5 digest: c73047201022fc91532c45864272eee7
+=== APK ASSETS ENTRIES ===
+assets/README.md
+assets/docs/badges/cinema-engine-coverage.svg
+assets/shaders/fragment_shader_alpha_scale_es2.glsl
+assets/shaders/fragment_shader_copy_es2.glsl
+assets/shaders/fragment_shader_hsl_es2.glsl
+assets/shaders/fragment_shader_lut_es2.glsl
+assets/shaders/fragment_shader_oetf_es3.glsl
+assets/shaders/fragment_shader_separable_convolution_es2.glsl
+assets/shaders/fragment_shader_transformation_es2.glsl
+assets/shaders/fragment_shader_transformation_external_yuv_es3.glsl
+assets/shaders/fragment_shader_transformation_hdr_internal_es3.glsl
+assets/shaders/fragment_shader_transformation_sdr_external_es2.glsl
+assets/shaders/fragment_shader_transformation_sdr_internal_es2.glsl
+assets/shaders/fragment_shader_transformation_sdr_oetf_es2.glsl
+assets/shaders/fragment_shader_transformation_ultra_hdr_es3.glsl
+assets/shaders/insert_overlay_fragment_shader_methods.glsl
+assets/shaders/insert_ultra_hdr.glsl
+assets/shaders/vertex_shader_thumbnail_strip_es2.glsl
+assets/shaders/vertex_shader_transformation_es2.glsl
+assets/shaders/vertex_shader_transformation_es3.glsl

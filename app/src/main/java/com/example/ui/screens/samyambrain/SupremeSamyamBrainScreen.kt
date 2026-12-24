@@ -26,8 +26,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.MovieFilter
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
@@ -85,7 +87,9 @@ private val SAMYAM_TABS = listOf(
     SamyamNavTab("15 Brains", "samyam_tab_brains", Icons.Default.Hub),
     SamyamNavTab("20 Agents", "samyam_tab_agents", Icons.Default.Groups),
     SamyamNavTab("Projects", "samyam_tab_projects", Icons.Default.Workspaces),
-    SamyamNavTab("Research & Audit", "samyam_tab_research", Icons.Default.AccountBalance)
+    SamyamNavTab("Research & Audit", "samyam_tab_research", Icons.Default.AccountBalance),
+    SamyamNavTab("Global OTT", "samyam_tab_global_ott", Icons.Default.MovieFilter),
+    SamyamNavTab("Resources", "samyam_tab_resources", Icons.Default.CloudDone)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -199,13 +203,23 @@ fun SupremeSamyamBrainScreen(
                             onRetryTask = { viewModel.retryTask(it) },
                             onAutoRecover = { viewModel.autoRecoverStalledWork() }
                         )
-                        else -> SamyamResearchAndAuditTab(
+                        4 -> SamyamResearchAndAuditTab(
                             state = state,
                             onAddResearch = { showResearchDialog = true },
                             onAddFutureTech = { showFutureTechDialog = true },
                             onAddKnowledge = { showKnowledgeDialog = true },
                             onRecordRevenue = { showRevenueDialog = true },
                             onExportReports = { viewModel.exportStatusReports() }
+                        )
+                        5 -> GlobalEntertainmentHubTab(
+                            verifiedRevenueInr = state.verifiedRevenueInr,
+                            onOpenStudioRoute = onOpenStudioRoute,
+                            onNotify = { msg, isErr -> viewModel.notifyBanner(msg, isErr) }
+                        )
+                        else -> SelfResourcefulAiTab(
+                            verifiedRevenueInr = state.verifiedRevenueInr,
+                            onOpenStudioRoute = onOpenStudioRoute,
+                            onNotify = { msg, isErr -> viewModel.notifyBanner(msg, isErr) }
                         )
                     }
                 }

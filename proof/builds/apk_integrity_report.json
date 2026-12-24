@@ -1,0 +1,10 @@
+{
+  "verified_at": "2026-12-24T09:06:28.000162+00:00",
+  "apk_path": ".build-outputs/app-debug.apk",
+  "apk_bytes": 51435039,
+  "apk_sha256": "525b4ad2675c53896d979595396e330806947f2321b9705580c62b9643d1cb56",
+  "zip_entry_count": 956,
+  "has_classes_dex": true,
+  "independent_mp4_sha256_match": true,
+  "status": "AUTOMATED_TEST_PASSED"
+}

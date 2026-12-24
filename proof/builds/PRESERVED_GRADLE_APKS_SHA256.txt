@@ -1,0 +1,2 @@
+525b4ad2675c53896d979595396e330806947f2321b9705580c62b9643d1cb56  proof/builds/preserved_gradle_app-debug.apk
+173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740  proof/builds/preserved_gradle_app-debug-androidTest.apk

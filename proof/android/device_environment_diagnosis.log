@@ -1,0 +1,32 @@
+=== TIMESTAMP ===
+2026-12-24T09:26:32Z
+=== ADB ===
+/opt/android/sdk/platform-tools/adb
+List of devices attached
+
+=== EMULATOR ===
+emulator: NOT FOUND
+=== ANDROID_SDK_ROOT ===
+ANDROID_SDK_ROOT=/opt/android/sdk
+total 0
+drwxr-xr-x 1 appuser appuser 0 Dec 11 23:13 .
+drwxr-xr-x 1 root    root    0 Dec 11 23:11 ..
+drwxr-xr-x 1 appuser appuser 0 Dec 11 23:13 build-tools
+drwxr-xr-x 1 appuser appuser 0 Dec 11 23:13 cmdline-tools
+drwxr-xr-x 1 appuser appuser 0 Dec 11 23:13 licenses
+drwxr-xr-x 1 appuser appuser 0 Dec 11 23:13 platforms
+drwxr-xr-x 1 appuser appuser 0 Dec 11 23:13 platform-tools
+drwxr-xr-x 1 appuser appuser 0 Dec 11 23:13 .temp
+=== KVM ===
+ls: cannot access '/dev/kvm': No such file or directory
+=== AVDS ===
+=== GCLOUD / FIREBASE ===
+gcloud: NOT FOUND
+/usr/local/bin/firebase
+=== APKSIGNER ===
+/opt/android/sdk/build-tools/36.0.0/apksigner
+/opt/android/sdk/build-tools/37.0.0/apksigner
+=== ENV_CHECK ===
+ANDROID_SDK_ROOT=SET
+PATH=SET
+ANDROID_FRAMEWORK=SET

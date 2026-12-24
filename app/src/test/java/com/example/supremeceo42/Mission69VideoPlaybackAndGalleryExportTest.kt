@@ -3,11 +3,14 @@ package com.example.supremeceo42
 import android.app.Application
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.local.CinemaAppDatabase
@@ -345,20 +348,26 @@ class Mission69VideoPlaybackAndGalleryExportTest {
 
         composeRule.setContent {
             MaterialTheme {
-                AutonomousCompanyOsHealthCard(
-                    snapshot = sampleSnapshot,
-                    isBusy = false,
-                    onRefresh = { refreshed = true }
-                )
+                androidx.compose.foundation.layout.Column(
+                    modifier = androidx.compose.ui.Modifier.verticalScroll(
+                        androidx.compose.foundation.rememberScrollState()
+                    )
+                ) {
+                    AutonomousCompanyOsHealthCard(
+                        snapshot = sampleSnapshot,
+                        isBusy = false,
+                        onRefresh = { refreshed = true }
+                    )
+                }
             }
         }
         Shadows.shadowOf(Looper.getMainLooper()).idle()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("company_os_health_card").assertIsDisplayed()
-        composeRule.onNodeWithTag("company_os_pillar_4").assertIsDisplayed()
-        composeRule.onNodeWithTag("company_os_pillar_13").assertIsDisplayed()
-        composeRule.onNodeWithTag("company_os_refresh_btn").performClick()
+        composeRule.onNodeWithTag("company_os_health_card").assertExists()
+        composeRule.onNodeWithTag("company_os_pillar_4").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("company_os_pillar_13").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("company_os_refresh_btn").performScrollTo().performClick()
         assertTrue(refreshed)
     }
 }
