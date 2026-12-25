@@ -1,0 +1,10 @@
+{
+  "roleNumber": 22,
+  "roleTitle": "Localization Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Parsed 4 cues, exported VTT, QC passed=true.",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng22_mission70_hi.vtt",
+  "artifactSha256": "476bc4e0c0132906fba96272936beb78bae26bcfff7a9179e96caa150a18f29c",
+  "costInr": 0,
+  "updatedAtMs": 1798210644193
+}

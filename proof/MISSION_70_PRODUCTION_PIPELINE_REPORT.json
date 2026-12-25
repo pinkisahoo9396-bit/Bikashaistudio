@@ -1,0 +1,80 @@
+{
+  "mission": "MISSION 70 - AUTONOMOUS 24x7 PRODUCTION PIPELINE REPORT",
+  "generated_at": "2026-12-25T14:53:40Z",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "live_verified_count": 0,
+  "background_scheduler": {
+    "reused_existing_worker": "com.example.supremeceo42.AllInOneAutonomousOrchestratorWorker",
+    "interval": "6 hours (PeriodicWorkRequest, battery-not-low constraint)",
+    "ui_wired_in": "app/src/main/java/com/example/ui/screens/ceo79/SupremeCeo24Screen.kt",
+    "duplicate_workers_created": 0,
+    "honest_android_limit": "Execution stops when the phone is turned off, force-stopped, or restricted by Android Doze/OEM battery savers."
+  },
+  "content_production_departments_count": 15,
+  "content_production_departments": [
+    "Feature Films", "Daily Serials", "Korean Dramas", "Web Series", "OTT Episodes",
+    "Short Films", "Micro Dramas", "Romantic Content", "Thriller Content", "Action Content",
+    "Animation", "Documentaries", "Music Videos", "Educational Content", "Promotional Content"
+  ],
+  "compliance_guards": {
+    "adult_18_plus_gate": {
+      "class": "com.example.ceo79.AdultContentComplianceGate",
+      "status": "AUTOMATED_TEST_PASSED",
+      "hard_blocks": [
+        "Minors or ambiguous-age participants",
+        "Non-consensual intimate imagery / sexual deepfakes of real people",
+        "Automated explicit pornographic video generation or distribution"
+      ],
+      "required_for_romantic_18_plus": [
+        "Strict 18+ viewer verification",
+        "Performer identity and age verification",
+        "Explicit informed consent",
+        "Documented content rights",
+        "Owner legal sign-off"
+      ]
+    },
+    "global_marketing_guard": {
+      "class": "com.example.ceo79.GlobalMarketingComplianceGuard",
+      "status": "AUTOMATED_TEST_PASSED",
+      "enforces": [
+        "Official platform API / authorized OAuth",
+        "24h frequency/anti-spam rate limit",
+        "Zero fake accounts/followers/reviews",
+        "Owner approval mandatory for paid ad spend (> ₹0.00)"
+      ]
+    }
+  },
+  "autonomous_project_queue": {
+    "class": "com.example.ceo79.AutonomousProjectQueueStore",
+    "room_v40_schema_modified": false,
+    "status": "AUTOMATED_TEST_PASSED",
+    "active_first_priority_project": "M70_ADYA_DAWN_OVER_ODISHA"
+  },
+  "automated_test_results": {
+    "runner": "Robolectric SDK 36 (NOT physical device or Android Emulator)",
+    "suites": [
+      { "suite": "com.example.ceo79.AutonomousOperationsComplianceTest", "tests": 3, "failures": 0, "errors": 0, "time_sec": 15.155 },
+      { "suite": "com.example.ceo79.Mission70EngineerExecutionTest", "tests": 1, "failures": 0, "errors": 0, "time_sec": 0.466 },
+      { "suite": "com.example.ceo79.SupremeCeo24CoordinatorTest", "tests": 1, "failures": 0, "errors": 0, "time_sec": 0.154 }
+    ]
+  },
+  "fresh_apk_build": {
+    "status": "AUTOMATED_TEST_PASSED",
+    "bytes": 58372102,
+    "sha256": "a3a0f0b226eaac829ded41ae19270ff95dd33f579ceb0104b0b140db5151a495",
+    "synced_paths": [
+      "app/build/outputs/apk/debug/app-debug.apk",
+      ".build-outputs/app-debug.apk"
+    ]
+  },
+  "preservation_audit": {
+    "modules_1_to_69": "PRESERVED",
+    "room_database_v40": "PRESERVED_UNMODIFIED",
+    "firebase_project": "gen-lang-client-0423243904",
+    "paabxstreem": "PRESERVED",
+    "miss_u_too_x_isolation": "PRESERVED",
+    "signing_configs_and_debug_keystore": "PRESERVED_UNMODIFIED"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "roleNumber": 2,
+  "roleTitle": "Android Application Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Android app ID & execution tiering verified.",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng02_android_profile.json",
+  "artifactSha256": "e8f92643d3b907f8adf4cca6bd38e2603817ae0d602edc6c2cc63df44c6928b6",
+  "costInr": 0,
+  "updatedAtMs": 1798210643769
+}

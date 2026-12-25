@@ -243,7 +243,19 @@ enum class AppScreen(val title: String, val iconRes: String) {
     MOVIE_TRANSFORMATION_STUDIO("Movie Transformation Studio", "auto_fix_high"),
 
     // Supreme Samyam Brain & Genius Super Brain (15 brains, 20 agents, 7 principles)
-    SUPREME_SAMYAM_BRAIN("Supreme Samyam Brain", "psychology")
+    SUPREME_SAMYAM_BRAIN("Supreme Samyam Brain", "psychology"),
+
+    // Module 78: ADYA Supreme AI Songs Studio & Music Intelligence Engine
+    ADYA_SONGS_STUDIO("AI Songs Studio", "music_note"),
+
+    // Module 77: Supreme Multilingual Caption & AI Performance Engine
+    MULTILINGUAL_CAPTION_ENGINE("Multilingual Captions & AI", "subtitles"),
+
+    // Android Supreme AI Workstation (Hardware-Adaptive Telemetry Dashboard)
+    ANDROID_WORKSTATION("AI Workstation", "memory"),
+
+    // Supreme AI CEO 24-Engineer Autonomous Coordinator
+    SUPREME_CEO_24_HUB("CEO 24 Agents", "hub")
 }
 
 @HiltViewModel

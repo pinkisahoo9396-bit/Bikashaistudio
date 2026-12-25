@@ -1,0 +1,86 @@
+{
+  "mission": "MISSION 70 - FIRST GENUINE AI FILM ACCEPTANCE REPORT",
+  "project_id": "M70_ADYA_DAWN_OVER_ODISHA",
+  "title": "Adya: Dawn Over Odisha",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "generated_at": "2026-12-25T14:53:40Z",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "overall_local_status": "AUTOMATED_TEST_PASSED",
+  "android_device_playback_status": "BLOCKED",
+  "gallery_export_reopen_status": "BLOCKED",
+  "neural_full_motion_video_status": "BLOCKED",
+  "neural_dialogue_tts_and_lipsync_status": "BLOCKED",
+  "live_verified_count": 0,
+  "honest_production_method": "4 original AI-generated 35mm cinema keyframes (consistent Adya character) animated with smooth Ken Burns zoom/pan camera motion and 0.8s crossfades via ffmpeg 4.4.2 + genuine 24s original stereo musical score composed by pure-Kotlin AudioDspSynthesisEngine + embedded bilingual Hindi/English mov_text subtitles. NOT neural text-to-video diffusion or neural lip-synced character speech.",
+  "screenplay_and_storyboard": {
+    "status": "AUTOMATED_TEST_PASSED",
+    "path": "proof/mission70_artifacts/eng08_cinema_storyboard.json",
+    "sha256": "e00eaf1795d47f8f4ae5664642af10b422b16d5fa8f8b958b82939c2eb78209d"
+  },
+  "ai_generated_scenes": [
+    "proof/mission70_film/m70_scene1_konark_dawn_1798209755501.jpg",
+    "proof/mission70_film/m70_scene2_adya_sketchbook_1798209756233.jpg",
+    "proof/mission70_film/m70_scene3_studio_desk_1798209752819.jpg",
+    "proof/mission70_film/m70_scene4_adya_horizon_1798209755871.jpg"
+  ],
+  "poster_artwork": {
+    "path": "app/src/main/assets/mission70/adya_dawn_over_odisha_poster.jpg",
+    "bytes": 773330,
+    "sha256": "f1acc57a88cce3db81a394102d4e1c61f2acac55e4e6be54bb91817420ff66e4"
+  },
+  "original_audio_score_wav": {
+    "path": "proof/mission70_film/adya_dawn_over_odisha_score_24s.wav",
+    "bytes": 4445324,
+    "duration_sec": 25.2,
+    "sample_rate_hz": 44100,
+    "channels": 2,
+    "peak_dbfs": -1.0,
+    "rms_dbfs": -14.741,
+    "clipped_samples": 0,
+    "sha256": "fa2c554cb616ee0f7dfc5c4c4ec4820cbd4187b72d256f6e261bf56d4218c8f5"
+  },
+  "final_mp4": {
+    "proof_path": "proof/mission70_film/adya_dawn_over_odisha_m70_ai_film.mp4",
+    "apk_asset_path": "assets/mission70/adya_dawn_over_odisha_m70_ai_film.mp4",
+    "bytes": 4639663,
+    "bit_rate_bps": 1546554,
+    "sha256": "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54",
+    "format_duration_sec": 24.0,
+    "video_stream": {
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "fps": "24/1",
+      "frames": 576,
+      "duration_sec": 24.0
+    },
+    "audio_stream": {
+      "codec": "aac",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "frames": 1126,
+      "duration_sec": 24.0
+    },
+    "subtitle_stream": {
+      "codec": "mov_text",
+      "language": "Hindi+English",
+      "cues": 4,
+      "duration_sec": 23.75
+    },
+    "av_sync_delta_sec": 0.0,
+    "full_ffmpeg_null_decode_check": "DECODE_CHECK=OK (0 errors)"
+  },
+  "existing_android_playback_and_export_integration": {
+    "media3_player_component": "com.example.ui.components.export17.Media3MoviePreviewPlayer",
+    "render_and_gallery_export_screen": "CinemaRenderingExportScreen (Media3 Transformer + ExoPlayer + Scoped MediaStore)",
+    "live_device_execution_status": "BLOCKED (no physical device or Android Emulator attached)"
+  },
+  "preserved_mission69_mp4": {
+    "apk_asset_path": "assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "bytes": 3107654,
+    "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "integrity_match": true
+  }
+}

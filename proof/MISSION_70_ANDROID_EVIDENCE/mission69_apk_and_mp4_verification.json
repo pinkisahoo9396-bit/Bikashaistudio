@@ -1,0 +1,50 @@
+{
+  "mission": "MISSION 70 - APK, Mission 69 MP4, and Android Runtime Verification",
+  "verified_at": "2026-12-25T14:37:00Z",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "apk_status": "AUTOMATED_TEST_PASSED",
+  "device_verification_status": "BLOCKED",
+  "live_verified_count": 0,
+  "apks": [
+    {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "exists": true,
+      "bytes": 53732068,
+      "sha256": "377f2c6c8674a8b5e1700a945d1b6e2f583a3da2c9ac48102edcbbbde264a11f"
+    },
+    {
+      "path": ".build-outputs/app-debug.apk",
+      "exists": true,
+      "bytes": 53732068,
+      "sha256": "377f2c6c8674a8b5e1700a945d1b6e2f583a3da2c9ac48102edcbbbde264a11f"
+    }
+  ],
+  "apks_byte_identical": true,
+  "mission69_embedded_mp4": {
+    "apk_entry": "assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "bytes": 3107654,
+    "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "expected_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "integrity_match": true,
+    "ffprobe_streams": {
+      "video": "h264 1280x720 24.500s",
+      "audio": "aac 48000 Hz 2 ch 24.521s",
+      "subtitle": "mov_text 24.350s",
+      "format_duration_sec": 24.522
+    }
+  },
+  "android_runtime_probe": {
+    "adb_path": "/opt/android/sdk/platform-tools/adb",
+    "adb_devices_output": "List of devices attached (0 devices)",
+    "emulator_binary": null,
+    "sdk_emulator_dir": "missing (/opt/android/sdk/emulator: No such file or directory)",
+    "kvm_device": "missing (/dev/kvm: No such file or directory)",
+    "host_kernel": "Linux 4.19.0-gvisor x86_64",
+    "host_vcpu": 4,
+    "host_ram_bytes": 12884901888,
+    "robolectric_note": "Robolectric SDK 36 JVM tests passed, which is NOT physical-device or Android Emulator verification."
+  }
+}

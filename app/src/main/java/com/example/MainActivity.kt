@@ -732,6 +732,10 @@ private fun StudioBottomNavigation(
                     AppScreen.MISS_U_TOO_X_OTT -> Icons.Default.LiveTv
                     AppScreen.MOVIE_TRANSFORMATION_STUDIO -> Icons.Default.AutoFixHigh
                     AppScreen.SUPREME_SAMYAM_BRAIN -> Icons.Default.Psychology
+                    AppScreen.ADYA_SONGS_STUDIO -> Icons.Default.MusicNote
+                    AppScreen.MULTILINGUAL_CAPTION_ENGINE -> Icons.Default.Subtitles
+                    AppScreen.ANDROID_WORKSTATION -> Icons.Default.Memory
+                    AppScreen.SUPREME_CEO_24_HUB -> Icons.Default.Hub
                 }
 
                 Surface(
@@ -843,6 +847,10 @@ private fun StudioBottomNavigation(
                                 AppScreen.MISS_U_TOO_X_OTT -> "MISS U TOO X"
                                 AppScreen.MOVIE_TRANSFORMATION_STUDIO -> "Transform"
                                 AppScreen.SUPREME_SAMYAM_BRAIN -> "Samyam"
+                                AppScreen.ADYA_SONGS_STUDIO -> "Songs AI"
+                                AppScreen.MULTILINGUAL_CAPTION_ENGINE -> "Captions AI"
+                                AppScreen.ANDROID_WORKSTATION -> "Workstation"
+                                AppScreen.SUPREME_CEO_24_HUB -> "CEO 24"
                             },
                             color = if (isSelected) TextPrimary else TextSecondary,
                             fontSize = 9.sp,
@@ -1017,5 +1025,9 @@ private fun appScreenToRoute(screen: AppScreen): String = when (screen) {
     AppScreen.MISS_U_TOO_X_OTT -> Screen.MissUTooXOtt.route
     AppScreen.MOVIE_TRANSFORMATION_STUDIO -> Screen.MovieTransformationStudio.route
     AppScreen.SUPREME_SAMYAM_BRAIN -> Screen.SupremeSamyamBrain.route
+    AppScreen.ADYA_SONGS_STUDIO -> Screen.AdyaSongsStudio.route
+    AppScreen.MULTILINGUAL_CAPTION_ENGINE -> Screen.MultilingualCaptionEngine.route
+    AppScreen.ANDROID_WORKSTATION -> Screen.AndroidWorkstation.route
+    AppScreen.SUPREME_CEO_24_HUB -> Screen.SupremeCeo24Hub.route
 }
 

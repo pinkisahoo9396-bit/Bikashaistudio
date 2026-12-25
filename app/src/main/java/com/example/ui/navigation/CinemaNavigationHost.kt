@@ -486,6 +486,34 @@ fun CinemaNavigationHost(
                     }
                 )
             }
+            AppScreen.ADYA_SONGS_STUDIO -> {
+                com.example.ui.screens.songs78.AdyaSongsStudioScreen(
+                    onBack = { viewModel.navigateTo(AppScreen.DASHBOARD) },
+                    onOpenCinemaVideoStudio = { viewModel.navigateTo(AppScreen.VIDEO_STUDIO) }
+                )
+            }
+            AppScreen.MULTILINGUAL_CAPTION_ENGINE -> {
+                com.example.ui.screens.captions77.MultilingualCaptionEngineScreen(
+                    onBack = { viewModel.navigateTo(AppScreen.DASHBOARD) }
+                )
+            }
+            AppScreen.ANDROID_WORKSTATION -> {
+                com.example.ui.screens.workstation.AndroidWorkstationScreen(
+                    onBack = { viewModel.navigateTo(AppScreen.DASHBOARD) },
+                    onOpenSongsStudio = { viewModel.navigateTo(AppScreen.ADYA_SONGS_STUDIO) },
+                    onOpenCaptionsStudio = { viewModel.navigateTo(AppScreen.MULTILINGUAL_CAPTION_ENGINE) },
+                    onOpenVideoStudio = { viewModel.navigateTo(AppScreen.VIDEO_STUDIO) }
+                )
+            }
+            AppScreen.SUPREME_CEO_24_HUB -> {
+                com.example.ui.screens.ceo79.SupremeCeo24Screen(
+                    onBack = { viewModel.navigateTo(AppScreen.DASHBOARD) },
+                    onOpenSongsStudio = { viewModel.navigateTo(AppScreen.ADYA_SONGS_STUDIO) },
+                    onOpenCaptionsStudio = { viewModel.navigateTo(AppScreen.MULTILINGUAL_CAPTION_ENGINE) },
+                    onOpenWorkstation = { viewModel.navigateTo(AppScreen.ANDROID_WORKSTATION) },
+                    onOpenVideoStudio = { viewModel.navigateTo(AppScreen.VIDEO_STUDIO) }
+                )
+            }
         }
     }
 }

@@ -1,0 +1,20 @@
+{
+  "wavFile": "adya_morning_dawn_dsp_real.wav",
+  "wavBytes": 3468336,
+  "wavSha256": "e6deffc5d3de662c783b7540b58b08373468b9686d0ab8400421635f2d7fbc8e",
+  "codec": "PCM_S16LE",
+  "sampleRateHz": 44100,
+  "channels": 2,
+  "bitDepth": 16,
+  "frameCount": 867073,
+  "durationMs": 19661,
+  "peakDbfs": -1.000,
+  "rmsDbfs": -15.520,
+  "dcOffset": -0.000014,
+  "clippedSamples": 0,
+  "isNonSilent": true,
+  "midiBytes": 1872,
+  "noteEventCount": 192,
+  "bpm": 104,
+  "keyName": "D Major"
+}

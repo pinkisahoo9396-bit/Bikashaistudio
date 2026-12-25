@@ -1,0 +1,45 @@
+{
+  "mission": "MISSION 70 - INDEPENDENT VIDEO & AUDIO VERIFICATION",
+  "verified_at": "2026-12-25T14:58:15Z",
+  "zero_cost_cap_inr": 0.0,
+  "videos": [
+    {
+      "id": "MISSION_69_SOURCE",
+      "asset_path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "bytes": 3107654,
+      "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+      "ffmpeg_null_decode": "OK",
+      "streams": {
+        "video": "h264 1280x720 24.500s",
+        "audio": "aac 48000 Hz 2 ch 24.521s",
+        "subtitle": "mov_text 24.350s"
+      },
+      "room_v40_import_test": "AUTOMATED_TEST_PASSED (Robolectric SDK 36)",
+      "mediastore_export_test": "AUTOMATED_TEST_PASSED (Robolectric SDK 36 shadow)",
+      "live_device_playback": "BLOCKED",
+      "live_gallery_reopen": "BLOCKED"
+    },
+    {
+      "id": "MISSION_70_SHORT_FILM",
+      "asset_path": "app/src/main/assets/mission70/adya_dawn_over_odisha_m70_ai_film.mp4",
+      "bytes": 4639663,
+      "sha256": "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54",
+      "ffmpeg_null_decode": "OK",
+      "streams": {
+        "video": "h264 1280x720 24fps 576 frames 24.000s",
+        "audio": "aac 48000 Hz 2 ch 1126 frames 24.000s",
+        "subtitle": "mov_text Hindi+English 4 cues 23.750s"
+      },
+      "av_sync_delta_sec": 0.0,
+      "source_disclosure": "4 original AI-generated 35mm keyframes with Ken Burns motion/crossfades + 25.2s pure-Kotlin AudioDspSynthesisEngine stereo WAV score (NOT neural diffusion video or neural TTS/lip-sync).",
+      "live_device_playback": "BLOCKED",
+      "live_gallery_reopen": "BLOCKED"
+    }
+  ],
+  "apk_bundle_integrity": {
+    "bytes": 58372102,
+    "sha256": "a3a0f0b226eaac829ded41ae19270ff95dd33f579ceb0104b0b140db5151a495",
+    "both_output_paths_identical": true,
+    "both_mp4s_verified_inside_apk": true
+  }
+}

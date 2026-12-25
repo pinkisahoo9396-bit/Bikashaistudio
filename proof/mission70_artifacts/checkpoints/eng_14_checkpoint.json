@@ -1,0 +1,10 @@
+{
+  "roleNumber": 14,
+  "roleTitle": "Cloud Infrastructure Engineer",
+  "status": "BLOCKED",
+  "summary": "0 Owner-owned cloud servers exist; container is managed build host.",
+  "artifactPath": null,
+  "artifactSha256": null,
+  "costInr": 0,
+  "updatedAtMs": 1798210644150
+}

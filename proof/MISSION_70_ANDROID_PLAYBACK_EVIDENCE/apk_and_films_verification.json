@@ -1,0 +1,46 @@
+{
+  "mission": "MISSION 70 - ANDROID PLAYBACK AND EXPORT EVIDENCE",
+  "verified_at": "2026-12-25T14:53:40Z",
+  "device_playback_status": "BLOCKED",
+  "gallery_export_status": "BLOCKED",
+  "independent_reopen_on_android_status": "BLOCKED",
+  "live_verified_count": 0,
+  "adb_devices_output": "List of devices attached (0 devices)",
+  "emulator_available": false,
+  "kvm_available": false,
+  "apks": [
+    {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 58958699,
+      "sha256": "707f7af5f2712e397f711071c278175473f1d00933a6de9083dd52c828560281"
+    },
+    {
+      "path": ".build-outputs/app-debug.apk",
+      "bytes": 58958699,
+      "sha256": "707f7af5f2712e397f711071c278175473f1d00933a6de9083dd52c828560281"
+    }
+  ],
+  "embedded_verified_films": [
+    {
+      "asset": "assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "bytes": 3107654,
+      "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+    },
+    {
+      "asset": "assets/mission70/adya_dawn_over_odisha_m70_ai_film.mp4",
+      "bytes": 4639663,
+      "sha256": "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54"
+    },
+    {
+      "asset": "assets/mission70/adya_dawn_over_odisha_m70.srt",
+      "bytes": 894,
+      "sha256": "194720281a29a39efba80e19504def8165d93a7d4b6517d83e4975fccbde61d0"
+    },
+    {
+      "asset": "assets/mission70/adya_dawn_over_odisha_poster.jpg",
+      "bytes": 773330,
+      "sha256": "f1acc57a88cce3db81a394102d4e1c61f2acac55e4e6be54bb91817420ff66e4"
+    }
+  ],
+  "honesty_statement": "Desktop ffmpeg decode/ffprobe verification and Robolectric SDK 36 unit tests passed, which is NOT Android Emulator or physical-device Media3/ExoPlayer playback or MediaStore Gallery export verification."
+}

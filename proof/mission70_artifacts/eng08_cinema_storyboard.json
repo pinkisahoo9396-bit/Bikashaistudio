@@ -1,0 +1,19 @@
+{
+  "project": "Mission 70: Adya Dawn Over Odisha",
+  "objective": "Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package",
+  "format": "SHORT_FILM",
+  "scenes": [
+    {
+      "scene": 1,
+      "setting": "EXT. KONARK COAST - DAWN",
+      "action": "Golden sunrise breaks over calm waves as Adya opens her sketchbook.",
+      "dialogue": "हर सुबह एक नई शुरुआत लेकर आती है।"
+    },
+    {
+      "scene": 2,
+      "setting": "INT. STUDIO - MORNING",
+      "action": "Warm sunbeams cross a desk showing storyboards and headphones.",
+      "dialogue": "Every honest creation deserves its own light."
+    }
+  ]
+}

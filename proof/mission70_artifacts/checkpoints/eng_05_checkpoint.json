@@ -1,0 +1,10 @@
+{
+  "roleNumber": 5,
+  "roleTitle": "AI Model Research Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Audited 8 models; blocked 1 NC-only model(s).",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng05_model_license_audit.json",
+  "artifactSha256": "0ee62dbaf7965343dc764219e83df349e9e20399b4dfd80d87139c8c595e4fd4",
+  "costInr": 0,
+  "updatedAtMs": 1798210643798
+}

@@ -1,0 +1,10 @@
+{
+  "roleNumber": 18,
+  "roleTitle": "QA Testing Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Automated JVM\/Robolectric verification active; device tests explicitly blocked.",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng18_qa_summary.json",
+  "artifactSha256": "d27cbb1302a739943c0b19c9278feada60a7222cdb3cee0403bb74a1cb06f942",
+  "costInr": 0,
+  "updatedAtMs": 1798210644160
+}

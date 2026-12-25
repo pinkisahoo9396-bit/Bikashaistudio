@@ -1,0 +1,21 @@
+{
+  "company": "BIKASH AI STUDIO",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "generated_at": "2026-12-25T04:00:00-08:00",
+  "zero_cost_cap_inr": 0.0,
+  "actual_operating_cost_inr": 0.0,
+  "live_verified_count": 0,
+  "apk_build_status": "AUTOMATED_TEST_PASSED",
+  "features": [
+    {"feature": "Existing Project Protection (Modules 1-69, Room v40, Firebase, MISS U TOO X)", "status": "AUTOMATED_TEST_PASSED", "evidence": "compile_applet succeeded; Room v40 schema untouched"},
+    {"feature": "Mission 69 Real Android MP4 Playback & MediaStore Export", "status": "BLOCKED", "evidence": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 (SHA-256 2a0272f0...); no emulator/device in container"},
+    {"feature": "ADYA Supreme AI Songs Studio & Pure-Kotlin DSP Engine", "status": "AUTOMATED_TEST_PASSED", "evidence": "proof/songs/adya_morning_dawn_dsp_real.wav (3,468,336 B, 44.1kHz stereo, SHA-256 e6deffc5...) & 3/3 Robolectric tests passed"},
+    {"feature": "Neural Human-Like AI Singing Weights", "status": "OWNER_SETUP_REQUIRED", "evidence": "Open-source Apache-2.0/MIT audit complete (ACE-Step, YuE, DiffRhythm, DiffSinger); awaits free external GPU runtime"},
+    {"feature": "Module 77 Multilingual Captions & QC Engine", "status": "IMPLEMENTED", "evidence": "core-production/src/main/java/com/example/captions77/ compiles cleanly"},
+    {"feature": "Android Hardware-Adaptive Workstation Profiler", "status": "IMPLEMENTED", "evidence": "core-production/src/main/java/com/example/workstation/AndroidWorkstationProfiler.kt compiles cleanly"},
+    {"feature": "Firebase AI Logic (Gemini 4 Hydrogen / 3.5 Flash Lite)", "status": "CONFIGURED", "evidence": "App Check & Schema.obj wired; awaits live Android Emulator/device"},
+    {"feature": "PaAbXstreem Release Manifest (0 streams, ₹0 royalties)", "status": "AUTOMATED_TEST_PASSED", "evidence": "AdyaMusicEngineTest verified unsigned JSON export with zero fake metrics"},
+    {"feature": "Physically Owned GPUs / Cloud Servers / Data Center", "status": "BLOCKED", "evidence": "0 owned GPUs/servers; container has 4 vCPU, 12 GiB RAM, GPU=NONE, KVM=NO"}
+  ]
+}

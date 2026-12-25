@@ -1,0 +1,10 @@
+{
+  "roleNumber": 20,
+  "roleTitle": "Bug Repair Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Verified error detection & safe recovery guard.",
+  "artifactPath": null,
+  "artifactSha256": null,
+  "costInr": 0,
+  "updatedAtMs": 1798210644161
+}

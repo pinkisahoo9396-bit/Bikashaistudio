@@ -1,0 +1,10 @@
+{
+  "roleNumber": 10,
+  "roleTitle": "Voice Synthesis Engineer",
+  "status": "OWNER_SETUP_REQUIRED",
+  "summary": "Consent-gated mic recorder ready; neural voice\/singing awaits free GPU runtime.",
+  "artifactPath": null,
+  "artifactSha256": null,
+  "costInr": 0,
+  "updatedAtMs": 1798210644143
+}

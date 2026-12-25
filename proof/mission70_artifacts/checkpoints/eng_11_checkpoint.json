@@ -1,0 +1,10 @@
+{
+  "roleNumber": 11,
+  "roleTitle": "Image Generation Engineer",
+  "status": "CONFIGURED",
+  "summary": "Generated original poster prompt JSON; live raster render awaits image backend.",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng11_visual_prompts.json",
+  "artifactSha256": "29dfcaf8aa69aada80986396619abbaa077125b45f8d0a58e662187735622f53",
+  "costInr": 0,
+  "updatedAtMs": 1798210644144
+}

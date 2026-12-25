@@ -1,0 +1,10 @@
+{
+  "roleNumber": 3,
+  "roleTitle": "Backend Engineer",
+  "status": "CONFIGURED",
+  "summary": "Firebase wired; awaits live Android Emulator\/device with App Check.",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng03_backend_check.json",
+  "artifactSha256": "3ce9886d30846a757b76a04959bd5ec3169c7c0ad150575a7d0f3303428da4ff",
+  "costInr": 0,
+  "updatedAtMs": 1798210643786
+}

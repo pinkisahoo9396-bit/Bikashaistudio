@@ -1,0 +1,10 @@
+{
+  "roleNumber": 24,
+  "roleTitle": "Content Production Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Verified 13 formats x 22 production stages with honest blockers.",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng24_pipeline_22.json",
+  "artifactSha256": "bc6ca9799a54a6e808df7f7890c6299dba5b124008b14ac6ca1d5fc9d681d821",
+  "costInr": 0,
+  "updatedAtMs": 1798210644197
+}

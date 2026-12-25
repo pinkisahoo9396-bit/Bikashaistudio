@@ -1,0 +1,10 @@
+{
+  "roleNumber": 16,
+  "roleTitle": "Cybersecurity Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Security invariants confirmed (no hardcoded key, consent-gated mic, ₹0 cap).",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng16_security_audit.json",
+  "artifactSha256": "8f70a8c534e9265870f783462b12a6a91f6133aa21ad67c20d7ceab69ef5abad",
+  "costInr": 0,
+  "updatedAtMs": 1798210644150
+}

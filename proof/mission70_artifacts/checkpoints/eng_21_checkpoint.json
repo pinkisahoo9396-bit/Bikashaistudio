@@ -1,0 +1,10 @@
+{
+  "roleNumber": 21,
+  "roleTitle": "Performance Optimization Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Verified hardware-adaptive RAM tiering (4 GB to 256 GB physical RAM).",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng21_perf_tiers.json",
+  "artifactSha256": "9b0f252b5f2b01765931695e17476ae5331094672ce859d8c5fd7924fddcc6d7",
+  "costInr": 0,
+  "updatedAtMs": 1798210644162
+}

@@ -1,0 +1,228 @@
+{
+  "planId": "plan_e97256b3",
+  "objective": "Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package",
+  "contentFormat": "SHORT_FILM",
+  "sourceMethod": "DETERMINISTIC_SUPREME_CEO_COORDINATOR",
+  "actualCostInr": 0,
+  "createdAtMs": 1798210644156,
+  "taskCount": 24,
+  "stageCount": 22,
+  "tasks": [
+    {
+      "id": "task_d025e30b",
+      "roleNumber": 1,
+      "engineer": "Chief AI Architect",
+      "status": "IMPLEMENTED",
+      "action": "Chief AI Architect: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Coordinates multi-module architecture & zero-cost policy.",
+      "costInr": 0
+    },
+    {
+      "id": "task_1aa21af1",
+      "roleNumber": 2,
+      "engineer": "Android Application Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "Android Application Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Native Kotlin + Jetpack Compose + Material 3 across 5 Gradle modules.",
+      "costInr": 0
+    },
+    {
+      "id": "task_53ff387b",
+      "roleNumber": 3,
+      "engineer": "Backend Engineer",
+      "status": "CONFIGURED",
+      "action": "Backend Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Firebase AI Logic, Firestore, App Check & Auth integration.",
+      "costInr": 0
+    },
+    {
+      "id": "task_bec6b4ff",
+      "roleNumber": 4,
+      "engineer": "Frontend Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "Frontend Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Adaptive Compose UI with 48dp touch targets & RTL support.",
+      "costInr": 0
+    },
+    {
+      "id": "task_748cfe05",
+      "roleNumber": 5,
+      "engineer": "AI Model Research Engineer",
+      "status": "IMPLEMENTED",
+      "action": "AI Model Research Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Audits Apache-2.0\/MIT open models; blocks CC-BY-NC-4.0 from commercial release.",
+      "costInr": 0
+    },
+    {
+      "id": "task_fac40cfd",
+      "roleNumber": 6,
+      "engineer": "Machine Learning Engineer",
+      "status": "OWNER_SETUP_REQUIRED",
+      "action": "Machine Learning Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Quantization & local SLM pipeline awaiting device NPU\/GPU runtime.",
+      "costInr": 0
+    },
+    {
+      "id": "task_579355d0",
+      "roleNumber": 7,
+      "engineer": "Video Generation Engineer",
+      "status": "BLOCKED",
+      "action": "Video Generation Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Awaits free authorized GPU video backend for new AI MP4 clips.",
+      "costInr": 0
+    },
+    {
+      "id": "task_3f793162",
+      "roleNumber": 8,
+      "engineer": "Cinema Production Engineer",
+      "status": "CONFIGURED",
+      "action": "Cinema Production Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Story\/screenplay\/storyboard\/camera structured Gemini pipeline.",
+      "costInr": 0
+    },
+    {
+      "id": "task_b0f17761",
+      "roleNumber": 9,
+      "engineer": "Music Generation Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "Music Generation Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Pure-Kotlin 44.1kHz stereo PCM DSP, MIDI, mastering & stem split.",
+      "costInr": 0
+    },
+    {
+      "id": "task_26db3e16",
+      "roleNumber": 10,
+      "engineer": "Voice Synthesis Engineer",
+      "status": "OWNER_SETUP_REQUIRED",
+      "action": "Voice Synthesis Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Consent-gated mic capture ready; neural singing awaits free GPU.",
+      "costInr": 0
+    },
+    {
+      "id": "task_ecd37cbc",
+      "roleNumber": 11,
+      "engineer": "Image Generation Engineer",
+      "status": "CONFIGURED",
+      "action": "Image Generation Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Existing Image Studio & cover art prompt generation.",
+      "costInr": 0
+    },
+    {
+      "id": "task_d3319dfc",
+      "roleNumber": 12,
+      "engineer": "Web Development Engineer",
+      "status": "NOT_STARTED",
+      "action": "Web Development Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Authorized website & SEO article generation planned.",
+      "costInr": 0
+    },
+    {
+      "id": "task_4a7201b9",
+      "roleNumber": 13,
+      "engineer": "Database Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "Database Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Room Database v40 preserved intact + JSON file checkpoints.",
+      "costInr": 0
+    },
+    {
+      "id": "task_afaf1a49",
+      "roleNumber": 14,
+      "engineer": "Cloud Infrastructure Engineer",
+      "status": "BLOCKED",
+      "action": "Cloud Infrastructure Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "0 owned cloud servers; uses managed AI Studio build container.",
+      "costInr": 0
+    },
+    {
+      "id": "task_2cb9f7c5",
+      "roleNumber": 15,
+      "engineer": "GPU Optimization Engineer",
+      "status": "BLOCKED",
+      "action": "GPU Optimization Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Build container has GPU=NONE; physical GPUs require real hardware.",
+      "costInr": 0
+    },
+    {
+      "id": "task_f8baebb4",
+      "roleNumber": 16,
+      "engineer": "Cybersecurity Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "Cybersecurity Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Zero hardcoded Gemini API keys, App Check & consent-gated mic.",
+      "costInr": 0
+    },
+    {
+      "id": "task_a508d444",
+      "roleNumber": 17,
+      "engineer": "Automation Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "Automation Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Queues, checkpoints, resume state & proof JSON emitters.",
+      "costInr": 0
+    },
+    {
+      "id": "task_18315b1d",
+      "roleNumber": 18,
+      "engineer": "QA Testing Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "QA Testing Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Robolectric SDK 36 tests verified; emulator tests blocked.",
+      "costInr": 0
+    },
+    {
+      "id": "task_6322895c",
+      "roleNumber": 19,
+      "engineer": "DevOps Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "DevOps Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Tuned Gradle 4-vCPU build & synced debug APK outputs.",
+      "costInr": 0
+    },
+    {
+      "id": "task_b43dadcd",
+      "roleNumber": 20,
+      "engineer": "Bug Repair Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "Bug Repair Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Resolved compile\/timeout issues with zero regression.",
+      "costInr": 0
+    },
+    {
+      "id": "task_726fe12a",
+      "roleNumber": 21,
+      "engineer": "Performance Optimization Engineer",
+      "status": "IMPLEMENTED",
+      "action": "Performance Optimization Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Hardware-adaptive RAM\/thermal\/battery profiling (AndroidWorkstationProfiler).",
+      "costInr": 0
+    },
+    {
+      "id": "task_652a8c4e",
+      "roleNumber": 22,
+      "engineer": "Localization Engineer",
+      "status": "AUTOMATED_TEST_PASSED",
+      "action": "Localization Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "9 languages incl. Hindi, Odia, Korean, Japanese & Arabic RTL.",
+      "costInr": 0
+    },
+    {
+      "id": "task_55157799",
+      "roleNumber": 23,
+      "engineer": "OTT Platform Engineer",
+      "status": "IMPLEMENTED",
+      "action": "OTT Platform Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "PaAbXstreem manifest export & MISS U TOO X isolation preserved.",
+      "costInr": 0
+    },
+    {
+      "id": "task_13ea2a28",
+      "roleNumber": 24,
+      "engineer": "Content Production Engineer",
+      "status": "IMPLEMENTED",
+      "action": "Content Production Engineer: Execute authorized work for 'Mission 70: Adya Dawn Over Odisha — genuine short cinematic production package'",
+      "notes": "Coordinates 13 content pipelines across 22 production stages.",
+      "costInr": 0
+    }
+  ]
+}

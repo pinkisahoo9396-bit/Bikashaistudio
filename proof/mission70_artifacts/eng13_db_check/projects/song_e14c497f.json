@@ -1,0 +1,64 @@
+{
+  "id": "song_e14c497f",
+  "title": "DB Check",
+  "albumTitle": "Singles",
+  "artistCredit": "ADYA Supreme AI Studio",
+  "genre": "HINDI",
+  "mood": "PEACEFUL",
+  "language": "HINDI",
+  "vocalStyle": "INSTRUMENTAL_ONLY",
+  "pipelineMode": "FULL_SONG_COMPOSITION",
+  "bpm": 96,
+  "keyRootMidi": 60,
+  "keyName": "C Major",
+  "totalBars": 2,
+  "durationMs": 5000,
+  "audioSourceLabel": "ON_DEVICE_DSP_PCM_44100HZ_STEREO",
+  "vocalSynthesisHonestStatus": "INSTRUMENTAL_ONLY",
+  "lyricsSource": "TEMPLATE_PLACEHOLDER_FOR_GEMINI",
+  "userConsentForVoice": false,
+  "createdAtMs": 1798210644148,
+  "wavFilePath": "",
+  "midiFilePath": "",
+  "srtFilePath": "",
+  "coverArtPrompt": "Album cover art for 'DB Check', Hindi Music Peaceful aesthetic, cinematic lighting, rich gold and midnight indigo, no text.",
+  "sections": [
+    {
+      "id": "af860783-17f5-41f8-b6b5-660a4e27f154",
+      "label": "Intro & Verse 1",
+      "lyrics": "[Intro & Verse 1] (Gemini AI se original Hindi Hindi Music lyrics generate karein ya apni line likhein)",
+      "startMs": 0,
+      "endMs": 2500,
+      "chords": [
+        "C"
+      ]
+    },
+    {
+      "id": "88a187b0-d0cd-47ec-9c87-4c0071d91e32",
+      "label": "Chorus",
+      "lyrics": "[Chorus] (Gemini AI se original Hindi Hindi Music lyrics generate karein ya apni line likhein)",
+      "startMs": 2500,
+      "endMs": 5000,
+      "chords": [
+        "F"
+      ]
+    },
+    {
+      "id": "2d4516c6-290a-43bb-884e-8af31d291c72",
+      "label": "Bridge & Instrumental",
+      "lyrics": "[Bridge & Instrumental] (Gemini AI se original Hindi Hindi Music lyrics generate karein ya apni line likhein)",
+      "startMs": 5000,
+      "endMs": 5000,
+      "chords": []
+    },
+    {
+      "id": "42e5fa32-1453-4534-934b-7d72e503903e",
+      "label": "Final Chorus & Outro",
+      "lyrics": "[Final Chorus & Outro] (Gemini AI se original Hindi Hindi Music lyrics generate karein ya apni line likhein)",
+      "startMs": 7500,
+      "endMs": 5000,
+      "chords": []
+    }
+  ],
+  "noteCount": 50
+}

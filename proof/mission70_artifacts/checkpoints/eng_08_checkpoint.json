@@ -1,0 +1,10 @@
+{
+  "roleNumber": 8,
+  "roleTitle": "Cinema Production Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Generated original 2-scene Mission 70 screenplay & storyboard JSON.",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng08_cinema_storyboard.json",
+  "artifactSha256": "e00eaf1795d47f8f4ae5664642af10b422b16d5fa8f8b958b82939c2eb78209d",
+  "costInr": 0,
+  "updatedAtMs": 1798210643800
+}

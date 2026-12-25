@@ -1,0 +1,10 @@
+{
+  "roleNumber": 7,
+  "roleTitle": "Video Generation Engineer",
+  "status": "BLOCKED",
+  "summary": "No free authorized GPU video generation server connected (ZERO_COST_CAP = ₹0.00).",
+  "artifactPath": null,
+  "artifactSha256": null,
+  "costInr": 0,
+  "updatedAtMs": 1798210643799
+}

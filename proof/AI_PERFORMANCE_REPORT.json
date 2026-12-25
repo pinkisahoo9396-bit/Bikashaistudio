@@ -1,0 +1,23 @@
+{
+  "module": "Module 77 - AI Performance Analytics & Optimization",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "timestamp": "2026-12-25T06:06:00-08:00",
+  "status": "AWAITING_AUTHORIZED_ANALYTICS_APIS",
+  "has_live_verified_analytics": false,
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "paid_ads_or_services_activated": false,
+  "fabricated_metrics_count": 0,
+  "platforms": [
+    {"platform": "YouTube", "connection_status": "NOT_CONNECTED", "views": 0, "watch_time_minutes": 0.0, "shares": 0, "comments": 0, "genuine_downloads": 0, "verified_revenue_inr": 0.0, "blocker": "YouTube Analytics API OAuth 2.0 not authorized."},
+    {"platform": "Instagram", "connection_status": "NOT_CONNECTED", "views": 0, "watch_time_minutes": 0.0, "shares": 0, "comments": 0, "genuine_downloads": 0, "verified_revenue_inr": 0.0, "blocker": "Meta Graph API Insights OAuth 2.0 not authorized."},
+    {"platform": "Facebook", "connection_status": "NOT_CONNECTED", "views": 0, "watch_time_minutes": 0.0, "shares": 0, "comments": 0, "genuine_downloads": 0, "verified_revenue_inr": 0.0, "blocker": "Meta Graph API Insights OAuth 2.0 not authorized."},
+    {"platform": "TikTok", "connection_status": "NOT_CONNECTED", "views": 0, "watch_time_minutes": 0.0, "shares": 0, "comments": 0, "genuine_downloads": 0, "verified_revenue_inr": 0.0, "blocker": "TikTok Display/Research API OAuth 2.0 not authorized."},
+    {"platform": "X", "connection_status": "NOT_CONNECTED", "views": 0, "watch_time_minutes": 0.0, "shares": 0, "comments": 0, "genuine_downloads": 0, "verified_revenue_inr": 0.0, "blocker": "X API v2 Analytics OAuth 2.0 not authorized."}
+  ],
+  "verified_recommendations": [
+    "Connect authorized YouTube, Meta, TikTok, and X OAuth 2.0 analytics APIs before enabling performance-based ranking.",
+    "Split bilingual Mission 69 subtitle lines slightly for future releases to reduce average CPS from 17.68 to <= 15.0 for mobile comfort.",
+    "Maintain strict organic posting policy (max 1 post/platform/day, zero fake engagement, ₹0.00 ad spend without Owner approval)."
+  ]
+}

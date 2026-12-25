@@ -1,0 +1,36 @@
+{
+  "company": "BIKASH AI STUDIO",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "generated_at": "2026-12-25T04:00:00-08:00",
+  "zero_cost_cap_inr": 0.0,
+  "actual_operating_cost_inr": 0.0,
+  "hardware_reality": {
+    "assumes_256gb_ram": false,
+    "profiler_class": "com.example.workstation.AndroidWorkstationProfiler",
+    "virtual_ram_policy": "ActivityManager.MemoryInfo.totalMem only; OEM RAM Plus/Virtual RAM flash swap is explicitly warned against and never treated as LPDDR physical RAM."
+  },
+  "build_container_measured_specs": {
+    "cpu_cores": 4,
+    "ram_total_bytes": 12884901888,
+    "ram_available_bytes": 9114603520,
+    "disk_total_bytes": 540694511616,
+    "disk_available_bytes": 538944823296,
+    "gpu": "NONE",
+    "kvm": false,
+    "emulator": false
+  },
+  "priority_matrix": [
+    {"priority": "P0", "name": "Preserve existing app, Modules 1-69, Room v40, Firebase, MISS U TOO X", "status": "AUTOMATED_TEST_PASSED"},
+    {"priority": "P1", "name": "Mission 69 MP4 real Android playback & MediaStore Gallery export", "status": "BLOCKED"},
+    {"priority": "P2", "name": "ADYA Supreme Cinema Engine (Gemini structured story/script/video pipeline)", "status": "CONFIGURED"},
+    {"priority": "P3", "name": "ADYA AI Songs Studio (44.1kHz PCM DSP, MIDI, SRT/VTT, 12 agents)", "status": "AUTOMATED_TEST_PASSED"},
+    {"priority": "P3b", "name": "Neural human-like AI singing synthesis", "status": "OWNER_SETUP_REQUIRED"},
+    {"priority": "P3c", "name": "Module 77 Multilingual Captions & QC Engine", "status": "IMPLEMENTED"},
+    {"priority": "P4", "name": "Android Hardware-Adaptive Workstation Profiler", "status": "IMPLEMENTED"},
+    {"priority": "P5", "name": "Proprietary trained foundation model weights", "status": "NOT_STARTED"},
+    {"priority": "P6", "name": "Owner-owned GPUs, servers & data center", "status": "BLOCKED"},
+    {"priority": "P7", "name": "PaAbXstreem Global OTT release manifest (0 streams, ₹0 royalties)", "status": "IMPLEMENTED"},
+    {"priority": "P8", "name": "Authorized social media & analytics API integrations", "status": "OWNER_SETUP_REQUIRED"}
+  ],
+  "live_verified_count": 0
+}

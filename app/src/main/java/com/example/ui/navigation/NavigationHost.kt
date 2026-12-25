@@ -747,5 +747,47 @@ fun NavigationHost(
                 }
             )
         }
+        composable(Screen.AdyaSongsStudio.route) {
+            com.example.ui.screens.songs78.AdyaSongsStudioScreen(
+                onBack = {
+                    viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
+                },
+                onOpenCinemaVideoStudio = {
+                    viewModel.navigateTo(com.example.ui.AppScreen.VIDEO_STUDIO)
+                }
+            )
+        }
+        composable(Screen.MultilingualCaptionEngine.route) {
+            com.example.ui.screens.captions77.MultilingualCaptionEngineScreen(
+                onBack = {
+                    viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
+                }
+            )
+        }
+        composable(Screen.AndroidWorkstation.route) {
+            com.example.ui.screens.workstation.AndroidWorkstationScreen(
+                onBack = {
+                    viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD)
+                },
+                onOpenSongsStudio = {
+                    viewModel.navigateTo(com.example.ui.AppScreen.ADYA_SONGS_STUDIO)
+                },
+                onOpenCaptionsStudio = {
+                    viewModel.navigateTo(com.example.ui.AppScreen.MULTILINGUAL_CAPTION_ENGINE)
+                },
+                onOpenVideoStudio = {
+                    viewModel.navigateTo(com.example.ui.AppScreen.VIDEO_STUDIO)
+                }
+            )
+        }
+        composable(Screen.SupremeCeo24Hub.route) {
+            com.example.ui.screens.ceo79.SupremeCeo24Screen(
+                onBack = { viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD) },
+                onOpenSongsStudio = { viewModel.navigateTo(com.example.ui.AppScreen.ADYA_SONGS_STUDIO) },
+                onOpenCaptionsStudio = { viewModel.navigateTo(com.example.ui.AppScreen.MULTILINGUAL_CAPTION_ENGINE) },
+                onOpenWorkstation = { viewModel.navigateTo(com.example.ui.AppScreen.ANDROID_WORKSTATION) },
+                onOpenVideoStudio = { viewModel.navigateTo(com.example.ui.AppScreen.VIDEO_STUDIO) }
+            )
+        }
     }
 }

@@ -1,0 +1,75 @@
+{
+  "company": "BIKASH AI STUDIO",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "owner": "Bikash Kumar Naik",
+  "timestamp": "2026-12-25T04:00:00-08:00",
+  "zero_cost_cap_inr": 0.0,
+  "actual_operating_cost_inr": 0.0,
+  "proprietary_software_inventory": {
+    "kotlin_source_files_total": 823,
+    "gradle_modules": [":app", ":core-database", ":core-engines", ":core-production", ":feature-enterprise"],
+    "room_database_version": 40,
+    "modules_1_to_69_preserved": true,
+    "new_first_party_engines": [
+      "com.example.captions77 (Multilingual Caption & QC Engine)",
+      "com.example.songs78 (ADYA Supreme AI Songs Studio & Pure-Kotlin DSP Engine)",
+      "com.example.workstation (Android Hardware-Adaptive Workstation Profiler)"
+    ]
+  },
+  "ai_model_ownership_status": {
+    "owned_first_party_algorithms": ["ADYA Pure-Kotlin PCM DSP Synth/Mix/Master/Stem-Split", "SRT/VTT/TTML/ASS Parser & QC Engine", "Android Hardware-Adaptive Profiler"],
+    "proprietary_trained_foundation_llm_weights": "NOT_STARTED",
+    "external_authorized_ai_runtime": "Firebase AI Logic (gen-lang-client-0423243904, gemini-4-hydrogen / gemini-3.5-flash-lite)"
+  },
+  "external_dependency_inventory": [
+    {"dependency": "Google Firebase AI Logic / App Check / Auth / Firestore", "role": "Cloud LLM inference, auth & storage", "replacement_roadmap": "Self-hosted Apache-2.0 small/medium models once Owner funds physical servers"},
+    {"dependency": "Android Jetpack / Compose / Material 3 / Media3", "role": "Native OS UI & media playback", "replacement_roadmap": "Retained (Apache-2.0 open-source OS framework)"},
+    {"dependency": "OkHttp / Hilt / Room / Kotlinx Coroutines", "role": "Networking, DI, local SQLite, concurrency", "replacement_roadmap": "Retained (Apache-2.0 open-source)"}
+  ],
+  "gpu_hardware_inventory": {
+    "physically_owned_gpus": 0,
+    "build_container_gpu": "NONE",
+    "data_centers_owned": 0,
+    "reality_note": "Code cannot manufacture physical GPUs, electricity, or data centers. Zero physical hardware ownership claimed."
+  },
+  "cloud_infrastructure_status": {
+    "owned_cloud_servers": 0,
+    "current_build_runtime": "AI Studio managed Linux build container (4 vCPU, 12 GiB RAM, 503 GiB disk, NO /dev/kvm, NO emulator)"
+  },
+  "storage_capacity": {
+    "build_container_total_bytes": 540694511616,
+    "build_container_available_bytes": 538944823296,
+    "owner_owned_storage_array_bytes": 0
+  },
+  "computing_capacity": {
+    "build_container_cpu_cores": 4,
+    "build_container_ram_total_bytes": 12884901888,
+    "build_container_ram_available_bytes": 9114603520
+  },
+  "device_testing_status": {
+    "adb_binary_present": true,
+    "android_emulator_binary_present": false,
+    "kvm_hardware_acceleration": false,
+    "connected_physical_devices": 0,
+    "robolectric_unit_tests": "AUTOMATED_TEST_PASSED",
+    "live_emulator_or_device_tests": "BLOCKED"
+  },
+  "security_verification": {
+    "hardcoded_gemini_api_key_in_app": false,
+    "signing_configs_preserved": true,
+    "broad_storage_permissions_requested": false,
+    "voice_recording_consent_gated": true
+  },
+  "mission_69_mp4_asset": {
+    "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "bytes": 3107654,
+    "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "android_playback_status": "BLOCKED",
+    "gallery_export_status": "BLOCKED"
+  },
+  "remaining_blockers": [
+    "Physical GPUs, servers, and Android testing devices require real hardware procurement or Owner's Streaming Android Emulator / personal phone.",
+    "Mission 69 MP4 playback & MediaStore export still require a live Android runtime.",
+    "Neural singing and neural text-to-video generation require an authorized free/owned GPU runtime."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "roleNumber": 6,
+  "roleTitle": "Machine Learning Engineer",
+  "status": "OWNER_SETUP_REQUIRED",
+  "summary": "Local INT4 SLM inference awaits compatible device NPU\/GPU runtime.",
+  "artifactPath": null,
+  "artifactSha256": null,
+  "costInr": 0,
+  "updatedAtMs": 1798210643798
+}

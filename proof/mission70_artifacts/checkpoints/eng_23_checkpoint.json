@@ -1,0 +1,10 @@
+{
+  "roleNumber": 23,
+  "roleTitle": "OTT Platform Engineer",
+  "status": "AUTOMATED_TEST_PASSED",
+  "summary": "Exported unsigned PaAbXstreem manifest (streams=0, ₹0.00).",
+  "artifactPath": "\/app\/applet\/proof\/mission70_artifacts\/eng23_ott\/releases\/song_892462cc_paabxstreem_release.json",
+  "artifactSha256": "23eaf1caac1ca81db7fcb82ce5d20aedee5ef28bb0db17395e705ba15ce12734",
+  "costInr": 0,
+  "updatedAtMs": 1798210644196
+}
