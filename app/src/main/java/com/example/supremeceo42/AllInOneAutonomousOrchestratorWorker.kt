@@ -413,6 +413,24 @@ class AllInOneAutonomousOrchestratorWorker(
                     }
                 }
 
+                // 19. Mission 70 Short Film Checkpoint, SHA-256, SRT QC & Device Playback Audit
+                outcomes += executeIsolated("mission70_film_and_device_audit", "Mission 70 Film & Device Audit") {
+                    val m70 = com.example.ui.screens.ceo79.Mission70FilmAcceptanceHelper.inspectPersistedState(appContext)
+                    val assetPresent = runCatching {
+                        appContext.assets.list("mission70")?.contains(com.example.ui.screens.ceo79.Mission70FilmAcceptanceHelper.FILE_NAME) == true
+                    }.getOrDefault(false)
+                    val detail = "assetBundled=$assetPresent, localShaMatched=${m70.shaMatched}, " +
+                        "srtCues=${m70.subtitleCuesVerified}, srtQc=${m70.subtitleQcPassed}, " +
+                        "galleryReopenVerified=${m70.galleryReopenVerified}, costInr=0.0"
+                    if (!assetPresent) {
+                        "FAILED" to detail
+                    } else if (!m70.galleryReopenVerified) {
+                        "SKIPPED_OWNER_SETUP_REQUIRED" to "$detail (awaiting live Android device playback & Gallery reopen)"
+                    } else {
+                        "COMPLETED" to detail
+                    }
+                }
+
                 val completed = outcomes.count { it.status == "COMPLETED" }
                 val skipped = outcomes.count { it.status.startsWith("SKIPPED") }
                 val failed = outcomes.count { it.status == "FAILED" }

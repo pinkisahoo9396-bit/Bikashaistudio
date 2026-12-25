@@ -35,12 +35,14 @@ class Mission70FilmAcceptanceTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun importVerifyAndExportReopen_matchesExactMission70Sha256() {
+    fun importVerifyAndExportReopen_matchesExactMission70Sha256_andResumesFromCheckpoint() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val state = runBlocking { Mission70FilmAcceptanceHelper.importAndVerify(ctx) }
         assertTrue("Mission 70 MP4 must pass size & SHA-256 verification", state.isReadyForPlayback)
         assertEquals(Mission70FilmAcceptanceHelper.EXPECTED_SIZE_BYTES, state.fileSizeBytes)
         assertEquals(Mission70FilmAcceptanceHelper.EXPECTED_SHA256, state.sha256Hex)
+        assertEquals(4, state.subtitleCuesVerified)
+        assertTrue("Bundled bilingual SRT must pass QC", state.subtitleQcPassed)
 
         val fakeExporter = object : GalleryExporter {
             override fun checkStoragePermissionStatus() = StoragePermissionStatus(
@@ -69,10 +71,29 @@ class Mission70FilmAcceptanceTest {
                 )
         }
 
-        val exported = runBlocking { Mission70FilmAcceptanceHelper.exportAndReopenVerify(state, fakeExporter) }
+        val exported = runBlocking { Mission70FilmAcceptanceHelper.exportAndReopenVerify(state, fakeExporter, ctx) }
         assertTrue(exported.galleryExported)
         assertTrue(exported.galleryReopenVerified)
         assertEquals("content://media/external/video/media/7001", exported.galleryUri)
+
+        // Simulate app restart / crash recovery
+        val resumed = runBlocking { Mission70FilmAcceptanceHelper.inspectPersistedState(ctx) }
+        assertTrue(resumed.isReadyForPlayback)
+        assertTrue(resumed.galleryExported)
+        assertTrue(resumed.galleryReopenVerified)
+        assertEquals("content://media/external/video/media/7001", resumed.galleryUri)
+        assertEquals(4, resumed.subtitleCuesVerified)
+    }
+
+    @Test
+    fun inspectPersistedState_rejectsTamperedLocalMp4() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val target = Mission70FilmAcceptanceHelper.targetFile(ctx)
+        target.writeText("tampered-not-an-mp4", Charsets.UTF_8)
+        val state = runBlocking { Mission70FilmAcceptanceHelper.inspectPersistedState(ctx) }
+        assertFalse("Tampered MP4 must never pass integrity check", state.isReadyForPlayback)
+        assertFalse(state.shaMatched)
+        assertNull(state.localFilePath)
     }
 
     @Test
@@ -83,7 +104,8 @@ class Mission70FilmAcceptanceTest {
                     Mission70FilmAcceptanceCard(
                         initialState = Mission70FilmState(
                             statusMessage = "Ready to verify Mission 70 MP4"
-                        )
+                        ),
+                        autoInspectOnLaunch = false
                     )
                 }
             }

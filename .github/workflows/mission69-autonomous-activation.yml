@@ -35,10 +35,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
@@ -84,7 +84,7 @@ jobs:
           echo "PASS: Zero secret patterns found in Mission 69/72 JSON evidence."
 
       - name: Upload Mission 69 Evidence & Generated Media Artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: mission69-acceptance-evidence
           path: |

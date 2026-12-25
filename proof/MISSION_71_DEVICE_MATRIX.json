@@ -1,0 +1,54 @@
+{
+  "mission": "MISSION 71 - DEVICE & TEST ENVIRONMENT MATRIX",
+  "generated_at": "2026-12-25T15:54:20Z",
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "zero_cost_cap_inr": 0.0,
+  "environments": [
+    {
+      "layer": "JVM_UNIT_AND_ROBOLECTRIC_SDK36",
+      "available": true,
+      "cost_inr": 0.0,
+      "status": "AUTOMATED_TEST_PASSED",
+      "tests_passed": 21,
+      "tests_failed": 0,
+      "counts_as_device_verification": false
+    },
+    {
+      "layer": "LOCAL_USB_OR_WIFI_PHYSICAL_DEVICE",
+      "available": false,
+      "adb_devices": 0,
+      "cost_inr": 0.0,
+      "status": "BLOCKED",
+      "counts_as_device_verification": true
+    },
+    {
+      "layer": "LOCAL_ANDROID_EMULATOR",
+      "available": false,
+      "kvm_exists": false,
+      "emulator_installed": false,
+      "system_images_installed": false,
+      "cost_inr": 0.0,
+      "status": "BLOCKED",
+      "counts_as_device_verification": true
+    },
+    {
+      "layer": "FIREBASE_TEST_LAB_VIRTUAL_FREE_QUOTA",
+      "available": false,
+      "reason": "firebase CLI unauthenticated, gcloud absent, billing plan unverified",
+      "cost_inr": 0.0,
+      "status": "OWNER_SETUP_REQUIRED",
+      "workflow": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+      "counts_as_device_verification": true
+    },
+    {
+      "layer": "FIREBASE_TEST_LAB_PHYSICAL_FREE_QUOTA",
+      "available": false,
+      "reason": "Missing GitHub WIF/SA credentials (GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT or GCP_SA_KEY) and Spark billing confirmation",
+      "cost_inr": 0.0,
+      "status": "OWNER_SETUP_REQUIRED",
+      "workflow": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+      "target_test": "app/src/androidTest/java/com/example/supremeceo42/Mission69GenuineFilmInstrumentedTest.kt",
+      "counts_as_device_verification": true
+    }
+  ]
+}

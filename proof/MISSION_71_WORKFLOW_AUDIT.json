@@ -1,0 +1,109 @@
+{
+  "audit": "MISSION 71 - PHASE 57 WORKFLOW & ARTIFACT AUDIT",
+  "generated_at": "2026-12-25T16:06:00Z",
+  "project_id": "com.aistudio.bikashcinema.kmp",
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "paid_billing_enabled_by_agent": false,
+  "live_verified_count": 0,
+  "workflow_file": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+  "workflow_checks": {
+    "build_job_assembles_both_apks": true,
+    "debug_apk_artifact_name": "bikash-ai-studio-phase57-debug-apk",
+    "debug_apk_upload_path": "app/build/outputs/apk/debug/app-debug.apk",
+    "android_test_apk_artifact_name": "bikash-ai-studio-phase57-android-test-apk",
+    "android_test_apk_upload_path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+    "cross_job_sha256_verified_against_apk_metadata_json": true,
+    "signing_cert_match_check_in_workflow": true,
+    "embedded_mission69_mp4_sha256_verified": true,
+    "robo_script_check_scoped_to_robo_or_both": true,
+    "non_empty_device_model_and_api_guard": true,
+    "oidc_wif_id_token_write_permission": true,
+    "preferred_auth_mode": "WIF_OIDC (GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT)",
+    "fallback_auth_mode": "GCP_SA_KEY (optional fallback only)",
+    "billing_enabled_false_hard_stop_preserved": true,
+    "default_ftl_test_mode": "instrumentation",
+    "target_test_class": "com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest",
+    "stderr_captured_with_2_to_1_tee": true,
+    "structured_evidence_summary_json": "qa57-ftl/mission71-evidence-summary.json",
+    "related_workflows_repaired_invalid_v7_tags": [
+      ".github/workflows/mission69-autonomous-activation.yml",
+      ".github/workflows/zero-cost-resource-rotation-mission69.yml"
+    ],
+    "required_least_privilege_iam_roles": [
+      "roles/cloudtestservice.testAdmin",
+      "roles/storage.objectAdmin (scoped to Test Lab results bucket)",
+      "roles/serviceusage.serviceUsageViewer",
+      "roles/billing.viewer"
+    ]
+  },
+  "local_artifact_integrity": {
+    "authoritative_debug_apk": {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 60892172,
+      "sha256": "2cbad79572da33883a0958a1d476c29491ace9d337b5da94a5d5d9d9cdb9",
+      "package_name": "com.aistudio.bikashcinema.kmp",
+      "min_sdk": 24,
+      "target_sdk": 36,
+      "v2_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+      "contains_mission69_mp4": true,
+      "contains_mission70_mp4": true
+    },
+    "stale_build_outputs_apk_discrepancy": {
+      "path": ".build-outputs/app-debug.apk",
+      "bytes": 45544200,
+      "sha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58",
+      "contains_mission69_mp4": false,
+      "contains_mission70_mp4": false,
+      "matches_authoritative_apk": false,
+      "warning": "Do NOT install or upload .build-outputs/app-debug.apk. Phase 57 workflow exclusively uploads app/build/outputs/apk/debug/app-debug.apk."
+    },
+    "android_test_apk": {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 961478,
+      "sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+      "package_name": "com.aistudio.bikashcinema.kmp.test",
+      "target_package": "com.aistudio.bikashcinema.kmp",
+      "instrumentation_runner": "androidx.test.runner.AndroidJUnitRunner",
+      "v2_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+      "cert_matches_debug_apk": true
+    },
+    "mission69_mp4": {
+      "source_path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "bytes": 3107654,
+      "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+      "embedded_in_debug_apk_exact_match": true,
+      "matches_mission69_importer_constants": true
+    },
+    "robo_script_exists": true
+  },
+  "instrumented_test_scope_honest_note": {
+    "class": "com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest",
+    "installs_and_instruments_genuine_app_package": true,
+    "launches_main_activity_ui": false,
+    "note": "Runs AndroidJUnitRunner inside target package com.aistudio.bikashcinema.kmp to verify MP4 SHA-256 (test01), ExoPlayer video/audio tracks + play/pause/resume/seek/completion (test02), and MediaStore Gallery export + reopen + independent ExoPlayer replay (test03). For UI Activity launch proof, run ftl_test_mode=both (uses 2/5 daily Spark physical tests) or add ActivityScenario in a later approved change."
+  },
+  "live_environment_blockers": {
+    "firebase_cli_authenticated": false,
+    "firebase_login_status": "No authorized accounts, run \"firebase login\"",
+    "gcloud_installed": false,
+    "gh_cli_installed": false,
+    "git_repo_present_in_container": false,
+    "adb_devices_attached": 0,
+    "kvm_available": false,
+    "env_secrets_present_booleans_only": {
+      "GOOGLE_APPLICATION_CREDENTIALS": false,
+      "FIREBASE_TOKEN": false,
+      "GCP_SA_KEY": false,
+      "GCP_WORKLOAD_IDENTITY_PROVIDER": false,
+      "GCP_SERVICE_ACCOUNT": false,
+      "GITHUB_TOKEN": false,
+      "GH_TOKEN": false
+    },
+    "spark_plan_and_billing_verified_live": false,
+    "iam_permissions_verified_live": false,
+    "daily_ftl_quota_verified_live": false,
+    "tests_submitted_to_ftl": 0
+  }
+}

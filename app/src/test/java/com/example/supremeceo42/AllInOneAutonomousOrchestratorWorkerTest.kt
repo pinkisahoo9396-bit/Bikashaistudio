@@ -32,13 +32,13 @@ class AllInOneAutonomousOrchestratorWorkerTest {
         val result = worker.doWork()
         assertTrue(result is ListenableWorker.Result.Success)
         val output = (result as ListenableWorker.Result.Success).outputData
-        assertEquals(18, output.getInt("totalTasks", 0))
+        assertEquals(19, output.getInt("totalTasks", 0))
         assertEquals(0.0, output.getDouble("actualCostInr", -1.0), 0.0001)
         assertTrue(output.getInt("completedCount", 0) >= 11)
 
         val saved = AllInOneAutonomousOrchestratorWorker.loadLastStatusJson(context)
         assertNotNull(saved)
-        assertEquals(18, saved?.optInt("totalTasks"))
+        assertEquals(19, saved?.optInt("totalTasks"))
         assertFalse(saved?.optBoolean("secretsExposed", true) ?: true)
         assertFalse(saved?.optBoolean("mission69DeviceAccepted", true) ?: true)
         assertEquals("TEST_RUN", saved?.optString("triggerSource"))
@@ -46,7 +46,7 @@ class AllInOneAutonomousOrchestratorWorkerTest {
 
         val snapshot = AllInOneAutonomousOrchestratorWorker.loadLastStatusSnapshot(context)
         assertNotNull(snapshot)
-        assertEquals(18, snapshot?.tasks?.size)
+        assertEquals(19, snapshot?.tasks?.size)
         assertTrue(snapshot?.tasks?.any { it.taskId == "security_firebase_audit" } == true)
         assertTrue(snapshot?.tasks?.any { it.taskId == "stalled_task_watchdog" } == true)
         assertTrue(snapshot?.tasks?.any { it.taskId == "zero_cost_gpu_readiness" } == true)
@@ -56,6 +56,7 @@ class AllInOneAutonomousOrchestratorWorkerTest {
         assertTrue(snapshot?.tasks?.any { it.taskId == "missutoox_75_xxx_audit" } == true)
         assertTrue(snapshot?.tasks?.any { it.taskId == "supreme_samyam_brain_audit" } == true)
         assertTrue(snapshot?.tasks?.any { it.taskId == "samyam_auto_recovery_sweep" } == true)
+        assertTrue(snapshot?.tasks?.any { it.taskId == "mission70_film_and_device_audit" } == true)
         assertEquals("OWNER_SETUP_REQUIRED", snapshot?.androidTestStatus)
     }
 

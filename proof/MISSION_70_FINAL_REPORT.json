@@ -31,14 +31,14 @@
     "host_sandbox": "Linux 4.19.0-gvisor x86_64, 4 vCPU, ~12 GiB RAM, GPU=NONE"
   },
   "testing_methods_distinguished": {
-    "unit_and_robolectric_sdk36": "AUTOMATED_TEST_PASSED (17/17 passed, 0 failed)",
+    "unit_and_robolectric_sdk36": "AUTOMATED_TEST_PASSED (18/18 passed, 0 failed)",
     "android_emulator": "BLOCKED (emulator binary, system images, and /dev/kvm missing)",
     "physical_device": "BLOCKED (adb devices = 0)",
     "authorized_cloud_device_farm": "BLOCKED (firebase login unauthenticated; gcloud absent; ZERO_COST_CAP = ₹0.00)"
   },
   "test_suites": [
     { "suite": "com.example.supremeceo42.Mission69VideoPlaybackAndGalleryExportTest", "tests": 10, "failures": 0, "errors": 0, "time_sec": 8.676, "status": "AUTOMATED_TEST_PASSED" },
-    { "suite": "com.example.ceo79.Mission70FilmAcceptanceTest", "tests": 2, "failures": 0, "errors": 0, "status": "AUTOMATED_TEST_PASSED" },
+    { "suite": "com.example.ceo79.Mission70FilmAcceptanceTest", "tests": 3, "failures": 0, "errors": 0, "status": "AUTOMATED_TEST_PASSED" },
     { "suite": "com.example.ceo79.Mission70EngineerExecutionTest", "tests": 1, "failures": 0, "errors": 0, "time_sec": 0.519, "status": "AUTOMATED_TEST_PASSED" },
     { "suite": "com.example.ceo79.AutonomousOperationsComplianceTest", "tests": 3, "failures": 0, "errors": 0, "time_sec": 12.793, "status": "AUTOMATED_TEST_PASSED" },
     { "suite": "com.example.ceo79.SupremeCeo24CoordinatorTest", "tests": 1, "failures": 0, "errors": 0, "time_sec": 0.139, "status": "AUTOMATED_TEST_PASSED" }
@@ -48,15 +48,15 @@
     { "stage": "Mission 70 Original Short Film Package (Adya: Dawn Over Odisha)", "status": "AUTOMATED_TEST_PASSED", "evidence": "4,639,663 B, 4 AI keyframes + Ken Burns + 25.2s Kotlin DSP score + Hindi/English mov_text, ffmpeg null decode OK, SHA-256 dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54" },
     { "stage": "Android Import & Room v40 Metadata Storage", "status": "AUTOMATED_TEST_PASSED", "evidence": "Mission69GenuineFilmImporter tested via Robolectric SDK 36 (movie_projects, phase15_movie_exports, phase23_video_assets, zero schema edits)" },
     { "stage": "Scoped MediaStore Gallery Export & Reopen SHA-256 (Robolectric)", "status": "AUTOMATED_TEST_PASSED", "evidence": "galleryExportReopensVerifiesSha256AndPersistsUriInRoomV40 PASSED (Robolectric shadow; NOT physical device)" },
-    { "stage": "Media3/ExoPlayer UI Card Integration (Mission 69 & Mission 70)", "status": "AUTOMATED_TEST_PASSED", "evidence": "Mission69GenuineFilmPlayerCard & Mission70FilmAcceptanceCard (reusing Media3MoviePreviewPlayer + AndroidGalleryMediaStoreExporter) passed Robolectric UI & SHA-256 import/reopen tests" },
-    { "stage": "Fresh Debug APK Build & Dual-Output Sync", "status": "AUTOMATED_TEST_PASSED", "evidence": "58,958,699 B, SHA-256 707f7af5f2712e397f711071c278175473f1d00933a6de9083dd52c828560281" },
+    { "stage": "Media3/ExoPlayer UI Card Integration (Mission 69 & Mission 70)", "status": "AUTOMATED_TEST_PASSED", "evidence": "Mission69GenuineFilmPlayerCard & Mission70FilmAcceptanceCard (reusing Media3MoviePreviewPlayer + AndroidGalleryMediaStoreExporter + SubtitleFormatAndQcEngine + atomic checkpoint resume & tamper rejection) passed Robolectric tests" },
+    { "stage": "Fresh Debug APK Build & Dual-Output Sync", "status": "AUTOMATED_TEST_PASSED", "evidence": "58,962,953 B, SHA-256 2ce424e3f9c9acf22949edfd7f2140f44249fe1bd7393f0a1080951aa5831aca" },
     { "stage": "24-Engineer Individual Execution & Recovery", "status": "AUTOMATED_TEST_PASSED", "evidence": "proof/MISSION_70_ENGINEER_EXECUTION_MATRIX.json (16 passed, 2 configured, 2 owner setup, 3 blocked, 1 not started, 0 failed, 0 live verified)" },
     { "stage": "Live Device Video Playback (Play/Pause/Resume/Seek + Audio)", "status": "BLOCKED", "evidence": "No physical device, emulator, /dev/kvm, or authenticated cloud device lab available" },
     { "stage": "Live Device Gallery Export & Independent Reopen", "status": "BLOCKED", "evidence": "Requires installing app-debug.apk on real Android device or Streaming Android Emulator" },
     { "stage": "Neural Full-Motion Diffusion Video & Neural TTS/Lip-Sync", "status": "BLOCKED", "evidence": "No free authorized GPU server connected under ZERO_COST_CAP = ₹0.00" }
   ],
   "next_actionable_steps": [
-    "Install app-debug.apk (SHA-256 707f7af5f2712e397f711071c278175473f1d00933a6de9083dd52c828560281) on a real Android phone or AI Studio Streaming Emulator.",
+    "Install app-debug.apk (SHA-256 2ce424e3f9c9acf22949edfd7f2140f44249fe1bd7393f0a1080951aa5831aca) on a real Android phone or AI Studio Streaming Emulator.",
     "Open either Supreme AI CEO 24 Engineers (Mission 70 Short Film Player) or Phase 42 Mission 69 Global Growth tab, tap Import, verify Media3/ExoPlayer Play/Pause/Resume/Seek with audio, export to Movies/BikashAIStudio, and reopen independently from Gallery.",
     "Optionally authorize Firebase login / Test Lab free quota or connect a free authorized GPU server for new neural video/TTS generation."
   ],

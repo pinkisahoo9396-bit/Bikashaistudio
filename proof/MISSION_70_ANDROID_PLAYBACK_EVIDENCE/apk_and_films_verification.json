@@ -11,13 +11,13 @@
   "apks": [
     {
       "path": "app/build/outputs/apk/debug/app-debug.apk",
-      "bytes": 58958699,
-      "sha256": "707f7af5f2712e397f711071c278175473f1d00933a6de9083dd52c828560281"
+      "bytes": 58962953,
+      "sha256": "2ce424e3f9c9acf22949edfd7f2140f44249fe1bd7393f0a1080951aa5831aca"
     },
     {
       "path": ".build-outputs/app-debug.apk",
-      "bytes": 58958699,
-      "sha256": "707f7af5f2712e397f711071c278175473f1d00933a6de9083dd52c828560281"
+      "bytes": 58962953,
+      "sha256": "2ce424e3f9c9acf22949edfd7f2140f44249fe1bd7393f0a1080951aa5831aca"
     }
   ],
   "embedded_verified_films": [

@@ -22,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.captions77.SubtitleFormatAndQcEngine
+import com.example.captions77.SubtitleTrack
 import com.example.media.export17.AndroidGalleryMediaStoreExporter
 import com.example.media.export17.GalleryExporter
 import com.example.media.export17.GalleryReopenResult
@@ -31,6 +33,7 @@ import com.example.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
 
@@ -39,6 +42,8 @@ data class Mission70FilmState(
     val fileSizeBytes: Long = 0L,
     val sha256Hex: String? = null,
     val shaMatched: Boolean = false,
+    val subtitleCuesVerified: Int = 0,
+    val subtitleQcPassed: Boolean = false,
     val galleryExported: Boolean = false,
     val galleryUri: String? = null,
     val galleryReopenVerified: Boolean = false,
@@ -50,16 +55,22 @@ data class Mission70FilmState(
 }
 
 /**
- * Reuses existing Media3MoviePreviewPlayer & AndroidGalleryMediaStoreExporter
- * for Mission 70's bundled short film with zero schema changes and zero duplicate modules.
+ * Reuses existing Media3MoviePreviewPlayer, AndroidGalleryMediaStoreExporter, and SubtitleFormatAndQcEngine
+ * for Mission 70's bundled short film with persistent crash-recovery checkpoints and zero Room schema changes.
  */
 object Mission70FilmAcceptanceHelper {
     const val ASSET_PATH = "mission70/adya_dawn_over_odisha_m70_ai_film.mp4"
+    const val SRT_ASSET_PATH = "mission70/adya_dawn_over_odisha_m70.srt"
     const val FILE_NAME = "adya_dawn_over_odisha_m70_ai_film.mp4"
+    const val CHECKPOINT_FILE_NAME = "mission70_film_checkpoint.json"
     const val EXPECTED_SIZE_BYTES = 4639663L
     const val EXPECTED_SHA256 = "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54"
 
-    fun targetFile(context: Context): File = File(File(context.filesDir, "mission70").apply { mkdirs() }, FILE_NAME)
+    private fun missionDir(context: Context): File = File(context.filesDir, "mission70").apply { mkdirs() }
+
+    fun targetFile(context: Context): File = File(missionDir(context), FILE_NAME)
+
+    fun checkpointFile(context: Context): File = File(missionDir(context), CHECKPOINT_FILE_NAME)
 
     fun sha256Of(file: File): String {
         val md = MessageDigest.getInstance("SHA-256")
@@ -74,9 +85,94 @@ object Mission70FilmAcceptanceHelper {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
+    fun verifyBundledSubtitles(context: Context): Pair<Int, Boolean> = runCatching {
+        val raw = context.assets.open(SRT_ASSET_PATH).bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val cues = SubtitleFormatAndQcEngine.parseSrt(raw, "hi")
+        val track = SubtitleTrack("m70-film-hi", "Adya Dawn Over Odisha", "hi", "Hindi+English", cues, "Mission 70")
+        val qc = SubtitleFormatAndQcEngine.runQualityControl(track)
+        cues.size to (cues.isNotEmpty() && qc.passed)
+    }.getOrDefault(0 to false)
+
+    fun persistCheckpoint(context: Context, state: Mission70FilmState): File {
+        val f = checkpointFile(context)
+        val tmp = File(f.parentFile, "$CHECKPOINT_FILE_NAME.tmp")
+        val json = JSONObject().apply {
+            put("fileSizeBytes", state.fileSizeBytes)
+            put("sha256Hex", state.sha256Hex ?: JSONObject.NULL)
+            put("subtitleCuesVerified", state.subtitleCuesVerified)
+            put("subtitleQcPassed", state.subtitleQcPassed)
+            put("galleryExported", state.galleryExported)
+            put("galleryUri", state.galleryUri ?: JSONObject.NULL)
+            put("galleryReopenVerified", state.galleryReopenVerified)
+            put("lastPlaybackEvent", state.lastPlaybackEvent ?: JSONObject.NULL)
+            put("updatedAtMs", System.currentTimeMillis())
+        }
+        tmp.writeText(json.toString(2), Charsets.UTF_8)
+        if (f.exists()) f.delete()
+        if (!tmp.renameTo(f)) {
+            tmp.copyTo(f, overwrite = true)
+            tmp.delete()
+        }
+        return f
+    }
+
+    /**
+     * Restores verified Mission 70 film state after app restart or crash.
+     * Never trusts stale checkpoints if the MP4 on disk is missing or fails SHA-256 verification.
+     */
+    suspend fun inspectPersistedState(context: Context): Mission70FilmState = withContext(Dispatchers.IO) {
+        val (cueCount, qcOk) = verifyBundledSubtitles(context)
+        val file = targetFile(context)
+        if (!file.exists() || file.length() <= 0L) {
+            return@withContext Mission70FilmState(
+                subtitleCuesVerified = cueCount,
+                subtitleQcPassed = qcOk,
+                statusMessage = "Tap Import to verify Adya: Dawn Over Odisha (4.42 MB, ₹0.00)."
+            )
+        }
+        val size = file.length()
+        val sha = sha256Of(file)
+        val ok = size == EXPECTED_SIZE_BYTES && sha.equals(EXPECTED_SHA256, ignoreCase = true)
+        if (!ok) {
+            return@withContext Mission70FilmState(
+                fileSizeBytes = size,
+                sha256Hex = sha,
+                shaMatched = false,
+                subtitleCuesVerified = cueCount,
+                subtitleQcPassed = qcOk,
+                statusMessage = "Local MP4 failed integrity check (size=$size B). Re-import to restore."
+            )
+        }
+        val cp = runCatching {
+            val f = checkpointFile(context)
+            if (f.exists()) JSONObject(f.readText(Charsets.UTF_8)) else null
+        }.getOrNull()
+        val savedUri = cp?.optString("galleryUri")?.takeIf { it.isNotBlank() && it != "null" }
+        val savedReopen = cp?.optBoolean("galleryReopenVerified", false) == true && savedUri != null
+        val savedEvent = cp?.optString("lastPlaybackEvent")?.takeIf { it.isNotBlank() && it != "null" }
+        Mission70FilmState(
+            localFilePath = file.absolutePath,
+            fileSizeBytes = size,
+            sha256Hex = sha,
+            shaMatched = true,
+            subtitleCuesVerified = cueCount,
+            subtitleQcPassed = qcOk,
+            galleryExported = savedUri != null,
+            galleryUri = savedUri,
+            galleryReopenVerified = savedReopen,
+            lastPlaybackEvent = savedEvent,
+            statusMessage = if (savedReopen) {
+                "Resumed verified MP4 & confirmed Gallery reopen checkpoint."
+            } else {
+                "Resumed verified MP4 from checkpoint ($size B, SHA-256 OK)."
+            }
+        )
+    }
+
     suspend fun importAndVerify(context: Context): Mission70FilmState = withContext(Dispatchers.IO) {
         val out = targetFile(context)
         val tmp = File(out.parentFile, "$FILE_NAME.tmp")
+        val (cueCount, qcOk) = verifyBundledSubtitles(context)
         runCatching {
             context.assets.open(ASSET_PATH).use { input ->
                 tmp.outputStream().use { output -> input.copyTo(output) }
@@ -89,32 +185,41 @@ object Mission70FilmAcceptanceHelper {
             val size = out.length()
             val sha = sha256Of(out)
             val ok = size == EXPECTED_SIZE_BYTES && sha.equals(EXPECTED_SHA256, ignoreCase = true)
-            Mission70FilmState(
+            val next = Mission70FilmState(
                 localFilePath = if (ok) out.absolutePath else null,
                 fileSizeBytes = size,
                 sha256Hex = sha,
                 shaMatched = ok,
+                subtitleCuesVerified = cueCount,
+                subtitleQcPassed = qcOk,
                 statusMessage = if (ok) {
-                    "Verified MP4 ($size B, SHA-256 matched). Ready for Media3 playback."
+                    "Verified MP4 ($size B, SHA-256 matched) & SRT QC ($cueCount cues, passed=$qcOk)."
                 } else {
                     "Verification failed: size=$size B, sha=${sha.take(16)}..."
                 }
             )
+            if (ok) persistCheckpoint(context, next)
+            next
         }.getOrElse { err ->
             tmp.delete()
-            Mission70FilmState(statusMessage = "Import failed: ${err.message ?: err::class.java.simpleName}")
+            Mission70FilmState(
+                subtitleCuesVerified = cueCount,
+                subtitleQcPassed = qcOk,
+                statusMessage = "Import failed: ${err.message ?: err::class.java.simpleName}"
+            )
         }
     }
 
     suspend fun exportAndReopenVerify(
         current: Mission70FilmState,
-        exporter: GalleryExporter
+        exporter: GalleryExporter,
+        context: Context? = null
     ): Mission70FilmState = withContext(Dispatchers.IO) {
         val path = current.localFilePath ?: return@withContext current.copy(statusMessage = "Import & verify MP4 first.")
         val file = File(path)
         if (!file.exists()) return@withContext current.copy(statusMessage = "Local MP4 missing; re-import first.")
 
-        when (val save = exporter.saveMp4ToGallery(file, FILE_NAME)) {
+        val updated = when (val save = exporter.saveMp4ToGallery(file, FILE_NAME)) {
             is GallerySaveResult.Saved -> {
                 val reopen = exporter.reopenAndVerifyExportedMp4(save.contentUri, EXPECTED_SHA256)
                 when (reopen) {
@@ -141,6 +246,10 @@ object Mission70FilmAcceptanceHelper {
             is GallerySaveResult.PermissionRequired -> current.copy(statusMessage = save.message)
             is GallerySaveResult.Failed -> current.copy(statusMessage = "Gallery export failed: ${save.message}")
         }
+        if (context != null && updated.galleryExported) {
+            persistCheckpoint(context, updated)
+        }
+        updated
     }
 }
 
@@ -148,7 +257,8 @@ object Mission70FilmAcceptanceHelper {
 fun Mission70FilmAcceptanceCard(
     modifier: Modifier = Modifier,
     initialState: Mission70FilmState = Mission70FilmState(),
-    exporterProvider: (Context) -> GalleryExporter = { AndroidGalleryMediaStoreExporter(it) }
+    exporterProvider: (Context) -> GalleryExporter = { AndroidGalleryMediaStoreExporter(it) },
+    autoInspectOnLaunch: Boolean = true
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -156,13 +266,19 @@ fun Mission70FilmAcceptanceCard(
     var filmState by remember { mutableStateOf(initialState) }
     var isBusy by remember { mutableStateOf(false) }
 
+    LaunchedEffect(Unit) {
+        if (autoInspectOnLaunch) {
+            filmState = Mission70FilmAcceptanceHelper.inspectPersistedState(context)
+        }
+    }
+
     val legacyPermLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
             scope.launch {
                 isBusy = true
-                filmState = Mission70FilmAcceptanceHelper.exportAndReopenVerify(filmState, exporter)
+                filmState = Mission70FilmAcceptanceHelper.exportAndReopenVerify(filmState, exporter, context)
                 isBusy = false
             }
         }
@@ -188,6 +304,16 @@ fun Mission70FilmAcceptanceCard(
                 fontSize = 10.sp
             )
             Text(filmState.statusMessage, color = if (filmState.shaMatched) NeonEmerald else CyberCyan, fontSize = 10.sp)
+            if (filmState.subtitleCuesVerified > 0) {
+                Text(
+                    "Bilingual SRT QC: ${filmState.subtitleCuesVerified} cues • passed=${filmState.subtitleQcPassed}",
+                    color = if (filmState.subtitleQcPassed) NeonEmerald else CinemaGold,
+                    fontSize = 10.sp
+                )
+            }
+            if (!filmState.lastPlaybackEvent.isNullOrBlank()) {
+                Text("Last Playback Event: ${filmState.lastPlaybackEvent}", color = TextMuted, fontSize = 9.sp)
+            }
 
             Button(
                 enabled = !isBusy,
@@ -209,7 +335,13 @@ fun Mission70FilmAcceptanceCard(
             Media3MoviePreviewPlayer(
                 mp4PathOrUri = filmState.localFilePath,
                 movieTitle = "Adya: Dawn Over Odisha (Mission 70 • 24.0s)",
-                onPlaybackEvent = { ev -> filmState = filmState.copy(lastPlaybackEvent = ev) }
+                onPlaybackEvent = { ev ->
+                    val updated = filmState.copy(lastPlaybackEvent = ev)
+                    filmState = updated
+                    scope.launch(Dispatchers.IO) {
+                        Mission70FilmAcceptanceHelper.persistCheckpoint(context, updated)
+                    }
+                }
             )
 
             OutlinedButton(
@@ -221,7 +353,7 @@ fun Mission70FilmAcceptanceCard(
                     } else {
                         scope.launch {
                             isBusy = true
-                            filmState = Mission70FilmAcceptanceHelper.exportAndReopenVerify(filmState, exporter)
+                            filmState = Mission70FilmAcceptanceHelper.exportAndReopenVerify(filmState, exporter, context)
                             isBusy = false
                         }
                     }

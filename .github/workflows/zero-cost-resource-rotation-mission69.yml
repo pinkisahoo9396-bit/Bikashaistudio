@@ -82,10 +82,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
@@ -202,7 +202,7 @@ jobs:
             $FTL_FLAG $CONFIRM_FLAG
 
       - name: Upload Verified App APK, Test APK & Resource Ledger
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: mission69-verified-apk-and-ledger
           path: |
@@ -223,10 +223,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
@@ -372,7 +372,7 @@ jobs:
 
       - name: Upload Genuine FTL Evidence Artifacts
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: ftl-mission69-instrumentation-artifacts
           path: ftl-evidence/
