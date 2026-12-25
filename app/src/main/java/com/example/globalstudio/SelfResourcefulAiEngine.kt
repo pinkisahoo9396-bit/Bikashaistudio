@@ -229,16 +229,29 @@ class SelfResourcefulRepository(
         Result.success(updated)
     }
 
+    fun deleteJob(jobId: String): Boolean = synchronized(lock) {
+        val all = loadJobs()
+        val remaining = all.filterNot { it.jobId == jobId }
+        if (remaining.size == all.size) return false
+        saveJobs(remaining)
+        true
+    }
+
     fun exportStatusReport(verifiedRevenueInr: Double = 0.0, actualExpensesInr: Double = 0.0): File =
         synchronized(lock) {
             ensureDir()
             val out = File(baseDir, SelfResourceConstants.STATUS_FILE_NAME)
+            val tmp = File(baseDir, "${out.name}.tmp")
             val json = SelfResourcefulAiEngine.buildStatusJson(
                 jobs = loadJobs(),
                 verifiedRevenueInr = verifiedRevenueInr,
                 actualExpensesInr = actualExpensesInr
             )
-            out.writeText(json.toString(2))
+            tmp.writeText(json.toString(2))
+            if (!tmp.renameTo(out)) {
+                out.writeText(json.toString(2))
+                tmp.delete()
+            }
             out
         }
 

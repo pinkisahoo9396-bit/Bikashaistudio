@@ -1,0 +1,325 @@
+Parallel Configuration Cache is an incubating feature.
+Configuration on demand is an incubating feature.
+Reusing configuration cache.
+> Task :core-engines:preBuild UP-TO-DATE
+> Task :core-database:preBuild UP-TO-DATE
+> Task :core-engines:preDebugBuild UP-TO-DATE
+> Task :core-database:preDebugBuild UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :core-database:processDebugNavigationResources UP-TO-DATE
+> Task :feature-enterprise:preBuild UP-TO-DATE
+> Task :core-production:preBuild UP-TO-DATE
+> Task :core-production:preDebugBuild UP-TO-DATE
+> Task :feature-enterprise:preDebugBuild UP-TO-DATE
+> Task :core-engines:processDebugNavigationResources UP-TO-DATE
+> Task :app:processDebugGoogleServices UP-TO-DATE
+> Task :feature-enterprise:processDebugNavigationResources UP-TO-DATE
+> Task :core-database:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :core-production:processDebugNavigationResources UP-TO-DATE
+> Task :core-database:kspDebugKotlin UP-TO-DATE
+> Task :core-database:packageDebugResources UP-TO-DATE
+> Task :core-engines:generateDebugResources UP-TO-DATE
+> Task :core-database:parseDebugLocalResources UP-TO-DATE
+> Task :core-engines:packageDebugResources UP-TO-DATE
+> Task :core-database:javaPreCompileDebug UP-TO-DATE
+> Task :core-engines:javaPreCompileDebug UP-TO-DATE
+> Task :core-engines:parseDebugLocalResources UP-TO-DATE
+> Task :core-database:generateDebugRFile UP-TO-DATE
+> Task :core-production:generateDebugResources UP-TO-DATE
+> Task :core-engines:generateDebugRFile UP-TO-DATE
+> Task :core-production:javaPreCompileDebug UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :feature-enterprise:generateDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :core-production:packageDebugResources UP-TO-DATE
+> Task :core-production:parseDebugLocalResources UP-TO-DATE
+> Task :feature-enterprise:packageDebugResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :feature-enterprise:javaPreCompileDebug UP-TO-DATE
+> Task :feature-enterprise:parseDebugLocalResources UP-TO-DATE
+> Task :core-production:generateDebugRFile UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :core-database:writeDebugAarMetadata UP-TO-DATE
+> Task :feature-enterprise:generateDebugRFile UP-TO-DATE
+> Task :core-engines:writeDebugAarMetadata UP-TO-DATE
+> Task :feature-enterprise:writeDebugAarMetadata UP-TO-DATE
+> Task :core-production:writeDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-database:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :core-database:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core-database:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core-database:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :core-database:processDebugManifest UP-TO-DATE
+> Task :core-engines:extractDeepLinksDebug UP-TO-DATE
+> Task :core-engines:processDebugManifest UP-TO-DATE
+> Task :core-database:extractDeepLinksDebug UP-TO-DATE
+> Task :core-production:processDebugManifest UP-TO-DATE
+> Task :feature-enterprise:extractDeepLinksDebug UP-TO-DATE
+> Task :core-production:extractDeepLinksDebug UP-TO-DATE
+> Task :feature-enterprise:processDebugManifest UP-TO-DATE
+> Task :core-database:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-engines:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-engines:compileDebugLibraryResources UP-TO-DATE
+> Task :core-database:compileDebugLibraryResources UP-TO-DATE
+> Task :core-production:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-production:compileDebugLibraryResources UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:syncDebugReadmeAndCoverageAssets UP-TO-DATE
+> Task :core-database:generateDebugAssets UP-TO-DATE
+> Task :core-database:mergeDebugAssets UP-TO-DATE
+> Task :feature-enterprise:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core-engines:generateDebugAssets UP-TO-DATE
+> Task :feature-enterprise:compileDebugLibraryResources UP-TO-DATE
+> Task :core-production:generateDebugAssets UP-TO-DATE
+> Task :core-engines:mergeDebugAssets UP-TO-DATE
+> Task :feature-enterprise:generateDebugAssets UP-TO-DATE
+> Task :feature-enterprise:mergeDebugAssets UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :core-engines:compileDebugKotlin UP-TO-DATE
+> Task :core-production:mergeDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :core-engines:compileDebugJavaWithJavac NO-SOURCE
+> Task :core-database:processDebugJavaRes UP-TO-DATE
+> Task :core-engines:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :core-engines:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :core-engines:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :core-production:compileDebugKotlin UP-TO-DATE
+> Task :core-production:compileDebugJavaWithJavac NO-SOURCE
+> Task :core-production:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core-production:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core-production:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :feature-enterprise:compileDebugKotlin UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :feature-enterprise:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature-enterprise:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature-enterprise:processDebugJavaRes UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :feature-enterprise:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:kspDebugKotlin
+> Task :app:compileDebugKotlin
+w: file:///app/applet/app/src/main/java/com/example/MainActivity.kt:477:17 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/MainActivity.kt:868:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/missutoox/MissUTooXOttEngine.kt:363:18 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///app/applet/app/src/main/java/com/example/missutoox/MissUTooXOttEngine.kt:559:70 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///app/applet/app/src/main/java/com/example/missutoox/MissUTooXOttEngine.kt:681:88 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///app/applet/app/src/main/java/com/example/movietransform73/MovieIntelligenceAnalyzer.kt:262:50 'static field BUFFER_FLAG_SYNC_FRAME: Int' is deprecated. Deprecated in Java.
+w: file:///app/applet/app/src/main/java/com/example/orchestrator25/Phase25MovieOrchestrator.kt:58:8 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/main/java/com/example/orchestrator25/Phase25ProviderRouter.kt:367:66 Condition is always 'true'.
+w: file:///app/applet/app/src/main/java/com/example/orchestrator25/Tier1FreeMoviePipelineExecutor.kt:426:41 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///app/applet/app/src/main/java/com/example/orchestrator25/Tier1FreeMoviePipelineExecutor.kt:675:101 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///app/applet/app/src/main/java/com/example/orchestrator25/Tier1FreeMoviePipelineExecutor.kt:677:101 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///app/applet/app/src/main/java/com/example/orchestrator25/Tier1FreeMoviePipelineExecutor.kt:1363:106 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///app/applet/app/src/main/java/com/example/ui/components/ScriptToCinemaEditorComponent.kt:479:53 'val Icons.Filled.NoteAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.NoteAdd.
+w: file:///app/applet/app/src/main/java/com/example/ui/components/ScriptToCinemaEditorComponent.kt:624:61 'val Icons.Filled.Subject: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Subject.
+w: file:///app/applet/app/src/main/java/com/example/ui/components/ScriptToCinemaEditorComponent.kt:626:68 'val Icons.Filled.ShortText: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ShortText.
+w: file:///app/applet/app/src/main/java/com/example/ui/navigation/Screen.kt:117:138 'val Icons.Filled.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.MenuBook.
+w: file:///app/applet/app/src/main/java/com/example/ui/navigation/Screen.kt:131:146 'val Icons.Filled.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeUp.
+w: file:///app/applet/app/src/main/java/com/example/ui/navigation/SupremeCinemaEngineDestination.kt:37:37 'val Icons.Filled.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.MenuBook.
+w: file:///app/applet/app/src/main/java/com/example/ui/navigation/SupremeCinemaEngineDestination.kt:163:37 'val Icons.Filled.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeUp.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AdyaCommandCenterScreen.kt:1112:33 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AdyaCommandCenterScreen.kt:1290:33 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AdyaCommandCenterScreen.kt:1448:33 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AdyaProStudioScreen.kt:440:56 'val Icons.Filled.Undo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Undo.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AdyaProStudioScreen.kt:446:56 'val Icons.Filled.Redo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Redo.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AdyaProStudioScreen.kt:805:33 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AdyaProStudioScreen.kt:930:45 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AdyaProStudioScreen.kt:994:32 'val Icons.Filled.Undo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Undo.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AdyaProStudioScreen.kt:997:32 'val Icons.Filled.Redo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Redo.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AiDirectorConsoleScreen.kt:452:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AiImageStudioScreen.kt:152:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AiVideoStudioScreen.kt:166:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ApiDashboardScreen.kt:142:57 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ApiDashboardScreen.kt:313:38 'val Icons.Filled.Send: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Send.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ApiKeySentinelVideoScreen.kt:189:33 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ApiKeySentinelVideoScreen.kt:415:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ApiKeySentinelVideoScreen.kt:567:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ApiKeySentinelVideoScreen.kt:995:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/AutonomousCompanyOsHealthCard.kt:426:53 Condition is always 'true'.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/CensorCertificateScreen.kt:112:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/CensorCertificateScreen.kt:210:17 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/CensorCertificateScreen.kt:244:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/CharacterSwapScreen.kt:60:41 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/CharacterSwapScreen.kt:103:41 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/DiagnosticReportScreen.kt:113:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/DiagnosticReportScreen.kt:652:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/DiagnosticReportScreen.kt:750:48 'val Icons.Filled.ArrowForward: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowForward.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/DistributionPublishScreen.kt:215:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/EngineDiagnosticReportScreen.kt:603:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/EngineDiagnosticReportScreen.kt:682:48 'val Icons.Filled.ArrowForward: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowForward.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/GenerationHistoryScreen.kt:83:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/Mission69GlobalGrowthTab.kt:341:53 'val Icons.Filled.TrendingUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.TrendingUp.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ModelSelectionScreen.kt:82:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ModelSelectionScreen.kt:260:13 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/MovieProductionManagerScreen.kt:114:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/MovieProductionManagerScreen.kt:239:29 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/MovieProductionManagerScreen.kt:251:49 'val Icons.Filled.ListAlt: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ListAlt.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/Phase25OrchestratorSetupAndTimelineTabs.kt:755:53 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/Phase39SupremeStudioScreen.kt:92:50 'val Icons.Filled.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.FactCheck.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/Phase48CompanyBrainScreen.kt:57:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/Phase48CompanyBrainScreen.kt:143:52 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ProductionDashboardScreen.kt:138:57 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ProductionDashboardScreen.kt:1004:53 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ProjectGalleryScreen.kt:372:49 Condition is always 'true'.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SceneGenerationWorkspaceScreen.kt:80:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/ScriptToCinemaScreen.kt:1370:49 'val Icons.Filled.Send: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Send.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SelfHealingScreen.kt:62:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SelfHealingScreen.kt:109:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SelfHealingScreen.kt:150:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SelfHealingScreen.kt:206:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SelfHealingScreen.kt:250:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/StudioDashboardScreen.kt:1119:38 'val Icons.Filled.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.MenuBook.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/StudioDashboardScreen.kt:1395:28 'val Icons.Filled.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.MenuBook.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/StudioDashboardScreen.kt:1409:29 'val Icons.Filled.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeUp.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SubscriptionScreen.kt:174:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SupremeFilmEditorScreen.kt:115:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SupremeFilmEditorScreen.kt:123:44 'val Icons.Filled.Rule: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Rule.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SupremeFilmEditorScreen.kt:140:29 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SupremeFilmEditorScreen.kt:422:13 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/SupremeFilmEditorScreen.kt:432:40 'val Icons.Filled.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeUp.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/TimelineEditorScreen.kt:191:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/TimelineEditorScreen.kt:435:48 'val Icons.Filled.LastPage: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.LastPage.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/TimelineEditorScreen.kt:937:58 'val Icons.Filled.VolumeOff: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeOff.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/TimelineEditorScreen.kt:937:87 'val Icons.Filled.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeUp.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/TimelineEditorScreen.kt:985:9 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/VfxCompositorTimelineTab.kt:68:81 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/VfxCompositorTimelineTab.kt:70:42 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:248:33 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:343:41 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:383:57 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:469:33 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:626:41 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:769:41 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:915:41 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:1020:41 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:1107:37 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:1230:41 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+w: file:///app/applet/app/src/main/java/com/example/ui/screens/WorldClassAiStudioScreen.kt:1296:41 'val outlinedButtonBorder: BorderStroke' is deprecated. Please use the version that takes an `enabled` param to get the `BorderStroke` with the correct opacity.
+
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac
+> Task :app:hiltSyncDebug
+> Task :app:hiltAggregateDepsDebug UP-TO-DATE
+> Task :app:hiltJavaCompileDebug
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:transformDebugClassesWithAsm
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:kspDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestKotlin
+w: file:///app/applet/app/src/test/java/com/example/ai/security/ApiKeySentinelVideoEngineTest.kt:34:79 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/BaseEngineTest.kt:52:20 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/CinematicEngineRegistryTest.kt:24:34 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/CinematicEngineRegistryTest.kt:140:77 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/EngineControllerTest.kt:20:20 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/engines/EngineTelemetryTest.kt:72:20 Check for instance is always 'true'.
+w: file:///app/applet/app/src/test/java/com/example/media/export17/SupremeExportValidationTest.kt:41:8 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/orchestrator25/Tier1RealDeviceVerificationTest.kt:155:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa54/Phase54MultiDeviceAutonomousQaTest.kt:105:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa54/Phase54MultiDeviceAutonomousQaTest.kt:150:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa54/Phase54MultiDeviceAutonomousQaTest.kt:202:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa54/Phase54MultiDeviceAutonomousQaTest.kt:304:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa55/Phase56_1MultiDeviceAndMediaPipelineQaTest.kt:87:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa55/Phase56_1MultiDeviceAndMediaPipelineQaTest.kt:157:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa55/Phase56_1MultiDeviceAndMediaPipelineQaTest.kt:248:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///app/applet/app/src/test/java/com/example/qa55/Phase56_1MultiDeviceAndMediaPipelineQaTest.kt:306:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac UP-TO-DATE
+> Task :app:hiltSyncDebugUnitTest
+> Task :app:hiltAggregateDepsDebugUnitTest UP-TO-DATE
+> Task :app:hiltJavaCompileDebugUnitTest
+> Task :app:transformDebugUnitTestClassesWithAsm
+
+> Task :app:testDebugUnitTest
+
+ApiKeySentinelVideoEngineTest > testGenerateDirectVideoRejectsBlankPrompt PASSED
+
+ApiKeySentinelVideoEngineTest > testAuditKeySecurityProducesZeroLeakReport PASSED
+
+ApiKeySentinelVideoEngineTest > testEngineInitializationLifecycle PASSED
+
+ApiKeySentinelVideoEngineTest > testAutoDetectBestVideoProviderAutonomousFallback PASSED
+
+ApiKeySentinelVideoEngineTest > testImplementsProjectFactoryInterface PASSED
+
+ApiKeySentinelVideoEngineTest > testKeyMaskingEntropySecurity PASSED
+
+ApiKeySentinelVideoEngineTest > testProjectFactoryExecuteTaskAuditAndDetection PASSED
+
+MovieTransformationStudioTest > analyzer_inspectsRealMission69Mp4AssetAndSegmentsScenes PASSED
+
+Mission69AndGlobalGrowthTest > mission69AcceptanceCheckKeepsZeroSpendAndHonestVerdict PASSED
+
+Mission69AndGlobalGrowthTest > globalGrowthProfileAggregatesCompanyProfileTerritoriesAndTreasuryHonesty PASSED
+
+Mission69AndGlobalGrowthTest > mission69SnapshotReportsAll8PhasesAndNeverFakesLiveGpuOrDeviceAcceptance PASSED
+
+Mission69AndGlobalGrowthTest > ceo42Mission69AndGlobalGrowthTabRendersTriggersCyclesAndRoutes PASSED
+
+Mission69RealMp4AndroidAcceptanceTest > realFfmpegMp4ImportsIntoAppStoresInRoomV40ChecksExoPlayerAndGalleryHonestly PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > androidExoPlayerVerifierHonestlyReportsBlockedOnHeadlessJvm PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > galleryExportReopensVerifiesSha256AndPersistsUriInRoomV40 PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > secureRemoteHttpsValidatorBlocksInsecureSchemesAndSsrfTargets PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > mediaStorePermissionPolicyUsesZeroPermissionOnApi29PlusAndLegacyOnApi28 PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > genuineFilmPlayerCardRendersImportAndGalleryButtons PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > safImportVerifiesGenuineMp4RegistersInRoomAndRejectsInvalidScheme PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > companyOsHealthSnapshotReadsRoomV40AndKeepsDeviceLabBlocked PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > companyOsHealthCardRendersPillarsAndRefreshAction PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > importAndRegisterPersistsMetadataInExistingRoomV40WithoutSchemaReset PASSED
+
+Mission69VideoPlaybackAndGalleryExportTest > bundledGenuineAiMp4ExistsPassesIsoBmffAndMatchesEvidenceSha256 PASSED
+
+Phase23VideoEngineTest > imageToVideoWorkflow_preservesStartingImage_andCompilesMotionDirectives_mocked PASSED
+
+Phase23VideoEngineTest > assetVault_rejectsFakeMp4_enforcesApprovedClipOverwriteGuard_andSupportsTimelineAndDelete_mocked PASSED
+
+Phase23VideoEngineTest > securityBoundary_blocksHttpLoopbackSsrfPlaceholders_stripsSecrets_andEnforcesRateLimit PASSED
+
+Phase23VideoEngineTest > textToVideoWorkflow_andJobQueue_persistsLifecycle_preventsDuplicates_andVerifiesMp4_mocked PASSED
+
+Phase23VideoEngineTest > jobQueue_supportsRunwayProgressAndCancel_andHandlesPollingTimeout_mocked PASSED
+
+Phase23VideoEngineTest > errorRecovery_handlesQuotaAndTimeout_andRetriesCleanly_mocked PASSED
+
+Phase23VideoEngineTest > providerAvailability_reportsApiNotConfigured_whenBackendUnset_andMapsAllStatuses_mocked PASSED
+
+Phase23VideoEngineTest > requestValidation_enforcesCapabilities_blocksFake4K_andRequiresPaidApproval PASSED
+
+Phase23VideoEngineTest > roomMigration15To16_createsAllPhase23Tables_andPreservesExistingData PASSED
+
+Phase23VideoEngineTest > providerManager_registersAllFourDocumentedProviders_andBuildsOfficialPayloads PASSED
+
+Phase23VideoEngineTest > characterDnaIntegration_mapsApprovedReferences_andCapsToModelLimit_mocked PASSED
+
+Phase23VideoStudioScreenTest > phase23Dashboard_showsHonestApiNotConfigured_andAllowsTabNavigation PASSED
+
+Phase23VideoStudioScreenTest > phase23Studio_switchesToImageToVideo_andGuardsUnsupportedSlowMotionOnRunway PASSED
+
+Phase23VideoStudioScreenTest > phase23Studio_opensPaidApprovalDialog_forValidPrompt_andRejectsBlankPrompt PASSED
+
+BUILD SUCCESSFUL in 4m 6s
+107 actionable tasks: 12 executed, 95 up-to-date
+Configuration cache entry reused.

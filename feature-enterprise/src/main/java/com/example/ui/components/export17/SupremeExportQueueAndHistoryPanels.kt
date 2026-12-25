@@ -38,6 +38,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -355,7 +356,7 @@ fun ExportHistoryCard(
     onShareEntry: (ExportHistoryEntry) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dateFormatter = SimpleDateFormat("dd MMM, HH:mm", Locale.US)
+    val dateFormatter = remember { SimpleDateFormat("dd MMM, HH:mm", Locale.US) }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = ObsidianBlack),
@@ -499,7 +500,7 @@ fun ExportErrorLogsCard(
     onClearLogs: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
+    val timeFormat = remember { SimpleDateFormat("HH:mm:ss", Locale.US) }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = ObsidianBlack),

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -166,6 +167,31 @@ fun Phase23StudioCreatorTab(
                     minLines = 3,
                     maxLines = 5
                 )
+                Spacer(modifier = Modifier.height(6.dp))
+                val quickPrompts = listOf(
+                    "K-Drama Rain" to "Warm Seoul alleyway in light rain, two original characters under one umbrella, gentle dolly push-in, soft bokeh neon reflections, 24fps.",
+                    "Action Thriller" to "High-speed midnight rooftop pursuit through misty skyline, steadycam tracking shot, dramatic rim lighting, rain spray, 24fps.",
+                    "Sci-Fi Vista" to "Wide orbital shot approaching a bioluminescent ocean planet at dawn, smooth slow zoom, anamorphic lens flare, realistic atmospheric scatter.",
+                    "Vertical Hook" to "Close-up dramatic reaction shot as a letter drops onto a wooden desk, warm lamp light, crisp focus pull, vertical 9:16 composition."
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(quickPrompts, key = { it.first }) { (label, prompt) ->
+                        FilterChip(
+                            selected = state.detailedPrompt == prompt,
+                            onClick = { viewModel.updateDetailedPrompt(prompt) },
+                            label = { Text(label, fontSize = 11.sp) },
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("phase23_preset_${label.lowercase().replace(" ", "_").replace("-", "_")}"),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = CinemaGold,
+                                selectedLabelColor = ObsidianCore,
+                                containerColor = CharcoalElevated,
+                                labelColor = TextPrimary
+                            )
+                        )
+                    }
+                }
 
                 if (state.generationKind == VideoGenerationKind.IMAGE_TO_VIDEO) {
                     Spacer(modifier = Modifier.height(10.dp))
@@ -210,15 +236,49 @@ fun Phase23StudioCreatorTab(
                             )
                         }
                     }
-                    if (!state.startingImageUri.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Original starting image preserved: ${state.startingImageUri}",
-                            color = NeonEmerald,
-                            fontSize = 10.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                    if (!state.startingImageUri.isNullOrBlank() || !state.sceneImageUri.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (!state.startingImageUri.isNullOrBlank()) {
+                                OutlinedButton(
+                                    onClick = { viewModel.updateStartingImageUri("") },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = 48.dp)
+                                        .testTag("phase23_clear_starting_image_btn")
+                                ) {
+                                    Icon(Icons.Default.Close, contentDescription = "Clear starting image", modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Clear Start Img", fontSize = 11.sp)
+                                }
+                            }
+                            if (!state.sceneImageUri.isNullOrBlank()) {
+                                OutlinedButton(
+                                    onClick = { viewModel.updateSceneImageUri("") },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = 48.dp)
+                                        .testTag("phase23_clear_scene_image_btn")
+                                ) {
+                                    Icon(Icons.Default.Close, contentDescription = "Clear scene reference", modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Clear Scene Ref", fontSize = 11.sp)
+                                }
+                            }
+                        }
+                        if (!state.startingImageUri.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Original starting image preserved: ${state.startingImageUri}",
+                                color = NeonEmerald,
+                                fontSize = 10.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
@@ -290,7 +350,9 @@ fun Phase23StudioCreatorTab(
                                 selected = state.aspectRatio == ratio,
                                 onClick = { viewModel.updateAspectRatio(ratio) },
                                 label = { Text(ratio, fontSize = 12.sp) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("phase23_aspect_${ratio.replace(":", "x")}")
                             )
                         }
                     }
@@ -302,7 +364,9 @@ fun Phase23StudioCreatorTab(
                                 selected = state.durationSeconds == secs,
                                 onClick = { viewModel.updateDuration(secs) },
                                 label = { Text("${secs}s", fontSize = 12.sp) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("phase23_duration_${secs}s")
                             )
                         }
                     }
@@ -314,7 +378,9 @@ fun Phase23StudioCreatorTab(
                                 selected = state.resolution == res,
                                 onClick = { viewModel.updateResolution(res) },
                                 label = { Text(res, fontSize = 12.sp) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("phase23_res_${res.lowercase().replace(" ", "_")}")
                             )
                         }
                     }
@@ -326,7 +392,9 @@ fun Phase23StudioCreatorTab(
                                 selected = state.motionIntensity == intensity,
                                 onClick = { viewModel.updateMotionIntensity(intensity) },
                                 label = { Text(intensity.displayLabel, fontSize = 11.sp) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("phase23_motion_${intensity.name.lowercase()}")
                             )
                         }
                     }
@@ -367,7 +435,7 @@ fun Phase23StudioCreatorTab(
 
         // 6. Character DNA Consistency Manager (Task 5)
         item {
-            SectionCard(title = "6. Character DNA Reference Manager") {
+            SectionCard(title = "6. Character DNA Reference Manager (${state.selectedCharacterIds.size} selected)") {
                 Text(
                     text = viewModel.providerManager.getCharacterConsistencyDisclosure(state.selectedProviderId),
                     color = NeonAmber,
@@ -658,7 +726,7 @@ fun Phase23AssetVaultTab(
     onRequestDelete: (VideoAssetVaultEntity) -> Unit
 ) {
     val selectedAsset = state.assets.firstOrNull { it.assetId == state.selectedPreviewAssetId }
-    val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+    val dateFmt = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US) }
 
     LazyColumn(
         modifier = Modifier

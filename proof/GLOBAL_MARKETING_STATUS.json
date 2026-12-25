@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-25T06:39:08Z",
+  "project": "BIKASH AI STUDIO - ADYA SUPREME CINEMA ENGINE",
+  "owner": "Bikash Kumar Naik",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "zero_cost_cap_inr": 0.0,
+  "paid_ads_activated": false,
+  "owner_approval_required_for_spend": true,
+  "overall_launch_status": "PREPARED_LOCAL_ASSETS_ONLY_AWAITING_OWNER_OAUTH_AND_STORE_ACCOUNTS",
+  "live_verified": false,
+  "business_target": {
+    "monthly_revenue_target_inr": 1000000.0,
+    "status": "TARGET_NOT_GUARANTEED_INCOME"
+  },
+  "platform_connection_status": {
+    "Google Play Store": {
+      "status": "NOT_CONNECTED",
+      "account_authorized": false,
+      "blocker": "Google Play Console developer account requires one-time $25 USD fee (blocked by ZERO_COST_CAP = ₹0.00) and owner identity verification."
+    },
+    "Apple App Store": {
+      "status": "NOT_CONNECTED",
+      "account_authorized": false,
+      "blocker": "Requires separate iOS build / macOS Xcode toolchain and paid Apple Developer Program ($99/year, blocked by ZERO_COST_CAP = ₹0.00)."
+    },
+    "Official Website": {
+      "status": "HOSTING_URLS_EXIST_ONLY",
+      "account_authorized": false,
+      "blocker": "Custom domain & public privacy policy URL not connected for store submission."
+    },
+    "PaAbXstreem OTT": {
+      "status": "IN_APP_MODULE_ONLY_NO_LIVE_CDN",
+      "account_authorized": false,
+      "blocker": "Requires live authorized streaming CDN / backend infrastructure."
+    },
+    "YouTube": {
+      "status": "NOT_CONNECTED",
+      "account_authorized": false,
+      "oauth_required": true,
+      "blocker": "No YouTube Data API v3 OAuth 2.0 backend authorization configured."
+    },
+    "Instagram": {
+      "status": "NOT_CONNECTED",
+      "account_authorized": false,
+      "oauth_required": true,
+      "blocker": "No Meta Graph API OAuth 2.0 authorization configured."
+    },
+    "Facebook": {
+      "status": "NOT_CONNECTED",
+      "account_authorized": false,
+      "oauth_required": true,
+      "blocker": "No Meta Graph API OAuth 2.0 authorization configured."
+    },
+    "X": {
+      "status": "NOT_CONNECTED",
+      "account_authorized": false,
+      "oauth_required": true,
+      "blocker": "No X API v2 OAuth 2.0 authorization configured."
+    },
+    "TikTok": {
+      "status": "NOT_CONNECTED",
+      "account_authorized": false,
+      "oauth_required": true,
+      "blocker": "No TikTok Content Posting API OAuth 2.0 authorization configured."
+    },
+    "Telegram": {
+      "status": "NOT_CONNECTED",
+      "account_authorized": false,
+      "oauth_required": true,
+      "blocker": "No Telegram Bot Token / channel authorization configured."
+    }
+  },
+  "account_authorization_status": "ALL_EXTERNAL_ACCOUNTS_NOT_AUTHORIZED",
+  "published_campaign_urls": [],
+  "language_coverage": [
+    "en",
+    "hi",
+    "or",
+    "ko",
+    "ja",
+    "zh",
+    "es",
+    "ar",
+    "fr"
+  ],
+  "prepared_local_launch_assets": {
+    "store_listings_multilingual": "proof/global_launch/store_listings_multilingual.json",
+    "organic_campaign_calendar_30d": "proof/global_launch/organic_campaign_calendar_30d.json",
+    "compliance_checklist": "proof/global_launch/COMPLIANCE_AND_PRIVACY_CHECKLIST.md",
+    "verified_mission69_promo_mp4": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "verified_ltx_zerogpu_ai_clip_mp4": "proof/films/ltx_video_real_ai_test.mp4"
+  },
+  "scheduled_posts": {
+    "published_count": 0,
+    "draft_posts_count": 14,
+    "calendar_path": "proof/global_launch/organic_campaign_calendar_30d.json",
+    "responsible_posting_policy": "Max 1 post/platform/day, >=18h spacing, no spam, no fake accounts/followers/reviews, OAuth + Owner approval required."
+  },
+  "actual_impressions": 0,
+  "actual_engagement": 0,
+  "genuine_downloads": 0,
+  "active_users": 0,
+  "verified_customers": 0,
+  "paid_subscriptions": 0,
+  "ott_customers": 0,
+  "actual_revenue_inr": 0.0,
+  "actual_expenditure_inr": 0.0,
+  "compliance_status": {
+    "google_play_title_compliant": true,
+    "google_play_title": "Bikash AI Studio",
+    "google_play_title_length": 16,
+    "explicit_content_excluded_from_public_ads": true,
+    "miss_u_too_x_ad_exclusion_enforced": true,
+    "original_ip_only_policy": true,
+    "no_fake_metrics_policy": true,
+    "zero_cost_cap_respected": true,
+    "photo_picker_no_broad_storage_perms": true,
+    "no_dynamic_code_loading": true
+  },
+  "remaining_blockers": [
+    "No external OAuth 2.0 accounts or HTTPS marketing backend are authorized in this environment for YouTube, Instagram, Facebook, X, TikTok, or Telegram.",
+    "Google Play Console ($25 USD one-time) and Apple Developer Program ($99/year) require paid registration and owner verification (blocked by ZERO_COST_CAP = ₹0.00).",
+    "Apple App Store requires a separate iOS build / macOS Xcode project; current codebase is native Android.",
+    "No public Privacy Policy URL or live PaAbXstreem CDN backend is connected yet.",
+    "Zero verified paying customers, installs, or webhook-verified transactions exist yet; live analytics require real published store/social connections.",
+    "Android device/emulator verification for the latest APK remains blocked inside this cloud container (0 adb devices)."
+  ],
+  "preserved_systems": [
+    "Modules 1-69",
+    "Room Database v40",
+    "Firebase gen-lang-client-0423243904",
+    "Supreme AI CEO",
+    "Company Brain",
+    "PaAbXstreem",
+    "MISS U TOO X",
+    "ADYA Supreme Cinema Engine",
+    "signingConfigs and debug.keystore"
+  ]
+}

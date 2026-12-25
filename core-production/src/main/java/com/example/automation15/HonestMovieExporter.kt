@@ -787,14 +787,16 @@ class HonestMovieExporter(
         if (!hasFtyp || !hasMoov) {
             return Mp4VerificationResult(false, 0L, "Missing required MP4 atoms (ftyp=$hasFtyp, moov=$hasMoov)")
         }
-        val durationMs = try {
+        val durationMs = run {
             val retriever = MediaMetadataRetriever()
-            retriever.setDataSource(file.absolutePath)
-            val d = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-            retriever.release()
-            d
-        } catch (_: Throwable) {
-            0L
+            try {
+                retriever.setDataSource(file.absolutePath)
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            } catch (_: Throwable) {
+                0L
+            } finally {
+                runCatching { retriever.release() }
+            }
         }
         return Mp4VerificationResult(true, durationMs, "Valid MP4 container")
     }
@@ -820,13 +822,15 @@ class HonestMovieExporter(
         val resolvedFile = resolveLocalFile(clip.filePath)
         val raw = if (resolvedFile != null) {
             if (resolvedFile.extension.lowercase() in listOf("mp4", "mkv", "mov", "webm")) {
+                val r = MediaMetadataRetriever()
                 try {
-                    val r = MediaMetadataRetriever()
                     r.setDataSource(resolvedFile.absolutePath)
-                    val f = r.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                    r.release()
-                    f
-                } catch (_: Throwable) { null }
+                    r.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                } catch (_: Throwable) {
+                    null
+                } finally {
+                    runCatching { r.release() }
+                }
             } else {
                 try { BitmapFactory.decodeFile(resolvedFile.absolutePath) } catch (_: Throwable) { null }
             }
@@ -839,6 +843,8 @@ class HonestMovieExporter(
         val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(result)
         canvas.drawBitmap(scaled, 0f, 0f, paint)
+        if (scaled !== source && !scaled.isRecycled) scaled.recycle()
+        if (!source.isRecycled) source.recycle()
         if (includeSubtitles && clip.subtitleText.isNotBlank()) {
             val bg = Paint().apply { color = Color.argb(190, 10, 10, 14) }
             canvas.drawRect(width * 0.08f, height * 0.80f, width * 0.92f, height * 0.93f, bg)

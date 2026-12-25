@@ -1,45 +1,128 @@
 {
-  "mission": "MISSION_REAL_ANDROID_FILM_PLAYBACK",
-  "core_principle": "NO EVIDENCE = NO SUCCESS CLAIM. Zero fake testing, zero simulated device results, zero false LIVE_VERIFIED claims.",
-  "generated_at": "2026-12-24T09:41:33Z",
+  "generated_at_utc": "2026-12-25T05:17:42Z",
+  "project": "BIKASH AI STUDIO - ADYA SUPREME CINEMA ENGINE",
   "application_id": "com.aistudio.bikashcinema.kmp",
   "zero_cost_cap_inr": 0.0,
-  "actual_cost_inr": 0.0,
-  "paid_services_activated": false,
-  "preserved_systems": [
+  "ACTUAL_COST_INR": 0.0,
+  "REAL_AI_GENERATION_STATUS": "INTEGRATED_IN_APP_AND_EXTERNAL_PROBE_VERIFIED",
+  "ANDROID_INSTALLATION_STATUS": "BLOCKED_NO_DEVICE",
+  "MISSION_69_PLAYBACK_STATUS": "BLOCKED_NO_DEVICE",
+  "AUDIO_STATUS": "BLOCKED_NO_DEVICE",
+  "GALLERY_EXPORT_STATUS": "BLOCKED_NO_DEVICE",
+  "INDEPENDENT_REOPEN_STATUS": "BLOCKED_NO_DEVICE",
+  "LIVE_VERIFIED_COUNT": 0,
+  "MISSION_69_LIVE_VERIFIED": false,
+  "IN_APP_ZEROGPU_AI_VIDEO_INTEGRATION": {
+    "status": "COMPILED_AND_UNIT_TESTED_PASS",
+    "provider_id": "ltx-video-zerogpu-free",
+    "adapter_class": "com.example.ai.providers.LtxZeroGpuVideoAdapter",
+    "screens_wired": [
+      "AiVideoStudioScreen",
+      "ApiKeySentinelVideoScreen",
+      "GenerationProviderRegistry",
+      "GenerationJobManager"
+    ],
+    "unit_test_log": "proof/tests/zerogpu_real_ai_integration_tests.log",
+    "tests_passed": 32,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "honest_constraints": "Produces silent 1-5s H.264 MP4 clips via official Hugging Face ZeroGPU Gradio API (INR 0.00, no API key). Live Android device playback and MediaStore export remain pending a real Android device/emulator."
+  },
+  "BLOCKERS": [
+    "No Android device, emulator, /dev/kvm, or AVD is available inside this cloud build container (adb devices returned 0 devices).",
+    "No gcloud CLI, gh CLI, git repository remote, or Firebase CLI auth session exists in this container to trigger remote cloud emulators directly.",
+    "In-app Phase23VideoStudio proxy URL and paid cloud video API keys remain unconfigured (intentionally zero-cost); LTX-Video ZeroGPU is free and integrated for direct real AI Text-to-Video (silent 1-5s MP4).",
+    "Live on-device execution of both the embedded Mission 69 MP4 and in-app LTX-Video ZeroGPU generation requires running the APK on a real Android phone, Streaming Emulator, or GitHub Actions /dev/kvm emulator."
+  ],
+  "PRIORITY_1_REAL_AI_VIDEO_EVIDENCE": {
+    "in_app_phase23_video_studio": "API_NOT_CONFIGURED (no backend proxy URL or API keys set)",
+    "in_app_api_key_sentinel_engine": "NON_AI_CANVAS_SLATE_FALLBACK (StandaloneStudioEngineAdapter PNG -> MediaCodec MP4)",
+    "external_free_tier_backend": "https://lightricks-ltx-video-distilled.hf.space/gradio_api/call/text_to_video",
+    "auth_and_cost": "Public official Hugging Face ZeroGPU Gradio API, INR 0.00 (no API key or billing)",
+    "event_id": "583ed6b7156b46eb823a53801ac2fb66",
+    "log_path": "proof/logs/real_ai_video_generation_probe.log",
+    "mp4_path": "proof/films/ltx_video_real_ai_test.mp4",
+    "mp4_size_bytes": 44606,
+    "mp4_sha256": "ee8277443f8670197d81c9eccecc8ba34c95d14aca5da0460f85e4322430f7d6",
+    "ffprobe_verified": {
+      "container": "mov,mp4,m4a,3gp,3g2,mj2 (isom/mp4)",
+      "video_codec": "h264 (High, yuv420p, avc1)",
+      "resolution": "704x512",
+      "frame_rate": "30/1 fps",
+      "nb_frames": 57,
+      "duration_seconds": 1.9,
+      "bit_rate_bps": 187814,
+      "audio_stream": "NONE (silent AI clip)",
+      "ffmpeg_full_decode_exit_code": 0,
+      "ffmpeg_full_decode_stderr": ""
+    },
+    "temporal_motion_verification": {
+      "frame_1_sha256": "ae5a33d8538e8d8a421bb1879429da5a0f67e0bd55f8a53c813613d40a28aa3d",
+      "frame_2_sha256": "8b5de6b6bd198b73ff974acbfc63276a2d9549acc8ed15ff033b994977914186",
+      "frame_3_sha256": "bbc61c6d95b3d4a7c31c1ff9f9d775a7bfe87153042536126c2800a3de2ae2e0",
+      "diff_f1_f2_mad_per_channel": 2.2321,
+      "diff_f1_f2_changed_channels_pct": 55.79,
+      "diff_f2_f3_mad_per_channel": 2.6804,
+      "diff_f2_f3_changed_channels_pct": 56.54,
+      "diff_f1_f3_mad_per_channel": 4.0425,
+      "diff_f1_f3_changed_channels_pct": 66.2,
+      "ssim_f1_vs_f3_all": 0.879189,
+      "psnr_f1_vs_f3_avg_db": 30.392668
+    },
+    "android_playback_status_of_ltx_clip": "NOT_TESTED_ON_ANDROID"
+  },
+  "APK_BUILD_STATUS": "PASS",
+  "APK_PATH": "app/build/outputs/apk/debug/app-debug.apk",
+  "PRESERVED_APK_PATH": "proof/builds/preserved_gradle_app-debug.apk",
+  "APK_SIZE_BYTES": 56644502,
+  "APK_SHA256": "7b02699445e098f90d910161bb22628ff2e25b26b069df48720a9eed6409f90a",
+  "MISSION_76_STRUCTURED_STORY_PIPELINE": {
+    "status": "COMPILED_AND_UNIT_TESTED_PASS",
+    "primary_model": "gemini-4-hydrogen (ThinkingLevel.LOW)",
+    "fallback_model": "gemini-3.5-flash-lite (ThinkingLevel.MINIMAL)",
+    "schema_enforced_methods": [
+      "generateStory",
+      "improveStory",
+      "generateSceneBreakdown",
+      "generateScreenplayScene",
+      "generateHindiCinematicDialogue",
+      "reviseCinematicDialogue",
+      "generateStoryboardShot",
+      "generateImageAndVideoPrompts",
+      "generateProductionPlan"
+    ],
+    "tests_passed": 23,
+    "tests_failed": 0,
+    "live_emulator_acceptance": "PENDING_STREAMING_EMULATOR_RUN"
+  },
+  "RUNNER_APK_MATCHES_GRADLE_APK": true,
+  "APK_ZIP_ENTRIES": 956,
+  "APK_ZIP_TEST_BAD_FILE": null,
+  "V2_SIGNER_SHA1": "1778494f45ae8e93f97bca1ccefb6c1184b5e0c2",
+  "V2_SIGNER_SHA256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+  "MP4_EMBEDDED_HASH_STATUS": "PASS",
+  "MP4_EMBEDDED_COMPRESS_TYPE": 0,
+  "MP4_SOURCE_SHA256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "MP4_EXTRACTED_FROM_APK_SHA256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "MP4_SIZE_BYTES": 3107654,
+  "EMBEDDED_SRT_PRESENT": true,
+  "PRIOR_UNIT_AND_ROBOLECTRIC_LOGS_ON_DISK": {
+    "batch_1_log": "proof/tests/pro_level_videos_and_cinema_tests.log",
+    "batch_2_log": "proof/tests/pro_level_mission69_and_video_tests.log",
+    "videos_generate_log": "proof/tests/videos_generate_verified_tests.log",
+    "note": "Logs preserved from earlier verification runs prior to latest container restart."
+  },
+  "FREE_AUTHORIZED_TESTING_RESOURCES_DISCOVERED": [
+    "GitHub Actions ubuntu-latest with /dev/kvm + reactivecircus/android-emulator-runner@v2 (INR 0.00; unlimited on public repo, 2,000 min/month free on private repo; existing workflow in .github/workflows/zero-cost-resource-rotation-mission69.yml)",
+    "Hugging Face Spaces ZeroGPU official Gradio API (INR 0.00, no card; Lightricks/ltx-video-distilled live-verified; Wan-AI/Wan2.1 returned HTTP 503 during probe)"
+  ],
+  "PRESERVED_SYSTEMS": [
     "Modules 1-69",
     "Room Database v40",
-    "Firebase gen-lang-client-0423243904"
-  ],
-  "verified_apk_pair_matching_signer": {
-    "signer_sha1": "1778494f45ae8e93f97bca1ccefb6c1184b5e0c2",
-    "app_apk_path": "proof/builds/preserved_gradle_app-debug.apk",
-    "app_apk_bytes": 51435039,
-    "app_apk_sha256": "525b4ad2675c53896d979595396e330806947f2321b9705580c62b9643d1cb56",
-    "embedded_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
-    "android_test_apk_path": "proof/builds/preserved_gradle_app-debug-androidTest.apk",
-    "android_test_apk_sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
-    "excluded_stale_apk": ".build-outputs/app-debug.apk (omits assets/mission69/)"
-  },
-  "ready_zero_cost_ci_workflows": [
-    ".github/workflows/zero-cost-resource-rotation-mission69.yml (runs Mission69GenuineFilmInstrumentedTest on FTL Spark <=5 phys/day with strict billingEnabled==false guard)",
-    ".github/workflows/phase57-supreme-cloud-android-lab.yml (reactivecircus/android-emulator-runner@v2 KVM emulator)",
-    ".github/workflows/phase54-autonomous-multi-device-qa.yml (reactivecircus/android-emulator-runner@v2)",
-    ".github/workflows/phase55-supreme-mayavi-qa-ecosystem.yml (reactivecircus/android-emulator-runner@v2)"
-  ],
-  "final_acceptance": {
-    "REAL_APK_INSTALLATION": "BLOCKED",
-    "REAL_MP4_PLAYBACK": "BLOCKED",
-    "REAL_AUDIO_TEST": "BLOCKED",
-    "REAL_GALLERY_EXPORT": "BLOCKED",
-    "INDEPENDENT_REOPEN": "BLOCKED",
-    "GENUINE_EVIDENCE_CONTAINER_APK_PAIR_AND_MP4_HASH": "AVAILABLE",
-    "MISSION_69_LIVE_VERIFIED": false,
-    "LIVE_VERIFIED_COUNT": 0
-  },
-  "exact_remaining_blockers": [
-    "No ADB devices, no emulator binary, and no /dev/kvm exist in this cloud build container",
-    "Container has NO_GIT_REMOTE and firebase login:list reports 'No authorized accounts' — agent cannot push or dispatch GitHub Actions KVM emulator or Firebase Test Lab Spark directly",
-    "Owner must push/trigger .github/workflows/zero-cost-resource-rotation-mission69.yml (or phase57 KVM workflow) on github.com/pinkisahoo9396-bit/Bikashaistudio, or install proof/builds/preserved_gradle_app-debug.apk on a physical Android device / Appetize.io free tier"
+    "Firebase gen-lang-client-0423243904",
+    "PaAbXstreem",
+    "MISS U TOO X",
+    "ADYA Supreme Global Cinema & Drama Engine",
+    "signingConfigs and debug.keystore"
   ]
 }

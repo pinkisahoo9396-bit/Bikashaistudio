@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -8,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -57,16 +59,25 @@ fun ApiKeySentinelVideoScreen(
     val progress by engine.generationProgress.collectAsState()
     val statusMessage by engine.generationStatusMessage.collectAsState()
     val engineState by engine.engineStateFlow.collectAsState()
+    val isFreeAiGenerating by viewModel.isGeneratingFreeAiVideo.collectAsState()
+    val freeAiProgress by viewModel.freeAiVideoProgress.collectAsState()
+    val freeAiStatus by viewModel.freeAiVideoStatusMessage.collectAsState()
+    val freeAiError by viewModel.freeAiVideoError.collectAsState()
+    val latestFreeAiVideo by viewModel.latestFreeAiVideoArtifact.collectAsState()
+
+    BackHandler { viewModel.navigateTo(AppScreen.DASHBOARD) }
 
     var selectedTabIndex by remember { mutableStateOf(0) }
     val tabTitles = listOf("Direct Video Generator", "Key Sentinel Vault", "Hardware Telemetry")
 
     var promptText by remember {
-        mutableStateOf("A legendary Indian superhero warrior standing on a neon skyscraper in cyberpunk Mumbai, torrential monsoon rain, 70mm anamorphic cinematic lighting, photorealistic 8K")
+        mutableStateOf("A legendary Indian superhero warrior standing on a neon skyscraper in cyberpunk Mumbai, torrential monsoon rain, 70mm anamorphic cinematic lighting, photorealistic")
     }
     var selectedStyle by remember { mutableStateOf("Bollywood Action Blockbuster IMAX 70mm") }
     var selectedDuration by remember { mutableStateOf(10) }
-    var selectedResolution by remember { mutableStateOf("1080p Master") }
+    var selectedAspectRatio by remember { mutableStateOf("16:9") }
+    var selectedResolution by remember { mutableStateOf("720p H.264") }
+    var generationError by remember { mutableStateOf<String?>(null) }
 
     var detectedProvider by remember {
         mutableStateOf<DetectedVideoProvider?>(null)
@@ -100,11 +111,22 @@ fun ApiKeySentinelVideoScreen(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
+                        IconButton(
+                            onClick = { viewModel.navigateTo(AppScreen.DASHBOARD) },
+                            modifier = Modifier.testTag("sentinel_back_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back",
+                                tint = TextPrimary
+                            )
+                        }
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(38.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(
                                     Brush.linearGradient(
@@ -117,7 +139,7 @@ fun ApiKeySentinelVideoScreen(
                                 imageVector = Icons.Default.VpnKey,
                                 contentDescription = "API Key Sentinel",
                                 tint = DeepCharcoal,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(22.dp)
                             )
                         }
                         Column {
@@ -205,25 +227,51 @@ fun ApiKeySentinelVideoScreen(
                     onStyleSelected = { selectedStyle = it },
                     selectedDuration = selectedDuration,
                     onDurationSelected = { selectedDuration = it },
+                    selectedAspectRatio = selectedAspectRatio,
+                    onAspectRatioSelected = { selectedAspectRatio = it },
                     selectedResolution = selectedResolution,
                     onResolutionSelected = { selectedResolution = it },
                     isGenerating = isGenerating,
                     progress = progress,
                     statusMessage = statusMessage,
+                    isFreeAiGenerating = isFreeAiGenerating,
+                    freeAiProgress = freeAiProgress,
+                    freeAiStatus = freeAiStatus,
+                    generationError = freeAiError ?: generationError,
+                    onDismissError = {
+                        viewModel.clearFreeAiVideoError()
+                        generationError = null
+                    },
+                    latestFreeAiVideo = latestFreeAiVideo,
                     latestVideo = latestVideo,
                     onDetectProvider = {
                         coroutineScope.launch {
                             detectedProvider = engine.autoDetectBestVideoProvider()
                         }
                     },
+                    onGenerateRealAiVideo = {
+                        generationError = null
+                        viewModel.clearFreeAiVideoError()
+                        viewModel.generateFreeLtxAiVideo(
+                            prompt = "$promptText, $selectedStyle",
+                            aspectRatio = selectedAspectRatio,
+                            durationSeconds = selectedDuration.coerceIn(1, 5)
+                        )
+                    },
                     onGenerateVideo = {
+                        generationError = null
+                        viewModel.clearFreeAiVideoError()
                         coroutineScope.launch {
-                            engine.generateDirectVideo(
+                            val result = engine.generateDirectVideo(
                                 prompt = promptText,
                                 visualStyle = selectedStyle,
                                 durationSeconds = selectedDuration,
-                                resolution = selectedResolution
+                                resolution = selectedResolution,
+                                aspectRatio = selectedAspectRatio
                             )
+                            result.onFailure { err ->
+                                generationError = err.message ?: "Direct video synthesis failed."
+                            }
                         }
                     },
                     onOpenEditor = {
@@ -264,13 +312,22 @@ private fun DirectVideoGeneratorTab(
     onStyleSelected: (String) -> Unit,
     selectedDuration: Int,
     onDurationSelected: (Int) -> Unit,
+    selectedAspectRatio: String,
+    onAspectRatioSelected: (String) -> Unit,
     selectedResolution: String,
     onResolutionSelected: (String) -> Unit,
     isGenerating: Boolean,
     progress: Float,
     statusMessage: String,
+    isFreeAiGenerating: Boolean,
+    freeAiProgress: Float,
+    freeAiStatus: String,
+    generationError: String?,
+    onDismissError: () -> Unit,
+    latestFreeAiVideo: com.example.ai.providers.VerifiedAiVideoArtifact?,
     latestVideo: DirectVideoGenerationResult?,
     onDetectProvider: () -> Unit,
+    onGenerateRealAiVideo: () -> Unit,
     onGenerateVideo: () -> Unit,
     onOpenEditor: () -> Unit,
     onExportMp4: (String, String) -> Unit
@@ -316,9 +373,7 @@ private fun DirectVideoGeneratorTab(
 
                         IconButton(
                             onClick = onDetectProvider,
-                            modifier = Modifier
-                                .size(32.dp)
-                                .testTag("refresh_detection_button")
+                            modifier = Modifier.testTag("refresh_detection_button")
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
@@ -333,12 +388,12 @@ private fun DirectVideoGeneratorTab(
 
                     val provider = detectedProvider ?: DetectedVideoProvider(
                         providerId = "standalone-seedance-original",
-                        providerName = "Adya Seedance Pro Cinema Engine",
+                        providerName = "Adya On-Device MediaCodec Engine",
                         isAutonomousFallback = true,
-                        maxResolution = "4K Ultra HDR / 1080p Master",
+                        maxResolution = "720p H.264 (16:9 / 9:16 / 1:1)",
                         estimatedLatencyMs = 1200L,
                         securityClearance = "Native On-Device (Zero API Key Dependency)",
-                        pricingDetail = "100% Free Forever (Built-in Studio Diffusion)"
+                        pricingDetail = "₹0.00 On-Device Hardware Encode"
                     )
 
                     Row(
@@ -539,107 +594,303 @@ private fun DirectVideoGeneratorTab(
                     Divider(color = CharcoalMutedBorder)
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    Text(
+                        text = "DURATION",
+                        color = TextSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // Duration Selector
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "DURATION",
-                                color = TextSecondary,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
+                        listOf(5, 10, 15, 30).forEach { dur ->
+                            FilterChip(
+                                selected = selectedDuration == dur,
+                                onClick = { onDurationSelected(dur) },
+                                label = { Text("${dur}s", fontSize = 11.sp) },
+                                modifier = Modifier.testTag("sentinel_duration_${dur}s"),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = NeonGold.copy(alpha = 0.2f),
+                                    selectedLabelColor = NeonGold,
+                                    containerColor = CharcoalElevated,
+                                    labelColor = TextSecondary
+                                )
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                listOf(5, 10, 15, 30).forEach { dur ->
-                                    FilterChip(
-                                        selected = selectedDuration == dur,
-                                        onClick = { onDurationSelected(dur) },
-                                        label = { Text("${dur}s", fontSize = 11.sp) },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = NeonGold.copy(alpha = 0.2f),
-                                            selectedLabelColor = NeonGold,
-                                            containerColor = CharcoalElevated,
-                                            labelColor = TextSecondary
-                                        )
-                                    )
-                                }
-                            }
                         }
+                    }
 
-                        // Resolution Selector
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "RESOLUTION",
-                                color = TextSecondary,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = "ASPECT RATIO",
+                        color = TextSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf("16:9", "9:16", "1:1").forEach { ratio ->
+                            FilterChip(
+                                selected = selectedAspectRatio == ratio,
+                                onClick = { onAspectRatioSelected(ratio) },
+                                label = { Text(ratio, fontSize = 11.sp) },
+                                modifier = Modifier.testTag("sentinel_aspect_${ratio.replace(":", "x")}"),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = NeonEmerald.copy(alpha = 0.2f),
+                                    selectedLabelColor = NeonEmerald,
+                                    containerColor = CharcoalElevated,
+                                    labelColor = TextSecondary
+                                )
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                listOf("1080p Master", "4K Cinema").forEach { res ->
-                                    FilterChip(
-                                        selected = selectedResolution == res,
-                                        onClick = { onResolutionSelected(res) },
-                                        label = { Text(res, fontSize = 11.sp) },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = CyberCyan.copy(alpha = 0.2f),
-                                            selectedLabelColor = CyberCyan,
-                                            containerColor = CharcoalElevated,
-                                            labelColor = TextSecondary
-                                        )
-                                    )
-                                }
-                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = "ENCODER PROFILE",
+                        color = TextSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf("720p H.264", "1080p Target").forEach { res ->
+                            FilterChip(
+                                selected = selectedResolution == res,
+                                onClick = { onResolutionSelected(res) },
+                                label = { Text(res, fontSize = 11.sp) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = CyberCyan.copy(alpha = 0.2f),
+                                    selectedLabelColor = CyberCyan,
+                                    containerColor = CharcoalElevated,
+                                    labelColor = TextSecondary
+                                )
+                            )
                         }
                     }
                 }
             }
         }
 
-        // --- 4. Generate Action Button ---
+        // --- 4. Generate Action Buttons ---
         item {
-            Button(
-                onClick = onGenerateVideo,
-                enabled = !isGenerating && promptText.isNotBlank(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp)
-                    .testTag("generate_direct_video_button"),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = NeonGold,
-                    contentColor = DeepCharcoal,
-                    disabledContainerColor = CharcoalElevated,
-                    disabledContentColor = TextMuted
-                )
-            ) {
-                if (isGenerating) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = DeepCharcoal,
-                        strokeWidth = 2.dp
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onGenerateRealAiVideo,
+                    enabled = !isGenerating && !isFreeAiGenerating && promptText.isNotBlank(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                        .testTag("sentinel_generate_real_ai_video_button"),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = NeonEmerald,
+                        contentColor = DeepCharcoal,
+                        disabledContainerColor = CharcoalElevated,
+                        disabledContentColor = TextMuted
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                ) {
+                    if (isFreeAiGenerating) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = DeepCharcoal,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "ZEROGPU AI (${(freeAiProgress * 100).toInt()}%)...",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = "Generate Real AI Video",
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "GENERATE REAL AI VIDEO (FREE • ZEROGPU)",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+                if (isFreeAiGenerating && freeAiStatus.isNotBlank()) {
                     Text(
-                        text = "SYNTHESIZING VIDEO...",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        text = freeAiStatus,
+                        color = NeonEmerald,
+                        fontSize = 11.sp
                     )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.MovieFilter,
-                        contentDescription = "Generate Video",
-                        modifier = Modifier.size(22.dp)
+                }
+
+                Button(
+                    onClick = onGenerateVideo,
+                    enabled = !isGenerating && !isFreeAiGenerating && promptText.isNotBlank(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("generate_direct_video_button"),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = NeonGold,
+                        contentColor = DeepCharcoal,
+                        disabledContainerColor = CharcoalElevated,
+                        disabledContentColor = TextMuted
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "GENERATE DIRECT VIDEO NOW (डायरेक्ट वीडियो बनाएं)",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
-                    )
+                ) {
+                    if (isGenerating) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = DeepCharcoal,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "SYNTHESIZING SLATE MP4...",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.MovieFilter,
+                            contentDescription = "Generate Offline Slate Video",
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "RENDER OFFLINE SLATE MP4 (NON-AI • FREE)",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+        }
+
+        // --- 4b. Honest Error Recovery Banner ---
+        if (!generationError.isNullOrBlank() && !isGenerating) {
+            item {
+                Surface(
+                    color = CrimsonRed.copy(alpha = 0.14f),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, CrimsonRed.copy(alpha = 0.6f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("sentinel_generation_error_banner")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Default.ErrorOutline, contentDescription = "Error", tint = CrimsonRed)
+                        Text(
+                            text = generationError,
+                            color = TextPrimary,
+                            fontSize = 12.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = onDismissError,
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            Text("OK", color = TextPrimary, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- 4c. Real ZeroGPU AI Video Deliverable Card ---
+        latestFreeAiVideo?.let { artifact ->
+            item {
+                Surface(
+                    color = ObsidianBlack,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, NeonEmerald.copy(alpha = 0.7f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("sentinel_real_ai_video_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "REAL AI VIDEO (LTX-VIDEO ZEROGPU • ₹0.00)",
+                                color = NeonEmerald,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "${artifact.width}x${artifact.height} • ${artifact.sizeBytes / 1024} KB",
+                                color = TextMuted,
+                                fontSize = 10.sp
+                            )
+                        }
+                        CinemaVideoPlayerBox(
+                            videoUriString = artifact.uri,
+                            badgeLabel = if (artifact.hasAudio) "REAL AI MP4" else "REAL AI MP4 • SILENT",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(180.dp)
+                        )
+                        Text(
+                            text = "SHA-256: ${artifact.sha256.take(16)}… • Event: ${artifact.eventId}",
+                            color = CyberCyan,
+                            fontSize = 10.sp
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = onOpenEditor,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("sentinel_ai_open_editor_button"),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = CyberCyan,
+                                    contentColor = DeepCharcoal
+                                )
+                            ) {
+                                Text("Open Editor", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            OutlinedButton(
+                                onClick = { onExportMp4(artifact.uri, "LTX_AI_${promptText.take(20)}") },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("sentinel_ai_export_mp4_button"),
+                                border = BorderStroke(1.dp, NeonEmerald),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonEmerald)
+                            ) {
+                                Text("Export MP4", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -787,7 +1038,7 @@ private fun DirectVideoGeneratorTab(
                                 onClick = onOpenEditor,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(44.dp)
+                                    .defaultMinSize(minHeight = 48.dp)
                                     .testTag("open_in_editor_button"),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(
@@ -810,7 +1061,7 @@ private fun DirectVideoGeneratorTab(
                                 },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(44.dp)
+                                    .defaultMinSize(minHeight = 48.dp)
                                     .testTag("save_video_button"),
                                 shape = RoundedCornerShape(8.dp),
                                 border = BorderStroke(1.dp, NeonGold),
@@ -919,7 +1170,7 @@ private fun KeySentinelVaultTab(
                         onClick = onRunAudit,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp)
+                            .defaultMinSize(minHeight = 48.dp)
                             .testTag("run_security_audit_button"),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(

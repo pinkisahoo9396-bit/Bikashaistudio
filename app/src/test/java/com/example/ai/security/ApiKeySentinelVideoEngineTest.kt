@@ -100,4 +100,17 @@ class ApiKeySentinelVideoEngineTest {
 
         assertEquals("Engine status after tasks should be COMPLETED", EngineState.COMPLETED, sentinelEngine.getStatus())
     }
+
+    @Test
+    fun testGenerateDirectVideoRejectsBlankPrompt() = runBlocking {
+        val result = sentinelEngine.generateDirectVideo(
+            prompt = "   ",
+            visualStyle = "Noir",
+            durationSeconds = 5,
+            aspectRatio = "9:16"
+        )
+        assertTrue("Blank prompt must fail fast", result.isFailure)
+        assertTrue(result.exceptionOrNull() is IllegalArgumentException)
+        assertFalse("Engine must not remain generating after blank prompt", sentinelEngine.isGenerating.value)
+    }
 }

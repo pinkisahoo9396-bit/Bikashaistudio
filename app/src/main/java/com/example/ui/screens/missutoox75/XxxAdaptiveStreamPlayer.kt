@@ -80,10 +80,11 @@ fun XxxAdaptiveStreamPlayer(
 ) {
     val context = LocalContext.current
     var retryToken by remember(item.itemId) { mutableStateOf(0) }
-    var isPlaying by remember(item.itemId) { mutableStateOf(false) }
-    var playbackError by remember(item.itemId, retryToken) { mutableStateOf<String?>(null) }
-    var positionMs by remember(item.itemId) { mutableLongStateOf(0L) }
-    var durationMs by remember(item.itemId) { mutableLongStateOf(item.durationSeconds * 1000L) }
+    var isSeeking by remember(item.itemId, mediaItem) { mutableStateOf(false) }
+    var isPlaying by remember(item.itemId, mediaItem, retryToken) { mutableStateOf(false) }
+    var playbackError by remember(item.itemId, mediaItem, retryToken) { mutableStateOf<String?>(null) }
+    var positionMs by remember(item.itemId, mediaItem) { mutableLongStateOf(0L) }
+    var durationMs by remember(item.itemId, mediaItem) { mutableLongStateOf(item.durationSeconds.coerceAtLeast(0) * 1000L) }
     var subtitlesEnabled by remember(item.itemId) { mutableStateOf(true) }
 
     val canPlay = health?.canAttemptExoPlayer == true && mediaItem != null
@@ -130,9 +131,20 @@ fun XxxAdaptiveStreamPlayer(
         }
     }
 
-    LaunchedEffect(exoPlayer, isPlaying) {
+    LaunchedEffect(exoPlayer, subtitlesEnabled) {
+        exoPlayer?.let { player ->
+            player.trackSelectionParameters = player.trackSelectionParameters
+                .buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subtitlesEnabled)
+                .build()
+        }
+    }
+
+    LaunchedEffect(exoPlayer, isPlaying, isSeeking) {
         while (exoPlayer != null && isPlaying) {
-            positionMs = runCatching { exoPlayer.currentPosition.coerceAtLeast(0L) }.getOrDefault(positionMs)
+            if (!isSeeking) {
+                positionMs = runCatching { exoPlayer.currentPosition.coerceAtLeast(0L) }.getOrDefault(positionMs)
+            }
             delay(500L)
         }
     }
@@ -238,8 +250,13 @@ fun XxxAdaptiveStreamPlayer(
             if (durationMs > 0L) {
                 Slider(
                     value = positionMs.coerceIn(0L, durationMs).toFloat(),
+                    enabled = exoPlayer != null && playbackError == null,
                     onValueChange = { target ->
-                        positionMs = target.toLong()
+                        isSeeking = true
+                        positionMs = target.toLong().coerceIn(0L, durationMs)
+                    },
+                    onValueChangeFinished = {
+                        isSeeking = false
                         exoPlayer?.seekTo(positionMs)
                     },
                     valueRange = 0f..durationMs.toFloat(),
@@ -259,6 +276,7 @@ fun XxxAdaptiveStreamPlayer(
                             positionMs = next
                             exoPlayer?.seekTo(next)
                         },
+                        enabled = exoPlayer != null && playbackError == null,
                         modifier = Modifier.testTag("xxx_player_replay_10")
                     ) {
                         Icon(Icons.Default.Replay10, contentDescription = "Seek back 10 seconds")
@@ -270,10 +288,14 @@ fun XxxAdaptiveStreamPlayer(
                                 player.pause()
                                 onProgressSampled(player.currentPosition, durationMs)
                             } else {
+                                if (player.playbackState == Player.STATE_ENDED) {
+                                    player.seekTo(0L)
+                                    positionMs = 0L
+                                }
                                 player.play()
                             }
                         },
-                        enabled = exoPlayer != null,
+                        enabled = exoPlayer != null && playbackError == null,
                         modifier = Modifier.testTag("xxx_player_play_pause")
                     ) {
                         Icon(
@@ -288,6 +310,7 @@ fun XxxAdaptiveStreamPlayer(
                             positionMs = next
                             exoPlayer?.seekTo(next)
                         },
+                        enabled = exoPlayer != null && playbackError == null,
                         modifier = Modifier.testTag("xxx_player_forward_10")
                     ) {
                         Icon(Icons.Default.Forward10, contentDescription = "Seek forward 10 seconds")
@@ -296,14 +319,9 @@ fun XxxAdaptiveStreamPlayer(
 
                 FilterChip(
                     selected = subtitlesEnabled,
+                    enabled = exoPlayer != null,
                     onClick = {
                         subtitlesEnabled = !subtitlesEnabled
-                        exoPlayer?.let { player ->
-                            player.trackSelectionParameters = player.trackSelectionParameters
-                                .buildUpon()
-                                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subtitlesEnabled)
-                                .build()
-                        }
                     },
                     label = { Text("CC (${item.subtitles.size})") },
                     leadingIcon = {

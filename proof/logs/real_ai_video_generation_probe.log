@@ -1,0 +1,12 @@
+UTC=2026-12-25T04:47:10Z
+TARGET=https://lightricks-ltx-video-distilled.hf.space/gradio_api/call/text_to_video
+COST_CAP=INR_0.00 (no token, official public ZeroGPU endpoint)
+POST_STATUS=200
+POST_BODY={"event_id":"583ed6b7156b46eb823a53801ac2fb66"}
+SSE_URL=https://lightricks-ltx-video-distilled.hf.space/gradio_api/call/text_to_video/583ed6b7156b46eb823a53801ac2fb66
+SSE_STATUS=200
+SSE: event: complete
+SSE: data: [{"video": {"path": "/tmp/gradio/235a65737caf8b348af557ebb992b0b3e80fdbfa37dcc26c2b1b7fd0c5d7376e/output_87108.mp4", "url": "https://lightricks-ltx-video-distilled.hf.space/gradio_api/file=/tmp/gradio/235a65737caf8b348af557ebb992b0b3e80fdbfa37dcc26c2b1b7fd0c5d7376e/output_87108.mp4", "size": null, "orig_name": "output_87108.mp4", "mime_type": null, "is_stream": false, "meta": {"_type": "gradio.FileData"}}, "subtitles": null}, 2428552871]
+COMPLETE_PARSED=[{"video": {"path": "/tmp/gradio/235a65737caf8b348af557ebb992b0b3e80fdbfa37dcc26c2b1b7fd0c5d7376e/output_87108.mp4", "url": "https://lightricks-ltx-video-distilled.hf.space/gradio_api/file=/tmp/gradio/235a65737caf8b348af557ebb992b0b3e80fdbfa37dcc26c2b1b7fd0c5d7376e/output_87108.mp4", "size": null, "orig_name": "output_87108.mp4", "mime_type": null, "is_stream": false, "meta": {"_type": "gradio.FileData"}}, "subtitles": null}, 2428552871]
+DOWNLOADING_VIDEO_URL=https://lightricks-ltx-video-distilled.hf.space/gradio_api/file=/tmp/gradio/235a65737caf8b348af557ebb992b0b3e80fdbfa37dcc26c2b1b7fd0c5d7376e/output_87108.mp4
+DOWNLOADED_MP4=proof/films/ltx_video_real_ai_test.mp4 SIZE_BYTES=44606

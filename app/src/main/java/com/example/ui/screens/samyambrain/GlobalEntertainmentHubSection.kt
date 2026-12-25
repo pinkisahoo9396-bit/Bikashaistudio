@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.MovieFilter
 import androidx.compose.material.icons.filled.Warning
@@ -28,6 +29,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -65,6 +67,7 @@ fun GlobalEntertainmentHubTab(
     var orders by remember { mutableStateOf(repo.loadOrders()) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var preselectedDept by remember { mutableStateOf(ProductionDepartment.CINEMA_STUDIO) }
+    var pendingDeleteOrder by remember { mutableStateOf<AutonomousProductionOrder?>(null) }
 
     LazyColumn(
         contentPadding = PaddingValues(12.dp),
@@ -123,7 +126,41 @@ fun GlobalEntertainmentHubTab(
         }
 
         item {
-            MicroDramaStudioCard(onNotify = onNotify)
+            MicroDramaStudioCard(
+                onQueueToPipeline = { bp ->
+                    repo.createProductionOrder(
+                        title = bp.title,
+                        department = ProductionDepartment.MICRO_DRAMA_STUDIO,
+                        primaryLanguage = bp.primaryLanguage,
+                        estimatedCostInr = 0.0
+                    ).onSuccess { created ->
+                        orders = repo.loadOrders()
+                        onNotify("Queued Micro-Drama '${created.title}' into 14-Stage Pipeline.", false)
+                    }.onFailure { err ->
+                        onNotify(err.message ?: "Unable to queue blueprint.", true)
+                    }
+                },
+                onNotify = onNotify
+            )
+        }
+
+        item {
+            GlobalCinemaDramaCard(
+                onQueueToPipeline = { bp ->
+                    repo.createProductionOrder(
+                        title = bp.title,
+                        department = ProductionDepartment.INTERNATIONAL_STUDIO,
+                        primaryLanguage = bp.primaryLanguage.code,
+                        estimatedCostInr = 0.0
+                    ).onSuccess { created ->
+                        orders = repo.loadOrders()
+                        onNotify("Queued '${created.title}' (${bp.format.label}) into 14-Stage Pipeline.", false)
+                    }.onFailure { err ->
+                        onNotify(err.message ?: "Unable to queue project.", true)
+                    }
+                },
+                onNotify = onNotify
+            )
         }
 
         if (orders.isNotEmpty()) {
@@ -141,7 +178,8 @@ fun GlobalEntertainmentHubTab(
                                 orders = repo.loadOrders()
                                 onNotify(err.message ?: "Stage gated.", true)
                             }
-                    }
+                    },
+                    onRequestDelete = { pendingDeleteOrder = order }
                 )
             }
         }
@@ -227,15 +265,30 @@ fun GlobalEntertainmentHubTab(
             initialDept = preselectedDept,
             onDismiss = { showCreateDialog = false },
             onSubmit = { title, dept, lang, consent, adultOnly ->
-                repo.createProductionOrder(title, dept, lang, consent, adultOnly, estimatedCostInr = 0.0)
-                    .onSuccess { created ->
-                        orders = repo.loadOrders()
-                        onNotify("Created '${created.title}' in ${created.department.title} (${created.blockedReason ?: "Stage 1 ready"}).", false)
-                    }
-                    .onFailure { err ->
-                        onNotify(err.message ?: "Blocked by compliance gate.", true)
-                    }
+                val result = repo.createProductionOrder(title, dept, lang, consent, adultOnly, estimatedCostInr = 0.0)
+                result.onSuccess { created ->
+                    orders = repo.loadOrders()
+                    onNotify("Created '${created.title}' in ${created.department.title} (${created.blockedReason ?: "Stage 1 ready"}).", false)
+                }
+                result.exceptionOrNull()?.message
             }
+        )
+    }
+
+    pendingDeleteOrder?.let { target ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteOrder = null },
+            title = { Text("Delete Production Order?") },
+            text = { Text("Remove '${target.title}' from the local 14-stage queue? Room DB v40 is untouched.") },
+            confirmButton = {
+                Button(onClick = {
+                    repo.deleteOrder(target.orderId)
+                    orders = repo.loadOrders()
+                    pendingDeleteOrder = null
+                    onNotify("Deleted '${target.title}'.", false)
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteOrder = null }) { Text("Cancel") } }
         )
     }
 }
@@ -243,7 +296,8 @@ fun GlobalEntertainmentHubTab(
 @Composable
 private fun ProductionOrderCard(
     order: AutonomousProductionOrder,
-    onAdvance: () -> Unit
+    onAdvance: () -> Unit,
+    onRequestDelete: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(12.dp),
@@ -260,7 +314,12 @@ private fun ProductionOrderCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                OutlinedButton(onClick = onAdvance) { Text("Next") }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = onAdvance) { Text("Next") }
+                    IconButton(onClick = onRequestDelete) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = "Delete order", modifier = Modifier.size(20.dp))
+                    }
+                }
             }
             order.blockedReason?.let { reason ->
                 Text("Gate: $reason", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
@@ -273,13 +332,14 @@ private fun ProductionOrderCard(
 private fun CreateProductionOrderDialog(
     initialDept: ProductionDepartment,
     onDismiss: () -> Unit,
-    onSubmit: (title: String, dept: ProductionDepartment, lang: String, consent: String, adultOnly: Boolean) -> Unit
+    onSubmit: (title: String, dept: ProductionDepartment, lang: String, consent: String, adultOnly: Boolean) -> String?
 ) {
     var title by remember { mutableStateOf("") }
     var selectedDept by remember { mutableStateOf(initialDept) }
     var lang by remember { mutableStateOf("hi") }
     var consentId by remember { mutableStateOf("") }
     var adultOnly by remember { mutableStateOf(false) }
+    var inlineError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -299,22 +359,31 @@ private fun CreateProductionOrderDialog(
                         )
                     }
                 }
-                OutlinedTextField(title, { title = it }, label = { Text("Title (non-explicit)") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("global_order_title_input"))
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it; inlineError = null },
+                    label = { Text("Title (non-explicit)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("global_order_title_input")
+                )
                 OutlinedTextField(lang, { lang = it }, label = { Text("Primary Language (hi/en/or)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (selectedDept.requiresAdultConsentGate) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = adultOnly, onCheckedChange = { adultOnly = it })
+                        Checkbox(checked = adultOnly, onCheckedChange = { adultOnly = it; inlineError = null })
                         Text("Verified 18+ adults only (IT Act 67A compliant)", style = MaterialTheme.typography.bodySmall)
                     }
-                    OutlinedTextField(consentId, { consentId = it }, label = { Text("Consent Attestation ID (Mandatory)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(consentId, { consentId = it; inlineError = null }, label = { Text("Consent Attestation ID (Mandatory)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+                inlineError?.let { msg ->
+                    Text(msg, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                 }
             }
         },
         confirmButton = {
             Button(
                 onClick = {
-                    onSubmit(title, selectedDept, lang, consentId, adultOnly)
-                    onDismiss()
+                    val err = onSubmit(title, selectedDept, lang, consentId, adultOnly)
+                    if (err == null) onDismiss() else inlineError = err
                 },
                 modifier = Modifier.testTag("global_order_confirm_btn")
             ) { Text("Create (₹0.00)") }

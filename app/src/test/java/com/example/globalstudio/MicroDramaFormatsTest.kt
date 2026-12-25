@@ -63,6 +63,9 @@ class MicroDramaFormatsTest {
             assertEquals("Maya Nagari", reloaded.first().title)
             assertEquals(MicroDramaFormatType.HYBRID_AUDIO_VISUAL_DRAMA, reloaded.first().format)
             assertTrue(reloaded.first().episodesPreview.first().openingHook.contains("Episode 1"))
+            val afterDelete = store.deleteBlueprint(bp.seriesId)
+            assertTrue(afterDelete.isEmpty())
+            assertTrue(store.loadAll().isEmpty())
         } finally {
             dir.deleteRecursively()
         }

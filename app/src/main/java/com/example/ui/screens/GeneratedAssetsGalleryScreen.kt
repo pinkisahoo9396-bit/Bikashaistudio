@@ -119,6 +119,16 @@ fun GeneratedAssetsGalleryScreen(
                 onValueChange = { searchQuery = it },
                 placeholder = { Text("Search assets by title, category, or provider...", fontSize = 11.sp, color = TextMuted) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = CinemaGold) },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(
+                            onClick = { searchQuery = "" },
+                            modifier = Modifier.testTag("asset_library_clear_search_btn")
+                        ) {
+                            Icon(Icons.Default.Clear, contentDescription = "Clear search", tint = TextSecondary)
+                        }
+                    }
+                },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("asset_library_search_input"),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -162,7 +172,7 @@ fun GeneratedAssetsGalleryScreen(
                 }
             } else {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = GridCells.Adaptive(minSize = 156.dp),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 32.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -181,10 +191,13 @@ fun GeneratedAssetsGalleryScreen(
 
     if (previewAsset != null) {
         val asset = previewAsset!!
+        val isVideoAsset = asset.uri.endsWith(".mp4", ignoreCase = true) ||
+            asset.category.label.contains("video", ignoreCase = true) ||
+            asset.category.label.contains("film", ignoreCase = true)
         AlertDialog(
             onDismissRequest = { previewAsset = null },
             containerColor = StudioCardBackground,
-            title = { Text(asset.title, color = CinemaGold, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1) },
+            title = { Text(asset.title, color = CinemaGold, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(
@@ -192,37 +205,65 @@ fun GeneratedAssetsGalleryScreen(
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth().height(160.dp)
                     ) {
-                        AsyncImage(
-                            model = asset.thumbnailUri ?: asset.uri,
-                            contentDescription = asset.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (isVideoAsset) Icons.Default.Movie else Icons.Default.Image,
+                                contentDescription = null,
+                                tint = TextMuted,
+                                modifier = Modifier.size(40.dp)
+                            )
+                            AsyncImage(
+                                model = asset.thumbnailUri ?: asset.uri,
+                                contentDescription = asset.title,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                            if (isVideoAsset) {
+                                Icon(
+                                    imageVector = Icons.Default.PlayCircle,
+                                    contentDescription = "Video asset",
+                                    tint = NeonCyan,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                            }
+                        }
                     }
                     Text("Category: ${asset.category.label}", color = CyberCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Text("Project: ${asset.projectId} • Version: ${asset.versionSummary}", color = TextSecondary, fontSize = 10.sp)
                     Text("Provider: ${asset.providerName} • Size: ${asset.fileSizeBytes / 1024} KB", color = TextMuted, fontSize = 10.sp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                renameText = asset.title
+                                assetToRename = asset
+                                previewAsset = null
+                            },
+                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("asset_preview_rename_btn")
+                        ) {
+                            Text("Rename", color = CinemaGold, fontSize = 11.sp)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                assetToDelete = asset
+                                previewAsset = null
+                            },
+                            border = BorderStroke(1.dp, CrimsonRed.copy(alpha = 0.6f)),
+                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("asset_preview_delete_btn")
+                        ) {
+                            Text("Delete", color = CrimsonRed, fontSize = 11.sp)
+                        }
+                    }
                 }
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
-                        renameText = asset.title
-                        assetToRename = asset
-                        previewAsset = null
-                    }
+                    onClick = { previewAsset = null },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("asset_preview_close_btn")
                 ) {
-                    Text("Rename", color = CinemaGold)
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        assetToDelete = asset
-                        previewAsset = null
-                    }
-                ) {
-                    Text("Delete", color = CrimsonRed)
+                    Text("Close", color = TextPrimary, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -297,13 +338,36 @@ private fun AssetCard(
         modifier = Modifier.fillMaxWidth().clickable { onClick() }
     ) {
         Column {
-            Box(modifier = Modifier.fillMaxWidth().height(104.dp)) {
+            val isVideoAsset = asset.uri.endsWith(".mp4", ignoreCase = true) ||
+                asset.category.label.contains("video", ignoreCase = true) ||
+                asset.category.label.contains("film", ignoreCase = true)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(104.dp)
+                    .background(StudioBackground),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isVideoAsset) Icons.Default.Movie else Icons.Default.Image,
+                    contentDescription = null,
+                    tint = TextMuted,
+                    modifier = Modifier.size(30.dp)
+                )
                 AsyncImage(
                     model = asset.thumbnailUri ?: asset.uri,
                     contentDescription = asset.title,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
+                if (isVideoAsset) {
+                    Icon(
+                        imageVector = Icons.Default.PlayCircle,
+                        contentDescription = "Video preview",
+                        tint = NeonCyan,
+                        modifier = Modifier.size(28.dp).align(Alignment.Center)
+                    )
+                }
                 Surface(
                     color = StudioBackground.copy(alpha = 0.85f),
                     shape = RoundedCornerShape(bottomEnd = 6.dp),

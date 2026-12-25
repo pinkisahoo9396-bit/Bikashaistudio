@@ -127,6 +127,14 @@ class GlobalEntertainmentRepository(
         Result.success(updated)
     }
 
+    fun deleteOrder(orderId: String): Boolean = synchronized(lock) {
+        val all = loadOrders()
+        val remaining = all.filterNot { it.orderId == orderId }
+        if (remaining.size == all.size) return false
+        saveOrders(remaining)
+        true
+    }
+
     private fun saveOrders(orders: List<AutonomousProductionOrder>) {
         ensureDir()
         val arr = JSONArray()

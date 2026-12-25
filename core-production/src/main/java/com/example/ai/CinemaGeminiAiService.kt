@@ -251,6 +251,18 @@ class CinemaGeminiAiService {
     /**
      * 1. AI STORY INTELLIGENCE ENGINE
      */
+    private fun buildStoryArchitectureSchema(): Schema = Schema.obj(
+        properties = mapOf(
+            "logline" to Schema.string(description = "Single compelling high-stakes logline in the requested language"),
+            "synopsis" to Schema.string(description = "Rich 3-paragraph cinematic synopsis in the requested language"),
+            "completeStory" to Schema.string(description = "Full multi-scene narrative arc spanning all three acts"),
+            "beginning" to Schema.string(description = "Act I - Hook and world establishment"),
+            "middle" to Schema.string(description = "Act II - Escalating conflict and midpoint twist"),
+            "climax" to Schema.string(description = "Act III - Ultimate confrontation"),
+            "ending" to Schema.string(description = "Resolution and thematic resonance")
+        )
+    )
+
     suspend fun generateStory(
         projectId: String,
         movieTitle: String,
@@ -260,11 +272,11 @@ class CinemaGeminiAiService {
         storyConcept: String,
         targetAudience: String,
         visualStyle: String,
-        modelId: String = "gemini-3.8-flash"
+        modelId: String = com.example.ai.providers.GeminiModelFallbackPolicy.PRIMARY_MODEL
     ): Result<AiStoryIntelligence> = withContext(Dispatchers.IO) {
         val prompt = """
             You are a world-class Hollywood & Indian Cinema Master Story Architect and Script Doctor.
-            Create a high-concept, deeply engaging cinematic story architecture for:
+            Create a high-concept, deeply engaging cinematic story architecture written authentically in $language for:
 
             - Movie Title: $movieTitle
             - Genre: $genre
@@ -274,23 +286,16 @@ class CinemaGeminiAiService {
             - Target Audience: $targetAudience
             - Visual Style: $visualStyle
 
-            Respond ONLY with a valid JSON object matching this exact structure (no markdown, no preamble):
-            {
-                "logline": "Single compelling high-stakes logline",
-                "synopsis": "Rich 3-paragraph synopsis",
-                "completeStory": "Full multi-scene narrative arc spanning all acts",
-                "beginning": "Act I - Hook & World Establishment",
-                "middle": "Act II - Escalating Conflict & Midpoint Twist",
-                "climax": "Act III - Ultimate Confrontation",
-                "ending": "Resolution & Thematic Resonance"
-            }
+            Return structured JSON matching the provided schema. If Language is Hindi, write natural, cinematic Hindi (Devanagari script).
         """.trimIndent()
 
-        executeGeminiJsonCall(
+        executeStructuredSchemaCall(
             modelId = modelId,
             engineNumber = 2,
             operation = "generateStoryArchitecture",
-            promptText = prompt
+            promptText = prompt,
+            schema = buildStoryArchitectureSchema(),
+            maxTokens = 8192
         ) { json ->
             val logline = requireField(json, "logline")
             val synopsis = requireField(json, "synopsis")
@@ -320,11 +325,12 @@ class CinemaGeminiAiService {
     suspend fun improveStory(
         existingStory: AiStoryIntelligence,
         directorNotes: String,
-        modelId: String = "gemini-3.8-flash"
+        modelId: String = com.example.ai.providers.GeminiModelFallbackPolicy.PRIMARY_MODEL
     ): Result<AiStoryIntelligence> = withContext(Dispatchers.IO) {
         val prompt = """
             You are an Academy-Award winning Script Doctor. Improve pacing, dramatic conflict,
             emotional resonance, and visual storytelling of the following movie story based on the Director's Notes.
+            Write authentically in ${existingStory.language} (use Devanagari script if Hindi).
 
             Title: ${existingStory.movieTitle} (${existingStory.genre}, ${existingStory.language})
             Director Notes: $directorNotes
@@ -336,23 +342,16 @@ class CinemaGeminiAiService {
             Current Climax: ${existingStory.climax}
             Current Ending: ${existingStory.ending}
 
-            Respond ONLY with valid JSON:
-            {
-                "logline": "Sharper, stronger logline",
-                "synopsis": "Upgraded synopsis",
-                "completeStory": "Refined full multi-act story",
-                "beginning": "Refined Act I",
-                "middle": "Refined Act II",
-                "climax": "Refined Climax",
-                "ending": "Refined Ending"
-            }
+            Return structured JSON matching the provided schema.
         """.trimIndent()
 
-        executeGeminiJsonCall(
+        executeStructuredSchemaCall(
             modelId = modelId,
             engineNumber = 2,
             operation = "improveStory",
-            promptText = prompt
+            promptText = prompt,
+            schema = buildStoryArchitectureSchema(),
+            maxTokens = 8192
         ) { json ->
             existingStory.copy(
                 logline = json.optString("logline").ifBlank { existingStory.logline },
@@ -375,35 +374,41 @@ class CinemaGeminiAiService {
         language: String,
         storyArc: String,
         sceneCount: Int = 5,
-        modelId: String = "gemini-3.8-flash"
+        modelId: String = com.example.ai.providers.GeminiModelFallbackPolicy.PRIMARY_MODEL
     ): Result<List<SceneBreakdownItem>> = withContext(Dispatchers.IO) {
         val targetCount = sceneCount.coerceIn(1, 15)
+        val sceneBreakdownSchema = Schema.obj(
+            properties = mapOf(
+                "scenes" to Schema.array(
+                    items = Schema.obj(
+                        properties = mapOf(
+                            "sceneNumber" to Schema.integer(),
+                            "slugline" to Schema.string(),
+                            "summary" to Schema.string(),
+                            "characters" to Schema.array(items = Schema.string()),
+                            "mood" to Schema.string(),
+                            "estimatedDurationSec" to Schema.integer(),
+                            "visualComplexity" to Schema.string()
+                        )
+                    )
+                )
+            )
+        )
         val prompt = """
             Break the following movie story down into $targetCount structured cinematic scenes for production scheduling.
             Title: $movieTitle | Genre: $genre | Language: $language
             Story Arc: $storyArc
 
-            Respond ONLY with a valid JSON object:
-            {
-                "scenes": [
-                    {
-                        "sceneNumber": 1,
-                        "slugline": "INT. NEO-KASHI LAB - NIGHT",
-                        "summary": "Concise visual and dramatic beats of the scene",
-                        "characters": ["Protagonist", "Antagonist"],
-                        "mood": "Tense Cyber Noir",
-                        "estimatedDurationSec": 35,
-                        "visualComplexity": "HIGH"
-                    }
-                ]
-            }
+            Return structured JSON matching the provided schema.
         """.trimIndent()
 
-        executeGeminiJsonCall(
+        executeStructuredSchemaCall(
             modelId = modelId,
             engineNumber = 8,
             operation = "generateSceneBreakdown($targetCount scenes)",
-            promptText = prompt
+            promptText = prompt,
+            schema = sceneBreakdownSchema,
+            maxTokens = 8192
         ) { json ->
             val arr = json.optJSONArray("scenes") ?: JSONArray()
             if (arr.length() == 0) {
@@ -439,7 +444,7 @@ class CinemaGeminiAiService {
         genre: String,
         language: String,
         existingCharacters: List<String> = emptyList(),
-        modelId: String = "gemini-3.8-flash",
+        modelId: String = com.example.ai.providers.GeminiModelFallbackPolicy.PRIMARY_MODEL,
         worldContextSummary: String = "",
         previousSceneSummary: String = "",
         characterProfilesContext: String = ""
@@ -458,6 +463,30 @@ class CinemaGeminiAiService {
             "\nPrevious Scene Continuity (continue directly from this narrative state):\n$previousSceneSummary"
         } else ""
 
+        val screenplaySceneSchema = Schema.obj(
+            properties = mapOf(
+                "sceneTitle" to Schema.string(),
+                "intExt" to Schema.string(),
+                "location" to Schema.string(),
+                "timeOfDay" to Schema.string(),
+                "characterNames" to Schema.array(items = Schema.string()),
+                "actionDescription" to Schema.string(),
+                "emotionalDirection" to Schema.string(),
+                "sceneTransition" to Schema.string(),
+                "dialogues" to Schema.array(
+                    items = Schema.obj(
+                        properties = mapOf(
+                            "character" to Schema.string(),
+                            "dialogueText" to Schema.string(),
+                            "deliveryInstruction" to Schema.string(),
+                            "language" to Schema.string(),
+                            "emotionalExpression" to Schema.string()
+                        )
+                    )
+                )
+            )
+        )
+
         val prompt = """
             You are an Academy Award-winning Screenwriter formatting a standard industry screenplay scene.
             Film: $movieTitle ($genre, $language)
@@ -466,34 +495,16 @@ class CinemaGeminiAiService {
             $charContext$worldBlock$continuityBlock
 
             Write dialogues naturally in $language (Hindi Devanagari / English / Odia as requested) honoring each character's personality and speaking style.
-
-            Respond ONLY with valid JSON:
-            {
-                "sceneTitle": "SHORT TITLE IN CAPS",
-                "intExt": "INT.",
-                "location": "SPECIFIC LOCATION IN CAPS",
-                "timeOfDay": "NIGHT",
-                "characterNames": ["CHARACTER 1", "CHARACTER 2"],
-                "actionDescription": "Vivid cinematic action paragraph",
-                "emotionalDirection": "Emotional trajectory",
-                "sceneTransition": "CUT TO:",
-                "dialogues": [
-                    {
-                        "character": "CHARACTER NAME",
-                        "dialogueText": "Spoken dialogue line",
-                        "deliveryInstruction": "(delivery note)",
-                        "language": "$language",
-                        "emotionalExpression": "Facial micro-cue"
-                    }
-                ]
-            }
+            Return structured JSON matching the provided schema.
         """.trimIndent()
 
-        executeGeminiJsonCall(
+        executeStructuredSchemaCall(
             modelId = modelId,
             engineNumber = 3,
             operation = "generateScreenplayScene($sceneNumber)",
-            promptText = prompt
+            promptText = prompt,
+            schema = screenplaySceneSchema,
+            maxTokens = 8192
         ) { json ->
             val characters = mutableListOf<String>()
             val charArray = json.optJSONArray("characterNames")
@@ -547,7 +558,7 @@ class CinemaGeminiAiService {
         sceneContext: String,
         emotion: String,
         targetLanguage: String = "Hindi",
-        modelId: String = "gemini-3.8-flash",
+        modelId: String = com.example.ai.providers.GeminiModelFallbackPolicy.PRIMARY_MODEL,
         characterPersonalityAndStyle: String = ""
     ): Result<HindiDialogueResult> = withContext(Dispatchers.IO) {
         val personaBlock = if (characterPersonalityAndStyle.isNotBlank()) {
@@ -555,6 +566,18 @@ class CinemaGeminiAiService {
         } else {
             "- Character Personality & Speaking Style: Distinct, authentic cinematic voice."
         }
+        val dialogueSchema = Schema.obj(
+            properties = mapOf(
+                "characterName" to Schema.string(),
+                "dialogueHindiDevanagari" to Schema.string(description = "Authentic cinematic Hindi dialogue in Devanagari script"),
+                "dialogueHinglish" to Schema.string(description = "Romanized Hinglish transliteration"),
+                "dialogueEnglishSub" to Schema.string(description = "Precise natural English dialogue/subtitle"),
+                "dialogueOdia" to Schema.string(description = "Authentic Odia script dialogue"),
+                "emotionalExpressions" to Schema.string(),
+                "deliveryInstructions" to Schema.string(),
+                "sceneContext" to Schema.string()
+            )
+        )
         val prompt = """
             You are a master dialogue writer for Indian & World Cinema (Hindi, English, and Odia).
             Write a powerful, natural, character-specific cinematic dialogue for:
@@ -564,24 +587,16 @@ class CinemaGeminiAiService {
             - Emotional State: $emotion
             - Primary Spoken Language: $targetLanguage
 
-            Respond ONLY with valid JSON:
-            {
-                "characterName": "$characterName",
-                "dialogueHindiDevanagari": "Authentic cinematic Hindi dialogue in Devanagari script",
-                "dialogueHinglish": "Romanized Hinglish transliteration",
-                "dialogueEnglishSub": "Precise natural English dialogue/subtitle",
-                "dialogueOdia": "Authentic Odia script dialogue (ଓଡ଼ିଆ)",
-                "emotionalExpressions": "Facial expression and body language direction",
-                "deliveryInstructions": "Vocal modulation, cadence, breath pacing",
-                "sceneContext": "$sceneContext"
-            }
+            Return structured JSON matching the provided schema.
         """.trimIndent()
 
-        executeGeminiJsonCall(
+        executeStructuredSchemaCall(
             modelId = modelId,
             engineNumber = 4,
             operation = "generateHindiDialogue($targetLanguage)",
-            promptText = prompt
+            promptText = prompt,
+            schema = dialogueSchema,
+            maxTokens = 4096
         ) { json ->
             HindiDialogueResult(
                 characterName = json.optString("characterName").ifBlank { characterName },
@@ -776,8 +791,20 @@ class CinemaGeminiAiService {
         sceneContext: String,
         characterNames: List<String>,
         visualStyle: String,
-        modelId: String = "gemini-3.8-flash"
+        modelId: String = com.example.ai.providers.GeminiModelFallbackPolicy.PRIMARY_MODEL
     ): Result<StoryboardShotEntry> = withContext(Dispatchers.IO) {
+        val shotSchema = Schema.obj(
+            properties = mapOf(
+                "visualDescription" to Schema.string(),
+                "characterPositioning" to Schema.string(),
+                "cameraAngle" to Schema.string(),
+                "cameraMovement" to Schema.string(),
+                "lighting" to Schema.string(),
+                "environment" to Schema.string(),
+                "imageGenerationPrompt" to Schema.string(),
+                "videoGenerationPrompt" to Schema.string()
+            )
+        )
         val prompt = """
             You are a Master Director of Photography and Cinematic Pre-visualization Artist.
             Create a detailed storyboard shot plan for:
@@ -787,24 +814,16 @@ class CinemaGeminiAiService {
             - Characters Present: ${characterNames.joinToString(", ")}
             - Visual Aesthetic: $visualStyle
 
-            Respond ONLY with valid JSON:
-            {
-                "visualDescription": "Detailed visual layout of the frame",
-                "characterPositioning": "Exact spatial blocking",
-                "cameraAngle": "Cinematic lens & camera angle",
-                "cameraMovement": "Camera motion path",
-                "lighting": "Lighting setup and contrast ratio",
-                "environment": "Atmospheric and weather elements",
-                "imageGenerationPrompt": "Photorealistic text-to-image prompt",
-                "videoGenerationPrompt": "Motion-conditioned 24fps text-to-video prompt"
-            }
+            Return structured JSON matching the provided schema.
         """.trimIndent()
 
-        executeGeminiJsonCall(
+        executeStructuredSchemaCall(
             modelId = modelId,
             engineNumber = 9,
             operation = "generateStoryboardShot(S$sceneNumber.Sh$shotNumber)",
-            promptText = prompt
+            promptText = prompt,
+            schema = shotSchema,
+            maxTokens = 4096
         ) { json ->
             StoryboardShotEntry(
                 id = "shot-${projectId}-s${sceneNumber}-sh${shotNumber}",
@@ -832,32 +851,36 @@ class CinemaGeminiAiService {
         characterDnaSummary: String,
         visualStyle: String,
         cameraSpec: String = "Anamorphic 35mm f/1.8, 24fps",
-        modelId: String = "gemini-3.8-flash"
+        modelId: String = com.example.ai.providers.GeminiModelFallbackPolicy.PRIMARY_MODEL
     ): Result<MediaPromptBundle> = withContext(Dispatchers.IO) {
+        val mediaPromptSchema = Schema.obj(
+            properties = mapOf(
+                "imagePrompt" to Schema.string(),
+                "negativePrompt" to Schema.string(),
+                "videoMotionPrompt" to Schema.string(),
+                "cameraVectorPrompt" to Schema.string(),
+                "lightingTags" to Schema.array(items = Schema.string())
+            )
+        )
         val prompt = """
             Engineer production-ready diffusion prompts for both Image Keyframe (Gemini Image / Midjourney)
-            and AI Video Diffusion (Veo / Seedance / Runway).
+            and AI Video Diffusion (LTX-Video / Veo / Seedance / Runway).
             Scene: $sceneTitle
             Action: $sceneAction
             Character Consistency Lock: $characterDnaSummary
             Visual Style: $visualStyle
             Camera Spec: $cameraSpec
 
-            Respond ONLY with valid JSON:
-            {
-                "imagePrompt": "Rich hyper-detailed image generation prompt",
-                "negativePrompt": "Artifacts to avoid",
-                "videoMotionPrompt": "24fps motion, subject kinetics, physics description",
-                "cameraVectorPrompt": "Dolly/gimbal vector movement instructions",
-                "lightingTags": ["Volumetric Rim Light", "Anamorphic Flare", "Color Contrast"]
-            }
+            Return structured JSON matching the provided schema.
         """.trimIndent()
 
-        executeGeminiJsonCall(
+        executeStructuredSchemaCall(
             modelId = modelId,
             engineNumber = 10,
             operation = "generateMediaPrompts",
-            promptText = prompt
+            promptText = prompt,
+            schema = mediaPromptSchema,
+            maxTokens = 4096
         ) { json ->
             val tagsArr = json.optJSONArray("lightingTags") ?: JSONArray()
             val tags = (0 until tagsArr.length()).mapNotNull { i ->
@@ -884,42 +907,40 @@ class CinemaGeminiAiService {
         durationMinutes: Int,
         sceneCount: Int,
         budgetTier: String = "Balanced Cloud + On-Device Hybrid",
-        modelId: String = "gemini-3.8-flash"
+        modelId: String = com.example.ai.providers.GeminiModelFallbackPolicy.PRIMARY_MODEL
     ): Result<AiProductionPlanSummary> = withContext(Dispatchers.IO) {
+        val planSchema = Schema.obj(
+            properties = mapOf(
+                "executiveOverview" to Schema.string(),
+                "recommendedProviders" to Schema.obj(
+                    properties = mapOf(
+                        "TEXT_AND_STORY" to Schema.string(),
+                        "IMAGE" to Schema.string(),
+                        "VIDEO" to Schema.string(),
+                        "VOICE" to Schema.string(),
+                        "MUSIC" to Schema.string()
+                    )
+                ),
+                "productionPhases" to Schema.array(items = Schema.string()),
+                "riskAndContinuityNotes" to Schema.array(items = Schema.string())
+            )
+        )
         val prompt = """
             You are an Executive Line Producer and Technical Director in an AI Film Studio.
             Create an actionable end-to-end production blueprint for:
             Movie: $movieTitle ($genre, $language, ${durationMinutes}min, $sceneCount scenes)
             Budget Strategy: $budgetTier
 
-            Respond ONLY with valid JSON:
-            {
-                "executiveOverview": "Strategic summary of workflow, milestones, and target finish",
-                "recommendedProviders": {
-                    "TEXT_AND_STORY": "Google Gemini 3.8 Flash",
-                    "IMAGE": "Gemini Image Services or Midjourney Proxy",
-                    "VIDEO": "Google Veo / Seedance HTTPS Proxy",
-                    "VOICE": "Android Local TTS or ElevenLabs / Google Cloud TTS",
-                    "MUSIC": "Local DSP Synth or Authorized Cloud Music API"
-                },
-                "productionPhases": [
-                    "Phase 1: Narrative & Screenplay Lock",
-                    "Phase 2: Character DNA & Keyframe Stills",
-                    "Phase 3: Motion Video Synthesis & VFX",
-                    "Phase 4: Dialogue, Music, Sync & Master MP4"
-                ],
-                "riskAndContinuityNotes": [
-                    "Maintain locked Character DNA seed & approved reference frames",
-                    "Verify external HTTPS backend credentials before batch video queuing"
-                ]
-            }
+            Return structured JSON matching the provided schema.
         """.trimIndent()
 
-        executeGeminiJsonCall(
+        executeStructuredSchemaCall(
             modelId = modelId,
             engineNumber = 1,
             operation = "generateProductionPlan",
-            promptText = prompt
+            promptText = prompt,
+            schema = planSchema,
+            maxTokens = 4096
         ) { json ->
             val recObj = json.optJSONObject("recommendedProviders") ?: JSONObject()
             val recMap = mutableMapOf<String, String>()
@@ -1513,6 +1534,7 @@ class CinemaGeminiAiService {
         operation: String,
         promptText: String,
         schema: Schema,
+        maxTokens: Int = 4096,
         parser: (JSONObject) -> T
     ): Result<T> {
         val startMs = System.currentTimeMillis()
@@ -1547,7 +1569,7 @@ class CinemaGeminiAiService {
             try {
                 val structuredModel = Firebase.ai.generativeModel(
                     modelName = activeModelId,
-                    generationConfig = buildStructuredConfig(activeModelId, schema, maxTokens = 4096)
+                    generationConfig = buildStructuredConfig(activeModelId, schema, maxTokens = maxTokens)
                 )
                 val buffer = StringBuilder()
                 var lastChunk: GenerateContentResponse? = null

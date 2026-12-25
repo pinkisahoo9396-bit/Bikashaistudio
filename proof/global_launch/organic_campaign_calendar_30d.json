@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-25T06:39:00Z",
+  "budget_cap_inr": 0.0,
+  "strategy": "100% Free Organic Launch — Responsible Posting (No Spam, No Fake Engagement, No Paid Ads Without Owner Approval)",
+  "rate_limit_policy": {
+    "max_posts_per_platform_per_day": 1,
+    "min_interval_hours_same_platform": 18,
+    "fake_accounts_allowed": false,
+    "fake_followers_or_reviews_allowed": false,
+    "explicit_adult_ads_allowed": false,
+    "oauth_required_before_publish": true,
+    "owner_approval_required_before_publish": true
+  },
+  "platforms": [
+    { "platform": "YouTube", "cadence": "2 Shorts + 1 Demo Video / week", "content_formats": ["16:9 Demo", "9:16 Shorts"], "published_count": 0, "status": "DRAFT_AWAITING_OAUTH" },
+    { "platform": "Instagram", "cadence": "3 Reels / week", "content_formats": ["9:16 Reel", "Carousel Poster"], "published_count": 0, "status": "DRAFT_AWAITING_OAUTH" },
+    { "platform": "Facebook", "cadence": "2 Posts / week", "content_formats": ["Announcement", "Tutorial Video"], "published_count": 0, "status": "DRAFT_AWAITING_OAUTH" },
+    { "platform": "X", "cadence": "3 Threads / week", "content_formats": ["Launch Thread", "Feature Clip"], "published_count": 0, "status": "DRAFT_AWAITING_OAUTH" },
+    { "platform": "TikTok", "cadence": "3 Short Videos / week", "content_formats": ["9:16 Short Clip"], "published_count": 0, "status": "DRAFT_AWAITING_OAUTH" },
+    { "platform": "Telegram", "cadence": "2 Updates / week", "content_formats": ["Release Notes", "Creator Guide"], "published_count": 0, "status": "DRAFT_AWAITING_OAUTH" }
+  ],
+  "draft_schedule": [
+    { "day": 1, "platform": "YouTube", "locale": "en", "type": "Launch Announcement (16:9 Demo)", "topic": "Inside Bikash AI Studio: Screenplay to MP4 on Android", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 2, "platform": "Instagram", "locale": "hi", "type": "9:16 Reel", "topic": "Free ZeroGPU LTX-Video Clip Demo (Hindi captions)", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 3, "platform": "X", "locale": "en", "type": "Build-in-Public Thread", "topic": "Honest engineering milestones: zero fake metrics, real MP4 verification", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 4, "platform": "Telegram", "locale": "en/hi/or", "type": "Community Update", "topic": "Creator Quickstart Guide & Privacy Policy Summary", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 5, "platform": "YouTube", "locale": "or", "type": "9:16 Short", "topic": "Odia original short film workflow preview", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 7, "platform": "TikTok", "locale": "ko", "type": "9:16 Short", "topic": "Original K-Drama storyboard planning workflow (no copyrighted IP)", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 9, "platform": "Instagram", "locale": "ja", "type": "Carousel Poster", "topic": "5 steps from script prompt to multi-track timeline", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 11, "platform": "Facebook", "locale": "hi", "type": "Tutorial Video", "topic": "How to export MP4 safely to Android Gallery", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 14, "platform": "X", "locale": "es", "type": "Feature Clip", "topic": "Spanish localization & independent short filmmaking tips", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 16, "platform": "YouTube", "locale": "zh", "type": "9:16 Short", "topic": "Short-drama vertical episode planning workflow", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 18, "platform": "Instagram", "locale": "fr", "type": "9:16 Reel", "topic": "Character DNA continuity overview for indie creators", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 21, "platform": "TikTok", "locale": "ar", "type": "9:16 Short", "topic": "Arabic caption storytelling & mobile editing tips", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 25, "platform": "Telegram", "locale": "en", "type": "Monthly Transparency Report", "topic": "Verified installs, feedback summary, and next roadmap", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null },
+    { "day": 30, "platform": "YouTube", "locale": "en", "type": "Creator Showcase", "topic": "Community-submitted original films (owner-approved rights only)", "cost_inr": 0.0, "status": "DRAFT_PENDING_OWNER_APPROVAL", "published": false, "url": null }
+  ]
+}

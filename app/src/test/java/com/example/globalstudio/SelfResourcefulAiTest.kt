@@ -81,6 +81,8 @@ class SelfResourcefulAiTest {
             assertEquals(1, json.getInt("recovery_attempts"))
             assertEquals(false, json.getBoolean("mission_69_accepted"))
             assertEquals(16, json.getJSONArray("available_free_resources").length())
+            assertTrue(repo.deleteJob(blockedCardJob.jobId))
+            assertEquals(1, repo.loadJobs().size)
         } finally {
             dir.deleteRecursively()
         }

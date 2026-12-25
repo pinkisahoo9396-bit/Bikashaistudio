@@ -250,6 +250,7 @@ class ApiKeySentinelVideoEngine(
         val configuredCloudVideo = providers.firstOrNull {
             it.category == com.example.data.models.GenerationMediaType.VIDEO &&
                 it.id != "standalone-seedance-original" &&
+                it.id != com.example.ai.providers.LtxZeroGpuVideoAdapter.PROVIDER_ID &&
                 (it.isApiKeyConfigured || secretManager.hasProviderApiKey(it.id))
         }
 
@@ -288,8 +289,23 @@ class ApiKeySentinelVideoEngine(
         visualStyle: String = "Bollywood Action Blockbuster IMAX 70mm",
         durationSeconds: Int = 10,
         resolution: String = "1080p Master",
+        aspectRatio: String = "16:9",
         onProgress: (Float, String) -> Unit = { _, _ -> }
     ): Result<DirectVideoGenerationResult> = withContext(Dispatchers.IO) {
+        val trimmedPrompt = prompt.trim()
+        if (trimmedPrompt.isBlank()) {
+            val errMsg = "Prompt cannot be blank."
+            _generationStatusMessage.value = "Render Error: $errMsg"
+            return@withContext Result.failure(IllegalArgumentException(errMsg))
+        }
+        val safeDuration = durationSeconds.coerceIn(1, 60)
+        val (outWidth, outHeight) = when (aspectRatio.trim()) {
+            "9:16" -> 720 to 1280
+            "1:1" -> 720 to 720
+            else -> 1280 to 720
+        }
+        val actualResolutionLabel = "${outWidth}x${outHeight} ($aspectRatio)"
+
         _isGenerating.value = true
         _generationProgress.value = 0.05f
         _generationStatusMessage.value = "Auto-detecting best video engine..."
@@ -310,15 +326,15 @@ class ApiKeySentinelVideoEngine(
 
             // Step 3: Synthesize Video Frames
             _generationProgress.value = 0.35f
-            _generationStatusMessage.value = "Synthesizing 24fps motion diffusion frames..."
-            onProgress(0.35f, "Synthesizing 24fps motion diffusion frames...")
+            _generationStatusMessage.value = "Synthesizing 24fps keyframes ($actualResolutionLabel)..."
+            onProgress(0.35f, "Synthesizing 24fps keyframes ($actualResolutionLabel)...")
 
             val videoReq = VideoGenerationRequest(
                 projectId = "proj_direct_video",
-                prompt = prompt,
-                aspectRatio = "16:9",
+                prompt = trimmedPrompt,
+                aspectRatio = aspectRatio,
                 resolution = resolution,
-                durationSeconds = durationSeconds,
+                durationSeconds = safeDuration,
                 lightingAndAtmosphere = visualStyle,
                 cameraMovement = "Anamorphic Cinematic Pan & Track"
             )
@@ -341,26 +357,27 @@ class ApiKeySentinelVideoEngine(
             // Generate sequence frame inputs for real MP4 muxing
             val frameInputs = mutableListOf<MediaAssetInput>()
             if (posterFile != null && posterFile.exists()) {
-                frameInputs.add(MediaAssetInput(posterFile.absolutePath, durationSeconds * 1000L))
+                frameInputs.add(MediaAssetInput(posterFile.absolutePath, safeDuration * 1000L))
             } else {
                 // Synthesize a keyframe still
                 val stillResult = standaloneAdapter.generateImage(
                     context,
                     ImageGenerationRequest(
                         projectId = "proj_direct_video",
-                        prompt = prompt,
-                        visualStyle = visualStyle
+                        prompt = trimmedPrompt,
+                        visualStyle = visualStyle,
+                        aspectRatio = aspectRatio
                     )
                 )
                 val stillPath = (stillResult as? ProviderGenerationResult.Success)?.assetUri?.let { Uri.parse(it).path }
                 if (stillPath != null && File(stillPath).exists()) {
-                    frameInputs.add(MediaAssetInput(stillPath, durationSeconds * 1000L))
+                    frameInputs.add(MediaAssetInput(stillPath, safeDuration * 1000L))
                 }
             }
 
             _generationProgress.value = 0.75f
-            _generationStatusMessage.value = "Hardware encoding MP4 (H.264 / AVC 1080p)..."
-            onProgress(0.75f, "Hardware encoding MP4 (H.264 / AVC 1080p)...")
+            _generationStatusMessage.value = "Hardware encoding MP4 (H.264 $actualResolutionLabel)..."
+            onProgress(0.75f, "Hardware encoding MP4 (H.264 $actualResolutionLabel)...")
 
             if (frameInputs.isEmpty()) {
                 val errMsg = "Cannot render MP4: no source frames could be prepared."
@@ -372,8 +389,8 @@ class ApiKeySentinelVideoEngine(
             val exportResult = videoExportService.exportSequence(
                 assetInputs = frameInputs,
                 outputFile = videoFile,
-                width = 1280,
-                height = 720,
+                width = outWidth,
+                height = outHeight,
                 fps = 24,
                 bitRate = 8_000_000
             ) { exportProgress ->
@@ -393,8 +410,8 @@ class ApiKeySentinelVideoEngine(
             }
 
             _generationProgress.value = 1.0f
-            _generationStatusMessage.value = "Direct Video Ready!"
-            onProgress(1.0f, "Direct Video Ready!")
+            _generationStatusMessage.value = "Direct Video Ready ($actualResolutionLabel)!"
+            onProgress(1.0f, "Direct Video Ready ($actualResolutionLabel)!")
 
             val finalFile = videoFile
             val elapsed = System.currentTimeMillis() - startTime
@@ -404,10 +421,10 @@ class ApiKeySentinelVideoEngine(
                 videoUri = Uri.fromFile(finalFile).toString(),
                 thumbnailUri = posterUri.ifBlank { Uri.fromFile(finalFile).toString() },
                 providerName = detected.providerName,
-                prompt = prompt,
+                prompt = trimmedPrompt,
                 visualStyle = visualStyle,
-                durationSeconds = durationSeconds,
-                resolution = resolution,
+                durationSeconds = safeDuration,
+                resolution = actualResolutionLabel,
                 fileSizeBytes = finalFile.length(),
                 generationDurationMs = elapsed
             )

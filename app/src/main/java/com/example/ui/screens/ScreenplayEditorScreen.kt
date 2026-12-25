@@ -379,7 +379,7 @@ fun ScreenplayEditorScreen(
                         ) {
                             CircularProgressIndicator(color = CinemaGold, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                             Text(
-                                text = "Writing standard screenplay format via Gemini 3.8...",
+                                text = "Writing standard screenplay format via Firebase AI Logic...",
                                 color = TextPrimary,
                                 fontSize = 11.sp
                             )
@@ -423,7 +423,7 @@ fun ScreenplayEditorScreen(
                             Icon(Icons.Default.Description, contentDescription = null, tint = CinemaGold, modifier = Modifier.size(40.dp))
                             Text("No Screenplay Scenes Generated Yet", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Text(
-                                text = "Click 'New Scene' above to prompt Gemini 3.8 to construct the opening sequence, or initialize from the Story Intelligence engine.",
+                                text = "Click 'New Scene' above to prompt Firebase AI Logic to construct the opening sequence, or initialize from the Story Intelligence engine.",
                                 color = TextSecondary,
                                 fontSize = 10.sp,
                                 lineHeight = 14.sp
@@ -710,14 +710,14 @@ private fun ScreenplaySceneCard(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit Scene", tint = CinemaGold, modifier = Modifier.size(14.dp))
+                    IconButton(onClick = onEdit, modifier = Modifier.minimumInteractiveComponentSize()) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit Scene", tint = CinemaGold, modifier = Modifier.size(16.dp))
                     }
-                    IconButton(onClick = onRegenerate, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Regenerate Scene", tint = CyberCyan, modifier = Modifier.size(14.dp))
+                    IconButton(onClick = onRegenerate, modifier = Modifier.minimumInteractiveComponentSize()) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Regenerate Scene", tint = CyberCyan, modifier = Modifier.size(16.dp))
                     }
-                    IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete Scene", tint = KineRed, modifier = Modifier.size(14.dp))
+                    IconButton(onClick = onDelete, modifier = Modifier.minimumInteractiveComponentSize()) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete Scene", tint = KineRed, modifier = Modifier.size(16.dp))
                     }
                 }
             }

@@ -108,14 +108,16 @@ fun Media3MoviePreviewPlayer(
         }
     }
 
-    var isPlaying by remember { mutableStateOf(false) }
-    var playbackState by remember(resolvedUri) { mutableStateOf(Player.STATE_IDLE) }
-    var playbackVerifiedReady by remember(resolvedUri) { mutableStateOf(false) }
-    var playbackError by remember(resolvedUri) { mutableStateOf<String?>(null) }
-    var currentPositionMs by remember(resolvedUri) { mutableLongStateOf(0L) }
-    var totalDurationMs by remember(resolvedUri) { mutableLongStateOf(0L) }
+    var retryToken by remember(resolvedUri) { mutableStateOf(0) }
+    var isSeeking by remember(resolvedUri) { mutableStateOf(false) }
+    var isPlaying by remember(resolvedUri, retryToken) { mutableStateOf(false) }
+    var playbackState by remember(resolvedUri, retryToken) { mutableStateOf(Player.STATE_IDLE) }
+    var playbackVerifiedReady by remember(resolvedUri, retryToken) { mutableStateOf(false) }
+    var playbackError by remember(resolvedUri, retryToken) { mutableStateOf<String?>(null) }
+    var currentPositionMs by remember(resolvedUri, retryToken) { mutableLongStateOf(0L) }
+    var totalDurationMs by remember(resolvedUri, retryToken) { mutableLongStateOf(0L) }
 
-    val exoPlayer: ExoPlayer? = remember(context, resolvedUri) {
+    val exoPlayer: ExoPlayer? = remember(context, resolvedUri, retryToken) {
         if (resolvedUri == null) null
         else try {
             ExoPlayer.Builder(context).build().apply {
@@ -181,14 +183,16 @@ fun Media3MoviePreviewPlayer(
     }
 
     // Smoothly poll current playback position while player exists and is ready/playing
-    LaunchedEffect(exoPlayer, isPlaying, playbackState) {
+    LaunchedEffect(exoPlayer, isPlaying, playbackState, isSeeking) {
         while (exoPlayer != null && (isPlaying || playbackState == Player.STATE_READY)) {
-            runCatching {
-                val rawDur = exoPlayer.duration
-                if (rawDur != C.TIME_UNSET && rawDur > 0L) {
-                    totalDurationMs = rawDur
+            if (!isSeeking) {
+                runCatching {
+                    val rawDur = exoPlayer.duration
+                    if (rawDur != C.TIME_UNSET && rawDur > 0L) {
+                        totalDurationMs = rawDur
+                    }
+                    currentPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
                 }
-                currentPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
             }
             if (!isPlaying) break
             delay(250L)
@@ -327,6 +331,23 @@ fun Media3MoviePreviewPlayer(
                                 color = TextPrimary,
                                 fontSize = 12.sp
                             )
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
+                                onClick = { retryToken += 1 },
+                                border = BorderStroke(1.dp, NeonAmber),
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .testTag("preview_retry_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Replay,
+                                    contentDescription = "Retry playback",
+                                    tint = NeonAmber,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text("RETRY PLAYBACK", color = NeonAmber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                     else -> {
@@ -408,12 +429,14 @@ fun Media3MoviePreviewPlayer(
 
                 Slider(
                     value = if (totalDurationMs > 0L) sliderFraction else 0f,
-                    enabled = totalDurationMs > 0L,
+                    enabled = totalDurationMs > 0L && playbackError == null,
                     onValueChange = { fraction ->
+                        isSeeking = true
                         val targetMs = (fraction * effectiveDurationMs).toLong().coerceIn(0L, effectiveDurationMs)
                         currentPositionMs = targetMs
                     },
                     onValueChangeFinished = {
+                        isSeeking = false
                         runCatching {
                             exoPlayer.seekTo(currentPositionMs)
                             onPlaybackEvent?.invoke("SEEK (pos=${currentPositionMs}ms)")
@@ -441,6 +464,7 @@ fun Media3MoviePreviewPlayer(
                             currentPositionMs = target
                             onPlaybackEvent?.invoke("SEEK_BACK_5S (pos=${target}ms)")
                         },
+                        enabled = playbackError == null && totalDurationMs > 0L,
                         modifier = Modifier.testTag("preview_seek_back_button")
                     ) {
                         Icon(
@@ -502,6 +526,7 @@ fun Media3MoviePreviewPlayer(
                             currentPositionMs = target
                             onPlaybackEvent?.invoke("SEEK_FORWARD_5S (pos=${target}ms)")
                         },
+                        enabled = playbackError == null && totalDurationMs > 0L,
                         modifier = Modifier.testTag("preview_seek_forward_button")
                     ) {
                         Icon(

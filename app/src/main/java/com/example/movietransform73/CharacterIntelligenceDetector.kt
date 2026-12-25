@@ -89,9 +89,10 @@ class CharacterIntelligenceDetector {
                 val evenW = (rawFrame.width.coerceAtMost(640) / 2) * 2
                 val scaledH = ((rawFrame.height.toFloat() / rawFrame.width.coerceAtLeast(1)) * evenW)
                     .toInt().coerceAtLeast(64)
-                val rgb565 = Bitmap.createScaledBitmap(rawFrame, evenW.coerceAtLeast(64), scaledH, true)
-                    .copy(Bitmap.Config.RGB_565, true)
-                rawFrame.recycle()
+                val scaled = Bitmap.createScaledBitmap(rawFrame, evenW.coerceAtLeast(64), scaledH, true)
+                val rgb565 = scaled.copy(Bitmap.Config.RGB_565, true)
+                if (scaled !== rawFrame && scaled !== rgb565 && !scaled.isRecycled) scaled.recycle()
+                if (!rawFrame.isRecycled) rawFrame.recycle()
 
                 framesAnalyzed++
                 val detector = FaceDetector(rgb565.width, rgb565.height, MAX_FACES_PER_FRAME)

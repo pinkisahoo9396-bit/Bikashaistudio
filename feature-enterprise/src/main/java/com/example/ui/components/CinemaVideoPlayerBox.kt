@@ -53,25 +53,41 @@ fun CinemaVideoPlayerBox(
     autoPlay: Boolean = false
 ) {
     val context = LocalContext.current
-    var isPlaying by remember(videoUriString) { mutableStateOf(autoPlay) }
-    var playbackError by remember(videoUriString) { mutableStateOf<String?>(null) }
-    var posterBitmap by remember(videoUriString) { mutableStateOf<Bitmap?>(null) }
-    var durationMs by remember(videoUriString) { mutableLongStateOf(0L) }
-    var videoViewRef by remember(videoUriString) { mutableStateOf<VideoView?>(null) }
+    val trimmedUri = remember(videoUriString) { videoUriString.trim() }
+    val uriSafetyError = remember(trimmedUri) {
+        when {
+            trimmedUri.isBlank() -> "Video URI is empty."
+            trimmedUri.startsWith("http://", ignoreCase = true) ||
+                trimmedUri.startsWith("javascript:", ignoreCase = true) ||
+                trimmedUri.startsWith("data:", ignoreCase = true) ->
+                "Cleartext or unsafe video URI blocked. Use https://, local file, or content:// URI."
+            else -> null
+        }
+    }
+    var isPlaying by remember(trimmedUri) { mutableStateOf(autoPlay && uriSafetyError == null) }
+    var playbackError by remember(trimmedUri) { mutableStateOf<String?>(uriSafetyError) }
+    var posterBitmap by remember(trimmedUri) { mutableStateOf<Bitmap?>(null) }
+    var durationMs by remember(trimmedUri) { mutableLongStateOf(0L) }
+    var videoViewRef by remember(trimmedUri) { mutableStateOf<VideoView?>(null) }
 
-    LaunchedEffect(videoUriString) {
-        playbackError = null
+    DisposableEffect(trimmedUri) {
+        onDispose {
+            runCatching { videoViewRef?.stopPlayback() }
+            videoViewRef = null
+        }
+    }
+
+    LaunchedEffect(trimmedUri, uriSafetyError) {
+        playbackError = uriSafetyError
         posterBitmap = null
         durationMs = 0L
-        val trimmedUri = videoUriString.trim()
-        if (trimmedUri.startsWith("http://", ignoreCase = true) || trimmedUri.startsWith("javascript:", ignoreCase = true)) {
-            playbackError = "Cleartext or unsafe video URI blocked. Use https://, local file, or content:// URI."
+        if (uriSafetyError != null) {
             isPlaying = false
             return@LaunchedEffect
         }
         withContext(Dispatchers.IO) {
-            runCatching {
-                val retriever = MediaMetadataRetriever()
+            val retriever = MediaMetadataRetriever()
+            try {
                 val parsed = Uri.parse(trimmedUri)
                 val path = parsed.path
                 when {
@@ -82,9 +98,12 @@ fun CinemaVideoPlayerBox(
                     else -> retriever.setDataSource(trimmedUri)
                 }
                 val durStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                durationMs = durStr?.toLongOrNull() ?: 0L
+                durationMs = durStr?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L
                 posterBitmap = retriever.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                retriever.release()
+            } catch (_: Throwable) {
+                // Poster frame extraction is best-effort; VideoView handles playback errors explicitly.
+            } finally {
+                runCatching { retriever.release() }
             }
         }
     }
@@ -97,14 +116,17 @@ fun CinemaVideoPlayerBox(
             .testTag("cinema_video_player_box"),
         contentAlignment = Alignment.Center
     ) {
-        if (isPlaying && playbackError == null) {
+        if (isPlaying && playbackError == null && uriSafetyError == null) {
             AndroidView(
                 factory = { ctx ->
                     VideoView(ctx).apply {
-                        setVideoURI(Uri.parse(videoUriString))
+                        setVideoURI(Uri.parse(trimmedUri))
                         setOnPreparedListener { mp ->
                             mp.isLooping = true
                             start()
+                        }
+                        setOnCompletionListener {
+                            isPlaying = false
                         }
                         setOnErrorListener { _, what, extra ->
                             playbackError = "Playback error ($what/$extra)"
@@ -145,7 +167,7 @@ fun CinemaVideoPlayerBox(
                         modifier = Modifier.size(34.dp)
                     )
                     Text(
-                        text = File(Uri.parse(videoUriString).path ?: videoUriString).name,
+                        text = File(Uri.parse(trimmedUri).path ?: trimmedUri).name.ifBlank { "Video Clip" },
                         color = TextPrimary,
                         fontSize = 11.sp,
                         maxLines = 1,
@@ -180,8 +202,8 @@ fun CinemaVideoPlayerBox(
                 .size(54.dp)
                 .clip(CircleShape)
                 .background(StudioBackground.copy(alpha = 0.72f))
-                .border(1.5.dp, if (isPlaying) CinemaGold else NeonCyan, CircleShape)
-                .clickable {
+                .border(1.5.dp, if (isPlaying) CinemaGold else if (uriSafetyError != null) KineRed else NeonCyan, CircleShape)
+                .clickable(enabled = uriSafetyError == null) {
                     playbackError = null
                     isPlaying = !isPlaying
                     if (!isPlaying) {
@@ -194,32 +216,48 @@ fun CinemaVideoPlayerBox(
             Icon(
                 imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                 contentDescription = if (isPlaying) "Pause Video" else "Play Video",
-                tint = if (isPlaying) CinemaGold else NeonCyan,
+                tint = if (isPlaying) CinemaGold else if (uriSafetyError != null) KineRed else NeonCyan,
                 modifier = Modifier.size(30.dp)
             )
         }
 
         playbackError?.let { err ->
             Surface(
-                color = KineRed.copy(alpha = 0.9f),
-                shape = RoundedCornerShape(6.dp),
+                color = KineRed.copy(alpha = 0.92f),
+                shape = RoundedCornerShape(8.dp),
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
                     .padding(8.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
                 ) {
-                    Text(err, color = TextPrimary, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    IconButton(
-                        onClick = {
-                            playbackError = null
-                            isPlaying = true
-                        },
-                        modifier = Modifier.size(28.dp)
-                    ) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Retry playback", tint = TextPrimary, modifier = Modifier.size(14.dp))
+                    Text(
+                        text = err,
+                        color = TextPrimary,
+                        fontSize = 10.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (uriSafetyError == null) {
+                        IconButton(
+                            onClick = {
+                                playbackError = null
+                                isPlaying = true
+                            },
+                            modifier = Modifier.testTag("cinema_video_retry_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Retry playback",
+                                tint = TextPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
             }

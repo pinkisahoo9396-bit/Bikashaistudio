@@ -390,8 +390,10 @@ fun CoverageDashboard(
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            val updatedText = reportTarget.lastUpdatedEpochMs?.let { ts ->
-                                SimpleDateFormat("MMM dd, HH:mm", Locale.US).format(Date(ts))
+                            val updatedText = remember(reportTarget.lastUpdatedEpochMs) {
+                                reportTarget.lastUpdatedEpochMs?.let { ts ->
+                                    SimpleDateFormat("MMM dd, HH:mm", Locale.US).format(Date(ts))
+                                }
                             }
                             Text(
                                 text = buildString {

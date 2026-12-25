@@ -339,7 +339,7 @@ fun DialogueStudioScreen(
                             if (isGenerating) {
                                 CircularProgressIndicator(color = StudioBackground, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Writing Natural Dialogue via Gemini 3.8...", color = StudioBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text("Writing Natural Dialogue via Firebase AI Logic...", color = StudioBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             } else {
                                 Icon(Icons.Default.RecordVoiceOver, contentDescription = null, tint = StudioBackground, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))

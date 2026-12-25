@@ -19,6 +19,7 @@ class GenerationProviderRegistry(
     private val providerConfigDao: ProviderConfigDao? = null,
     private val context: Context? = null
 ) {
+    private val ltxZeroGpuAdapter = LtxZeroGpuVideoAdapter()
     private val geminiAdapter = GeminiImageProviderAdapter()
     private val veoAdapter = GoogleVeoProviderAdapter()
     private val seedanceAdapter = SeedanceProviderAdapter()
@@ -29,6 +30,7 @@ class GenerationProviderRegistry(
 
     private val adapters = listOf(
         geminiAdapter,
+        ltxZeroGpuAdapter,
         standaloneAdapter,
         veoAdapter,
         seedanceAdapter,
@@ -85,7 +87,9 @@ class GenerationProviderRegistry(
             val hasHttpsEndpoint = userConfig != null && BackendProxyHttpTransport.isValidHttpsEndpoint(userConfig.endpointUrl)
 
             when {
-                base.id == "gemini-image-services" || base.id == "standalone-seedance-original" -> {
+                base.id == "gemini-image-services" ||
+                    base.id == "standalone-seedance-original" ||
+                    base.id == LtxZeroGpuVideoAdapter.PROVIDER_ID -> {
                     base.copy(status = ProviderConnectionStatus.CONNECTED, isApiKeyConfigured = true, customApiKey = null)
                 }
                 userConfig != null && userConfig.isEnabled && hasSecret && hasHttpsEndpoint -> {

@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.AlertDialog
@@ -27,6 +28,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -139,6 +141,11 @@ fun SelfResourcefulAiTab(
                                 jobs = repo.loadJobs()
                                 onNotify(u.lastError ?: "Fallback evaluated.", u.lastError?.contains("No verified") == true)
                             }
+                    },
+                    onDelete = {
+                        repo.deleteJob(job.jobId)
+                        jobs = repo.loadJobs()
+                        onNotify("Removed job '${job.title}'.", false)
                     }
                 )
             }
@@ -181,13 +188,13 @@ fun SelfResourcefulAiTab(
         CreateChunkedJobDialog(
             onDismiss = { showCreateJob = false },
             onCreate = { title, resourceId, chunks ->
-                repo.createChunkedJob(title, resourceId, chunks)
-                    .onSuccess { created ->
-                        jobs = repo.loadJobs()
-                        val msg = created.lastError ?: "Queued '${created.title}' (${created.totalChunks} chunks)."
-                        onNotify(msg, created.lastError != null)
-                    }
-                    .onFailure { e -> onNotify(e.message ?: "Job blocked by ₹0.00 guard.", true) }
+                val result = repo.createChunkedJob(title, resourceId, chunks)
+                result.onSuccess { created ->
+                    jobs = repo.loadJobs()
+                    val msg = created.lastError ?: "Queued '${created.title}' (${created.totalChunks} chunks)."
+                    onNotify(msg, created.lastError != null)
+                }
+                result.exceptionOrNull()?.message
             }
         )
     }
@@ -220,7 +227,8 @@ private fun ResourceCard(res: FreeResourceEntry) {
 private fun CheckpointJobCard(
     job: ResourceJobCheckpoint,
     onNextChunk: () -> Unit,
-    onFallback: () -> Unit
+    onFallback: () -> Unit,
+    onDelete: () -> Unit
 ) {
     val resName = SelfResourcefulResourceCatalog.byId(job.resourceId)?.name ?: job.resourceId
     val progress = job.completedChunks.toFloat() / job.totalChunks.coerceAtLeast(1).toFloat()
@@ -230,7 +238,12 @@ private fun CheckpointJobCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("${job.title} (${job.status.name})", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("${job.title} (${job.status.name})", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Default.DeleteOutline, contentDescription = "Delete job", modifier = Modifier.size(20.dp))
+                }
+            }
             Text("$resName • ${job.completedChunks}/${job.totalChunks} chunks • Recoveries: ${job.recoveryAttempts}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             job.lastError?.let { err ->
@@ -247,38 +260,41 @@ private fun CheckpointJobCard(
 @Composable
 private fun CreateChunkedJobDialog(
     onDismiss: () -> Unit,
-    onCreate: (title: String, resourceId: String, chunks: Int) -> Unit
+    onCreate: (title: String, resourceId: String, chunks: Int) -> String?
 ) {
     var title by remember { mutableStateOf("") }
     var selectedResId by remember { mutableStateOf("res_hf_zerogpu") }
     var chunksText by remember { mutableStateOf("4") }
+    var inlineError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Create Checkpointed Free-Tier Job") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(title, { title = it }, label = { Text("Job Title (e.g. M69 Subtitle Batch)") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("sr_job_title_input"))
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it; inlineError = null },
+                    label = { Text("Job Title (e.g. M69 Subtitle Batch)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("sr_job_title_input")
+                )
                 OutlinedTextField(chunksText, { chunksText = it.filter(Char::isDigit) }, label = { Text("Chunks (1–50)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Text("Select Resource (card-required auto-routes to safe fallback)", style = MaterialTheme.typography.labelSmall)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(SelfResourcefulResourceCatalog.ALL_RESOURCES.take(6)) { r ->
+                    items(SelfResourcefulResourceCatalog.ALL_RESOURCES, key = { it.id }) { r ->
                         FilterChip(
                             selected = selectedResId == r.id,
                             onClick = { selectedResId = r.id },
-                            label = { Text(r.name.substringBefore(" ("), maxLines = 1) }
+                            label = {
+                                val shortName = r.name.substringBefore(" (")
+                                Text(if (r.requiresPaymentCard) "$shortName (Card)" else shortName, maxLines = 1)
+                            }
                         )
                     }
-                    item {
-                        val r2 = SelfResourcefulResourceCatalog.byId("res_cloudflare_r2")
-                        if (r2 != null) {
-                            FilterChip(
-                                selected = selectedResId == r2.id,
-                                onClick = { selectedResId = r2.id },
-                                label = { Text("Cloudflare R2 (Card)", maxLines = 1) }
-                            )
-                        }
-                    }
+                }
+                inlineError?.let { msg ->
+                    Text(msg, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                 }
             }
         },
@@ -286,8 +302,8 @@ private fun CreateChunkedJobDialog(
             Button(
                 onClick = {
                     val chunks = chunksText.toIntOrNull()?.coerceIn(1, 50) ?: 4
-                    onCreate(title, selectedResId, chunks)
-                    onDismiss()
+                    val err = onCreate(title, selectedResId, chunks)
+                    if (err == null) onDismiss() else inlineError = err
                 },
                 modifier = Modifier.testTag("sr_job_confirm_btn")
             ) { Text("Queue (₹0.00)") }

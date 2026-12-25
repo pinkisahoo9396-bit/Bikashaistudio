@@ -1257,6 +1257,9 @@ class CinemaStudioViewModel @Inject constructor(
     private val _storyGenerationError = MutableStateFlow<String?>(null)
     val storyGenerationError: StateFlow<String?> = _storyGenerationError.asStateFlow()
 
+    private val _storyGenerationStatus = MutableStateFlow<String?>(null)
+    val storyGenerationStatus: StateFlow<String?> = _storyGenerationStatus.asStateFlow()
+
     // Phase 2: Screenplay Scenes
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val currentScreenplayScenes: StateFlow<List<ScreenplaySceneEntity>> = _currentProjectId
@@ -2474,33 +2477,54 @@ class CinemaStudioViewModel @Inject constructor(
         targetAudience: String,
         visualStyle: String
     ) {
+        if (_isStoryGenerating.value) return
+        val cleanConcept = storyConcept.trim()
+        if (cleanConcept.isBlank()) {
+            _storyGenerationError.value = "Please enter a story concept before generating."
+            _storyGenerationStatus.value = null
+            return
+        }
+        val cleanTitle = movieTitle.trim().ifBlank { "Untitled Film Project" }
+        val targetProjectId = _currentProjectId.value
         viewModelScope.launch {
             _isStoryGenerating.value = true
             _storyGenerationError.value = null
-            val result = geminiAiService.generateStory(
-                projectId = _currentProjectId.value,
-                movieTitle = movieTitle,
-                genre = genre,
-                language = language,
-                durationMinutes = durationMinutes,
-                storyConcept = storyConcept,
-                targetAudience = targetAudience,
-                visualStyle = visualStyle
-            )
-            result.onSuccess { story ->
-                syncRepository.saveStory(story)
-                phase22Workflow.setStoryApproved(_currentProjectId.value, approved = false)
-                saveEngineState(
-                    engineNumber = 2,
-                    prompt = "Story architecture for $movieTitle ($genre)",
-                    outputLog = "Logline: ${story.logline}\n\nBeginning Act I: ${story.beginning.take(100)}...",
-                    progress = 1.0f,
-                    status = "Completed"
+            _storyGenerationStatus.value = null
+            try {
+                val result = geminiAiService.generateStory(
+                    projectId = targetProjectId,
+                    movieTitle = cleanTitle,
+                    genre = genre,
+                    language = language,
+                    durationMinutes = durationMinutes,
+                    storyConcept = cleanConcept,
+                    targetAudience = targetAudience,
+                    visualStyle = visualStyle
                 )
-                _isStoryGenerating.value = false
-            }.onFailure { err ->
-                val info = CinemaGeminiAiService.classifyGeminiFailure(err)
-                _storyGenerationError.value = info.userMessage
+                result.onSuccess { story ->
+                    syncRepository.saveStory(story)
+                    phase22Workflow.setStoryApproved(targetProjectId, approved = false)
+                    saveEngineState(
+                        engineNumber = 2,
+                        prompt = "Story architecture for $cleanTitle ($genre, $language)",
+                        outputLog = "Logline: ${story.logline}\n\nBeginning Act I: ${story.beginning.take(100)}...",
+                        progress = 1.0f,
+                        status = "Completed"
+                    )
+                    _storyGenerationStatus.value =
+                        "Gemini story saved in Room DB (v40) for project '$targetProjectId'. Reopen the app anytime to restore it."
+                }.onFailure { err ->
+                    android.util.Log.e("CinemaStudioVM", "Gemini story generation failed", err)
+                    val info = CinemaGeminiAiService.classifyGeminiFailure(err)
+                    _storyGenerationError.value = info.userMessage
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("CinemaStudioVM", "Story generation or Room DB save failed", e)
+                _storyGenerationError.value = e.localizedMessage
+                    ?: "Failed to generate or save story to Room DB."
+            } finally {
                 _isStoryGenerating.value = false
             }
         }
@@ -3493,7 +3517,16 @@ class CinemaStudioViewModel @Inject constructor(
 
     fun exportLocalMp4ToSharedMovies(assetUriOrPath: String, title: String) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            val path = android.net.Uri.parse(assetUriOrPath).path ?: assetUriOrPath
+            val trimmed = assetUriOrPath.trim()
+            if (trimmed.isBlank()) {
+                _studioActionMessage.value = "Cannot export MP4: empty video URI."
+                return@launch
+            }
+            if (trimmed.startsWith("content://", ignoreCase = true)) {
+                _studioActionMessage.value = "Video is already stored in Android MediaStore / SAF: $trimmed"
+                return@launch
+            }
+            val path = android.net.Uri.parse(trimmed).path ?: trimmed
             val file = File(path)
             if (!file.exists() || file.length() == 0L) {
                 _studioActionMessage.value = "Cannot export MP4: local file not found at $path"
@@ -3523,13 +3556,14 @@ class CinemaStudioViewModel @Inject constructor(
         sceneNumber: Int? = null
     ) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            _studioActionMessage.value = "Starting on-device MediaCodec H.264 render (${durationSeconds}s @ 24fps)..."
+            _studioActionMessage.value = "Starting on-device MediaCodec H.264 render (${durationSeconds}s • $aspectRatio @ 24fps)..."
             val pid = _currentProjectId.value
             val result = apiKeySentinelEngine.generateDirectVideo(
                 prompt = prompt,
                 visualStyle = visualStyle,
                 durationSeconds = durationSeconds,
-                resolution = resolution
+                resolution = resolution,
+                aspectRatio = aspectRatio
             )
             result.onSuccess { delivered ->
                 val asset = GeneratedAssetEntity(
@@ -3538,23 +3572,133 @@ class CinemaStudioViewModel @Inject constructor(
                     sceneId = sceneNumber?.let { "scene-$it" },
                     sceneNumber = sceneNumber,
                     shotNumber = null,
-                    title = "On-Device H.264 MP4 (${durationSeconds}s)",
+                    title = "On-Device H.264 MP4 (${delivered.durationSeconds}s • $aspectRatio)",
                     mediaType = GenerationMediaType.VIDEO.name,
                     assetUri = delivered.videoUri,
                     thumbnailUri = delivered.thumbnailUri,
                     providerName = "${delivered.providerName} (Local MediaCodec)",
-                    prompt = prompt,
+                    prompt = delivered.prompt,
                     aspectRatio = aspectRatio,
-                    resolution = resolution,
-                    durationSeconds = durationSeconds,
+                    resolution = delivered.resolution,
+                    durationSeconds = delivered.durationSeconds,
                     createdAt = System.currentTimeMillis(),
                     isApproved = true,
                     fileSizeBytes = delivered.fileSizeBytes
                 )
                 appDatabase.generatedAssetDao().insertAsset(asset)
-                _studioActionMessage.value = "Rendered playable H.264 MP4 (${delivered.fileSizeBytes / 1024} KB)."
+                _studioActionMessage.value = "Rendered playable H.264 MP4 (${delivered.resolution}, ${delivered.fileSizeBytes / 1024} KB)."
             }.onFailure { err ->
                 _studioActionMessage.value = "Local MediaCodec render failed: ${err.message}"
+            }
+        }
+    }
+
+    private val ltxZeroGpuVideoAdapter = com.example.ai.providers.LtxZeroGpuVideoAdapter()
+
+    private val _isGeneratingFreeAiVideo = MutableStateFlow(false)
+    val isGeneratingFreeAiVideo: StateFlow<Boolean> = _isGeneratingFreeAiVideo.asStateFlow()
+
+    private val _freeAiVideoProgress = MutableStateFlow(0f)
+    val freeAiVideoProgress: StateFlow<Float> = _freeAiVideoProgress.asStateFlow()
+
+    private val _freeAiVideoStatusMessage = MutableStateFlow("")
+    val freeAiVideoStatusMessage: StateFlow<String> = _freeAiVideoStatusMessage.asStateFlow()
+
+    private val _freeAiVideoError = MutableStateFlow<String?>(null)
+    val freeAiVideoError: StateFlow<String?> = _freeAiVideoError.asStateFlow()
+
+    private val _latestFreeAiVideoArtifact = MutableStateFlow<com.example.ai.providers.VerifiedAiVideoArtifact?>(null)
+    val latestFreeAiVideoArtifact: StateFlow<com.example.ai.providers.VerifiedAiVideoArtifact?> = _latestFreeAiVideoArtifact.asStateFlow()
+
+    private var freeAiVideoJob: kotlinx.coroutines.Job? = null
+
+    fun clearFreeAiVideoError() {
+        _freeAiVideoError.value = null
+    }
+
+    fun cancelFreeAiVideoGeneration() {
+        freeAiVideoJob?.cancel()
+        freeAiVideoJob = null
+        _isGeneratingFreeAiVideo.value = false
+        _freeAiVideoProgress.value = 0f
+        _freeAiVideoStatusMessage.value = "ZeroGPU AI video generation cancelled."
+        _studioActionMessage.value = "Cancelled LTX-Video ZeroGPU request."
+    }
+
+    fun generateFreeLtxAiVideo(
+        prompt: String,
+        aspectRatio: String = "16:9",
+        durationSeconds: Int = 2,
+        sceneNumber: Int? = null
+    ) {
+        if (_isGeneratingFreeAiVideo.value) return
+        val cleanPrompt = prompt.trim()
+        if (cleanPrompt.isBlank()) {
+            _freeAiVideoError.value = "Prompt cannot be blank."
+            return
+        }
+        freeAiVideoJob = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            _isGeneratingFreeAiVideo.value = true
+            _freeAiVideoError.value = null
+            _freeAiVideoProgress.value = 0.05f
+            _freeAiVideoStatusMessage.value = "Connecting to LTX-Video ZeroGPU (₹0.00)..."
+            _studioActionMessage.value = "Submitting real AI Text-to-Video request to LTX-Video ZeroGPU..."
+
+            try {
+                val pid = _currentProjectId.value
+                val result = ltxZeroGpuVideoAdapter.generateRealAiVideo(
+                    context = getApplication(),
+                    prompt = cleanPrompt,
+                    aspectRatio = aspectRatio,
+                    durationSeconds = durationSeconds.coerceIn(1, 5),
+                    onProgress = { pct, msg ->
+                        _freeAiVideoProgress.value = pct
+                        _freeAiVideoStatusMessage.value = msg
+                    }
+                )
+                result.onSuccess { artifact ->
+                    val durSec = ((artifact.durationMs + 500L) / 1000L).toInt().coerceAtLeast(1)
+                    val resLabel = if (artifact.width > 0 && artifact.height > 0) {
+                        "${artifact.width}x${artifact.height}"
+                    } else {
+                        com.example.ai.providers.LtxZeroGpuVideoAdapter.resolveDimensions(aspectRatio)
+                            .let { (w, h) -> "${w}x${h}" }
+                    }
+                    val asset = GeneratedAssetEntity(
+                        assetId = "asset-ltx-ai-${System.currentTimeMillis()}",
+                        projectId = pid,
+                        sceneId = sceneNumber?.let { "scene-$it" },
+                        sceneNumber = sceneNumber,
+                        shotNumber = null,
+                        title = "LTX-Video Real AI (${durSec}s • $resLabel • Silent)",
+                        mediaType = GenerationMediaType.VIDEO.name,
+                        assetUri = artifact.uri,
+                        thumbnailUri = artifact.uri,
+                        providerName = "LTX-Video ZeroGPU (Free Real AI • ₹0.00)",
+                        prompt = cleanPrompt,
+                        aspectRatio = aspectRatio,
+                        resolution = resLabel,
+                        durationSeconds = durSec,
+                        createdAt = System.currentTimeMillis(),
+                        isApproved = true,
+                        fileSizeBytes = artifact.sizeBytes
+                    )
+                    appDatabase.generatedAssetDao().insertAsset(asset)
+                    _latestFreeAiVideoArtifact.value = artifact
+                    _freeAiVideoProgress.value = 1f
+                    _freeAiVideoStatusMessage.value = "Verified AI MP4 ready ($resLabel, ${artifact.sizeBytes / 1024} KB • SHA-256 ${artifact.sha256.take(10)})."
+                    _studioActionMessage.value = "Real AI video generated via LTX-Video ZeroGPU ($resLabel, ${artifact.sizeBytes / 1024} KB, silent clip)."
+                }.onFailure { err ->
+                    val msg = err.message ?: "LTX-Video ZeroGPU generation failed."
+                    _freeAiVideoError.value = msg
+                    _freeAiVideoStatusMessage.value = "ZeroGPU error: $msg"
+                    _studioActionMessage.value = "Real AI video failed (no fake fallback used): $msg"
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } finally {
+                _isGeneratingFreeAiVideo.value = false
+                freeAiVideoJob = null
             }
         }
     }

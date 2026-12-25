@@ -185,8 +185,19 @@ class MicroDramaBlueprintStore(
     }
 
     fun saveBlueprint(bp: MicroDramaSeriesBlueprint): List<MicroDramaSeriesBlueprint> = synchronized(lock) {
-        if (!baseDir.exists()) baseDir.mkdirs()
         val updated = loadAll() + bp
+        saveAll(updated)
+        updated
+    }
+
+    fun deleteBlueprint(seriesId: String): List<MicroDramaSeriesBlueprint> = synchronized(lock) {
+        val updated = loadAll().filterNot { it.seriesId == seriesId }
+        saveAll(updated)
+        updated
+    }
+
+    private fun saveAll(updated: List<MicroDramaSeriesBlueprint>) {
+        if (!baseDir.exists()) baseDir.mkdirs()
         val arr = JSONArray()
         updated.forEach { s ->
             val epsArr = JSONArray()
@@ -219,6 +230,5 @@ class MicroDramaBlueprintStore(
             file.writeText(arr.toString(2))
             tmp.delete()
         }
-        updated
     }
 }

@@ -333,9 +333,10 @@ class GenerationJobManager(
         val existing = jobDao.getJobById(jobId) ?: return
 
         try {
-            val isLocalFree = adapter.provider.id == "standalone-seedance-original"
+            val isLocalFree = adapter.provider.id == "standalone-seedance-original" ||
+                adapter.provider.id == LtxZeroGpuVideoAdapter.PROVIDER_ID
             val creds = providerRegistry.resolveExecutionCredentials(adapter.provider.id)
-            if (adapter.provider.id != "standalone-seedance-original" && !creds.isEnabled) {
+            if (!isLocalFree && !creds.isEnabled) {
                 val msg = if (creds.apiKey.isNullOrBlank() || creds.endpointUrl.isNullOrBlank()) {
                     "${adapter.provider.name} is NOT_CONFIGURED: configure HTTPS backend endpoint and encrypted credentials in Provider Control Center."
                 } else {

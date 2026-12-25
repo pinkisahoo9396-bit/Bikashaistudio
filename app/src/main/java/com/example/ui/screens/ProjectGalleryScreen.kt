@@ -661,7 +661,7 @@ private fun GalleryControlsSection(
                             if (selected) colorScheme.primary else colorScheme.outline
                         ),
                         modifier = Modifier
-                            .heightIn(min = 36.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(6.dp))
                             .clickable { onSelectSort(option) }
                             .testTag("project_gallery_sort_${option.name.lowercase()}")
@@ -883,16 +883,19 @@ private fun CreateGalleryProjectDialog(
                             color = if (selected) colorScheme.primary else colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { genre = g }
                         ) {
-                            Text(
-                                text = g,
-                                color = if (selected) colorScheme.onPrimary else colorScheme.onSurface,
-                                fontSize = 11.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = g,
+                                    color = if (selected) colorScheme.onPrimary else colorScheme.onSurface,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
                         }
                     }
                 }

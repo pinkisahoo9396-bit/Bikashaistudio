@@ -46,6 +46,7 @@ fun StoryGeneratorScreen(
     val currentStory by viewModel.currentStory.collectAsState()
     val isGenerating by viewModel.isStoryGenerating.collectAsState()
     val generationError by viewModel.storyGenerationError.collectAsState()
+    val generationStatus by viewModel.storyGenerationStatus.collectAsState()
     val isGeminiToolBusy by viewModel.isGeminiToolBusy.collectAsState()
     val geminiToolError by viewModel.geminiToolError.collectAsState()
     val geminiToolStatus by viewModel.geminiToolStatus.collectAsState()
@@ -64,18 +65,18 @@ fun StoryGeneratorScreen(
         movieProjects.find { it.id == activeProjectId }
     }
 
-    var title by remember(currentProject) { mutableStateOf(currentProject?.title ?: "MAYAAVI: THE ULTRA CINEMA") }
-    var genre by remember(currentProject) { mutableStateOf(currentProject?.genre ?: "Science Fiction") }
-    var language by remember(currentProject) { mutableStateOf(currentProject?.language ?: "Hindi") }
-    var durationMinutes by remember(currentProject) { mutableIntStateOf(currentProject?.durationMinutes ?: 135) }
-    var storyConcept by remember(currentProject) {
+    var title by remember(activeProjectId) { mutableStateOf(currentProject?.title ?: "MAYAAVI: THE ULTRA CINEMA") }
+    var genre by remember(activeProjectId) { mutableStateOf(currentProject?.genre ?: "Science Fiction") }
+    var language by remember(activeProjectId) { mutableStateOf(currentProject?.language ?: "Hindi") }
+    var durationMinutes by remember(activeProjectId) { mutableIntStateOf(currentProject?.durationMinutes ?: 135) }
+    var storyConcept by remember(activeProjectId) {
         mutableStateOf(
             currentProject?.synopsis?.takeIf { it.isNotBlank() }
                 ?: "In 2049 Neo-Kashi, an anomalous memory architect uncovers an encrypted neural timeline that reveals humanity's upcoming extinction event, forcing him into a cat-and-mouse hunt against the shadow syndicates."
         )
     }
     var targetAudience by remember { mutableStateOf("Pan-India Action & Global Sci-Fi") }
-    var visualStyle by remember(currentProject) { mutableStateOf(currentProject?.visualStyle ?: "Hollywood Nolan IMAX 70mm") }
+    var visualStyle by remember(activeProjectId) { mutableStateOf(currentProject?.visualStyle ?: "Hollywood Nolan IMAX 70mm") }
     var directorNotes by remember { mutableStateOf("Deepen character conflict, emotional stakes, and visual scale.") }
 
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -138,7 +139,7 @@ fun StoryGeneratorScreen(
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
-                                    text = "GEMINI 3.8 FLASH",
+                                    text = "GEMINI 4 HYDROGEN",
                                     color = CinemaGold,
                                     fontSize = 8.sp,
                                     fontWeight = FontWeight.Bold,
@@ -154,7 +155,7 @@ fun StoryGeneratorScreen(
                             fontWeight = FontWeight.Black
                         )
                         Text(
-                            text = "Synthesize narrative structures, beginning, rising middle, climax, and emotional resolutions using authorized Hollywood narrative frameworks.",
+                            text = "Powered by Firebase AI Logic + App Check (no API key in APK). Automatic fallback: gemini-3.5-flash-lite. Generated stories save automatically in Room DB (v40).",
                             color = TextSecondary,
                             fontSize = 11.sp,
                             lineHeight = 16.sp
@@ -277,13 +278,36 @@ fun StoryGeneratorScreen(
                             }
                         }
 
-                        // Story Concept / Premise + Original Concept Brainstormer
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        // Story Concept / Premise + Hindi Sample & Original Concept Brainstormer
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Story Concept ($language)", color = TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                            OutlinedButton(
+                                onClick = {
+                                    title = "अंतिम किरण (Antim Kiran)"
+                                    genre = "Science Fiction"
+                                    language = "Hindi"
+                                    durationMinutes = 120
+                                    storyConcept = "साल 2048 में वाराणसी के एक युवा वैज्ञानिक को एक रहस्यमयी संदेश मिलता है जो भविष्य की समय-रेखा को बचाने की आखिरी उम्मीद है।"
+                                },
+                                enabled = !isGenerating && !sixEnginePrepState.isRunning,
+                                border = BorderStroke(1.dp, NeonEmerald.copy(alpha = 0.7f)),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("fill_hindi_concept_button")
+                            ) {
+                                Icon(Icons.Default.Translate, contentDescription = null, tint = NeonEmerald, modifier = Modifier.size(14.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Hindi Sample Input", color = NeonEmerald, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
                             OutlinedButton(
                                 onClick = {
                                     viewModel.brainstormOriginalMovieConcept(
@@ -311,8 +335,9 @@ fun StoryGeneratorScreen(
                                 } else {
                                     Icon(Icons.Default.Lightbulb, contentDescription = null, tint = CinemaGold, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Brainstorm Original Concept", color = CinemaGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text("Brainstorm Concept", color = CinemaGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 }
+                            }
                             }
                         }
 
@@ -413,7 +438,7 @@ fun StoryGeneratorScreen(
                             if (isGenerating) {
                                 CircularProgressIndicator(color = StudioBackground, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Synthesizing Narrative via Gemini 3.8...", color = StudioBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text("Generating via Firebase AI Logic...", color = StudioBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             } else {
                                 Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = StudioBackground, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -467,13 +492,41 @@ fun StoryGeneratorScreen(
                             }
                         }
 
+                        // Saved Status Banner if succeeded
+                        generationStatus?.let { statusMsg ->
+                            Surface(
+                                color = NeonEmerald.copy(alpha = 0.14f),
+                                shape = RoundedCornerShape(6.dp),
+                                border = BorderStroke(1.dp, NeonEmerald.copy(alpha = 0.45f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("story_saved_status_banner")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = NeonEmerald, modifier = Modifier.size(16.dp))
+                                    Text(
+                                        text = statusMsg,
+                                        color = TextPrimary,
+                                        fontSize = 10.sp,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+
                         // Error Banner if failed
                         generationError?.let { err ->
                             Surface(
                                 color = KineRed.copy(alpha = 0.15f),
                                 shape = RoundedCornerShape(6.dp),
                                 border = BorderStroke(1.dp, KineRed.copy(alpha = 0.4f)),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("story_generation_error_banner")
                             ) {
                                 Row(
                                     modifier = Modifier.padding(10.dp),
@@ -498,7 +551,10 @@ fun StoryGeneratorScreen(
                                                 targetAudience = targetAudience,
                                                 visualStyle = visualStyle
                                             )
-                                        }
+                                        },
+                                        modifier = Modifier
+                                            .defaultMinSize(minHeight = 48.dp)
+                                            .testTag("retry_generate_story_button")
                                     ) {
                                         Text("Retry", color = CinemaGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -542,7 +598,11 @@ fun StoryGeneratorScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column {
+                                val savedTimestampLabel = remember(activeStoryEntity.updatedAt) {
+                                    java.text.SimpleDateFormat("dd MMM HH:mm:ss", java.util.Locale.getDefault())
+                                        .format(java.util.Date(activeStoryEntity.updatedAt))
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "GENERATED STORY ARCHITECTURE",
                                         color = CinemaGold,
@@ -556,9 +616,16 @@ fun StoryGeneratorScreen(
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Black
                                     )
+                                    Text(
+                                        text = "SAVED IN ROOM DB v40 • ${activeStoryEntity.language} • $savedTimestampLabel",
+                                        color = NeonEmerald,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.testTag("story_room_saved_badge")
+                                    )
                                 }
 
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                     IconButton(
                                         onClick = {
                                             clipboardManager.setText(
@@ -568,9 +635,11 @@ fun StoryGeneratorScreen(
                                             )
                                             copiedNotice = true
                                         },
-                                        modifier = Modifier.size(32.dp)
+                                        modifier = Modifier
+                                            .minimumInteractiveComponentSize()
+                                            .testTag("copy_story_button")
                                     ) {
-                                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = CinemaGold, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = CinemaGold, modifier = Modifier.size(18.dp))
                                     }
 
                                     Button(
@@ -713,7 +782,7 @@ fun StoryGeneratorScreen(
                 }
             }
 
-            // Gemini 3.8 Live Production Intelligence Suite
+            // Gemini 4 Hydrogen Live Production Intelligence Suite
             item {
                 Surface(
                     color = StudioSurface,
@@ -731,7 +800,7 @@ fun StoryGeneratorScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "GEMINI 3.8 PRODUCTION INTELLIGENCE SUITE",
+                                text = "GEMINI 4 HYDROGEN PRODUCTION INTELLIGENCE SUITE",
                                 color = NeonCyan,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,

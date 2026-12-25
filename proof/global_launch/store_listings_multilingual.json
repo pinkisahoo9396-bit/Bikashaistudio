@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-25T06:39:00Z",
+  "app_name": "Bikash AI Studio",
+  "app_name_char_count": 16,
+  "google_play_title_limit_chars": 30,
+  "play_policy_compliant": true,
+  "explicit_content_excluded_from_ads_and_listings": true,
+  "excluded_modules_from_public_ads": ["MISS U TOO X (restricted / non-advertised in general stores & social ads)"],
+  "distribution_channels": [
+    "Google Play Store",
+    "Apple App Store (iOS port/companion roadmap; current build is Android APK)",
+    "Official Website",
+    "PaAbXstreem OTT",
+    "GitHub Releases / Authorized Direct APK Distribution"
+  ],
+  "locales": [
+    {
+      "code": "en",
+      "language": "English",
+      "cultural_focus": "Global indie filmmakers, AI creators & YouTube storytellers",
+      "title": "Bikash AI Studio",
+      "short_description": "Create scripts, storyboards, and original AI films with multi-track editing.",
+      "full_description": "Bikash AI Studio combines screenplay writing, character DNA continuity, free ZeroGPU AI text-to-video clipping (LTX-Video), storyboard rendering, audio/voice production, and multi-track timeline editing in one Android cinema workspace. Designed for creators who want transparent workflows, local project storage with Room, optional cloud sync, and MediaStore MP4 export. Note: Free ZeroGPU clips are short silent H.264 previews; advanced cloud video providers require your own authorized backend credentials.",
+      "release_notes": "Integrated free-tier Hugging Face ZeroGPU (LTX-Video) real AI text-to-video with MP4 header and SHA-256 verification, improved video player reliability, reduced recomposition overhead, and added honest offline storyboard labeling.",
+      "social_caption": "Build original films, K-Drama pilots, and short reels right from Android with Bikash AI Studio. Zero fake metrics—real tools, transparent exports. #BikashAIStudio #Filmmaking #AIVideo",
+      "hashtags": ["#BikashAIStudio", "#IndieFilmmaking", "#AIVideo", "#MobileCinema", "#ContentCreator"]
+    },
+    {
+      "code": "hi",
+      "language": "Hindi (हिन्दी)",
+      "cultural_focus": "भारत के स्वतंत्र फिल्म निर्माता, YouTube व Reels क्रिएटर्स",
+      "title": "Bikash AI Studio",
+      "short_description": "स्क्रिप्ट, स्टोरीबोर्ड, AI वीडियो क्लिप और मल्टी-ट्रैक एडिटिंग एक ही ऐप में।",
+      "full_description": "Bikash AI Studio के साथ आप कहानी, पटकथा (Screenplay), कैरेक्टर निरंतरता, मुफ्त ZeroGPU AI वीडियो क्लिप (LTX-Video), ऑडियो/डबिंग टूल्स और मल्टी-ट्रैक फिल्म एडिटिंग एक ही Android स्टूडियो में कर सकते हैं। प्रोजेक्ट्स आपके डिवाइस के Room डेटाबेस में सुरक्षित रहते हैं और MP4 को गैलरी में एक्सपोर्ट किया जा सकता है।",
+      "release_notes": "मुफ्त Hugging Face ZeroGPU (LTX-Video) रियल AI टेक्स्ट-टू-वीडियो जोड़ा गया, वीडियो प्लेयर की स्थिरता और परफॉर्मेंस बेहतर की गई, और MP4 एक्सपोर्ट/वेरिफिकेशन सुधारा गया।",
+      "social_caption": "अपनी ओरिजिनल फिल्म, वेब सीरीज या शॉर्ट रील Android से बनाएं। Bikash AI Studio — पारदर्शी टूल्स और रियल MP4 एक्सपोर्ट। #BikashAIStudio #HindiCinema #Filmmaking",
+      "hashtags": ["#BikashAIStudio", "#HindiFilmmaking", "#AIVideoIndia", "#ShortFilm", "#CreatorIndia"]
+    },
+    {
+      "code": "or",
+      "language": "Odia (ଓଡ଼ିଆ)",
+      "cultural_focus": "ଓଡ଼ିଶା ଏବଂ ବିଶ୍ୱବ୍ୟାପୀ ଓଡ଼ିଆ ସିନେମା ଓ ଡିଜିଟାଲ୍ କ୍ରିଏଟର୍ସ",
+      "title": "Bikash AI Studio",
+      "short_description": "ସ୍କ୍ରିପ୍ଟ, ଷ୍ଟୋରିବୋର୍ଡ, AI ଭିଡିଓ କ୍ଲିପ୍ ଓ ଫିଲ୍ମ ଏଡିଟିଂ ଗୋଟିଏ ଆପ୍‌ରେ।",
+      "full_description": "Bikash AI Studio ହେଉଛି Android ପାଇଁ ଏକ ଆଧୁନିକ ସିନେମା ଓ କଣ୍ଟେଣ୍ଟ ପ୍ରଡକ୍ସନ୍ ଷ୍ଟୁଡିଓ। ଏଥିରେ ସ୍କ୍ରିପ୍ଟ ଲେଖା, କ୍ୟାରେକ୍ଟର ପ୍ଲାନିଂ, ମାଗଣା ZeroGPU AI ଭିଡିଓ (LTX-Video), ଅଡିଓ ଟୁଲ୍ସ ଏବଂ ଟାଇମଲାଇନ୍ ଏଡିଟିଂ ଉପଲବ୍ଧ।",
+      "release_notes": "ମାଗଣା ZeroGPU AI ଟେକ୍ସଟ୍-ଟୁ-ଭିଡିଓ ସପୋର୍ଟ, ଭିଡିଓ ପ୍ଲେୟାର ଉନ୍ନତି ଏବଂ MP4 ଯାଞ୍ଚ ବ୍ୟବସ୍ଥା ଯୋଡ଼ାଗଲା।",
+      "social_caption": "ଓଡ଼ିଆ କାହାଣୀ ଓ ମୌଳିକ ସିନେମା ପାଇଁ ନୂଆ Android ଷ୍ଟୁଡିଓ — Bikash AI Studio। #BikashAIStudio #OdiaCinema #Filmmaking",
+      "hashtags": ["#BikashAIStudio", "#OdiaCreator", "#OdiaCinema", "#AIVideo", "#ShortFilm"]
+    },
+    {
+      "code": "ko",
+      "language": "Korean (한국어)",
+      "cultural_focus": "K-드라마 오리지널 스토리 기획자, 숏폼 드라마 크리에이터",
+      "title": "Bikash AI Studio",
+      "short_description": "대본, 스토리보드, AI 비디오 클립 및 멀티트랙 편집을 한 번에.",
+      "full_description": "Bikash AI Studio는 오리지널 드라마, 숏폼 시리즈, 단편 영화를 위한 Android 제작 스튜디오입니다. 시나리오 작성, 캐릭터 일관성 관리, 무료 ZeroGPU AI 텍스트-투-비디오(LTX-Video), 멀티트랙 타임라인 편집과 MP4 내보내기를 지원합니다.",
+      "release_notes": "무료 Hugging Face ZeroGPU(LTX-Video) AI 비디오 연동, 플레이어 안정성 개선, 메모리 누수 방지 및 성능 최적화.",
+      "social_caption": "나만의 오리지널 드라마와 숏폼 영상을 안드로이드에서 기획하고 편집하세요. Bikash AI Studio #BikashAIStudio #K드라마제작 #영상제작",
+      "hashtags": ["#BikashAIStudio", "#영상제작", "#AI비디오", "#숏폼드라마", "#크리에이터"]
+    },
+    {
+      "code": "ja",
+      "language": "Japanese (日本語)",
+      "cultural_focus": "インディー映像制作者、ショートドラマ・YouTubeクリエイター",
+      "title": "Bikash AI Studio",
+      "short_description": "脚本・絵コンテ・AI動画クリップ・マルチトラック編集を1つのアプリで。",
+      "full_description": "Bikash AI Studioは、オリジナル短編映画やドラマ企画のためのAndroid映像制作スタジオです。脚本編集、キャラクター設定管理、無料ZeroGPU AI動画生成(LTX-Video)、タイムライン編集、MP4書き出しに対応しています。",
+      "release_notes": "無料ZeroGPU(LTX-Video) AI動画生成を統合し、MP4検証、再生安定性、パフォーマンスを改善しました。",
+      "social_caption": "オリジナル映像やショートドラマをAndroidで制作。Bikash AI Studioで企画からMP4出力まで。 #BikashAIStudio #映像制作 #AI動画",
+      "hashtags": ["#BikashAIStudio", "#映像制作", "#AI動画", "#ショートドラマ", "#クリエイター"]
+    },
+    {
+      "code": "zh",
+      "language": "Chinese (简体中文)",
+      "cultural_focus": "短剧创作者、独立影视制作人与短视频团队",
+      "title": "Bikash AI Studio",
+      "short_description": "集剧本创作、分镜规划、AI视频片段与多轨剪辑于一体的移动影视工作室。",
+      "full_description": "Bikash AI Studio 是一款面向原创短剧、微电影与短视频创作者的 Android 影视制作应用，集成剧本编辑、角色连续性管理、免费 ZeroGPU AI 文生视频（LTX-Video）、多轨时间轴剪辑及 MP4 导出。",
+      "release_notes": "新增免费 Hugging Face ZeroGPU（LTX-Video）真实 AI 文生视频支持，优化播放器稳定性与渲染性能，并完善 MP4 校验。",
+      "social_caption": "在 Android 上从零策划你的原创短剧与电影短片。Bikash AI Studio，透明工具，真实导出。",
+      "hashtags": ["#BikashAIStudio", "#AI视频", "#短剧创作", "#影视制作", "#独立电影"]
+    },
+    {
+      "code": "es",
+      "language": "Spanish (Español)",
+      "cultural_focus": "Creadores de cortometrajes, series web y Reels en España y Latinoamérica",
+      "title": "Bikash AI Studio",
+      "short_description": "Guiones, storyboards, clips de video IA y edición multipista en Android.",
+      "full_description": "Bikash AI Studio reúne escritura de guiones, continuidad de personajes, generación gratuita de video IA en ZeroGPU (LTX-Video), herramientas de audio y edición multipista en un estudio cinematográfico móvil. Guarda tus proyectos localmente con Room y exporta videos MP4 verificados.",
+      "release_notes": "Integración gratuita de LTX-Video ZeroGPU para texto a video real, mejoras de estabilidad del reproductor y optimización de memoria.",
+      "social_caption": "Crea historias originales, cortometrajes y reels desde tu móvil con Bikash AI Studio. #BikashAIStudio #CineIndependiente #VideoIA",
+      "hashtags": ["#BikashAIStudio", "#VideoIA", "#CineIndependiente", "#Creadores", "#Cortometraje"]
+    },
+    {
+      "code": "ar",
+      "language": "Arabic (العربية)",
+      "cultural_focus": "صناع الأفلام القصيرة والمحتوى المرئي في العالم العربي",
+      "title": "Bikash AI Studio",
+      "short_description": "كتابة السيناريو ولوحة القصة وفيديو الذكاء الاصطناعي والمونتاج في تطبيق واحد.",
+      "full_description": "يجمع Bikash AI Studio بين كتابة السيناريو، وتنظيم الشخصيات، وإنشاء مقاطع فيديو قصيرة بالذكاء الاصطناعي عبر ZeroGPU مجاناً (LTX-Video)، وتحرير الفيديو متعدد المسارات وتصدير ملفات MP4 مباشرة على Android.",
+      "release_notes": "تمت إضافة دعم ZeroGPU (LTX-Video) المجاني لإنشاء فيديو الذكاء الاصطناعي، مع تحسين أداء المشغل وتقليل استهلاك الذاكرة.",
+      "social_caption": "اصنع أفلامك القصيرة وقصصك الأصلية من هاتفك عبر Bikash AI Studio. أدوات شفافة وتصدير MP4 حقيقي.",
+      "hashtags": ["#BikashAIStudio", "#صناعة_الأفلام", "#فيديو_الذكاء_الاصطناعي", "#صناع_المحتوى", "#سينما"]
+    },
+    {
+      "code": "fr",
+      "language": "French (Français)",
+      "cultural_focus": "Créateurs indépendants, scénaristes et réalisateurs francophones",
+      "title": "Bikash AI Studio",
+      "short_description": "Scénarios, storyboards, clips vidéo IA et montage multipiste sur Android.",
+      "full_description": "Bikash AI Studio réunit écriture de scénarios, continuité des personnages, génération vidéo IA gratuite via ZeroGPU (LTX-Video), outils audio et montage multipiste dans un studio Android. Stockage local Room et export MP4 vérifié.",
+      "release_notes": "Intégration gratuite de LTX-Video ZeroGPU pour la génération texte-vers-vidéo, amélioration de la stabilité du lecteur et optimisation mémoire.",
+      "social_caption": "Créez vos courts-métrages et séries originales sur Android avec Bikash AI Studio. #BikashAIStudio #Cinéma #VidéoIA",
+      "hashtags": ["#BikashAIStudio", "#VidéoIA", "#CinémaIndépendant", "#Créateurs", "#MontageVidéo"]
+    }
+  ]
+}

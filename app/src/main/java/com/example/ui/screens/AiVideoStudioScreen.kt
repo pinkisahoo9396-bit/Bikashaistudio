@@ -62,6 +62,10 @@ fun AiVideoStudioScreen(
     val isLocalRendering by viewModel.apiKeySentinelEngine.isGenerating.collectAsStateWithLifecycle()
     val localRenderStatus by viewModel.apiKeySentinelEngine.generationStatusMessage.collectAsStateWithLifecycle()
     val localRenderProgress by viewModel.apiKeySentinelEngine.generationProgress.collectAsStateWithLifecycle()
+    val isFreeAiGenerating by viewModel.isGeneratingFreeAiVideo.collectAsStateWithLifecycle()
+    val freeAiProgress by viewModel.freeAiVideoProgress.collectAsStateWithLifecycle()
+    val freeAiStatus by viewModel.freeAiVideoStatusMessage.collectAsStateWithLifecycle()
+    val freeAiError by viewModel.freeAiVideoError.collectAsStateWithLifecycle()
 
     var videoProviders by remember { mutableStateOf(viewModel.providerRegistry.getVideoProviders()) }
     LaunchedEffect(Unit) {
@@ -114,12 +118,20 @@ fun AiVideoStudioScreen(
     }
 
     // Monitor for newly completed video job or local H.264 render
-    val latestCompletedVideoJob = history.firstOrNull { it.mediaType == "VIDEO" && it.status == GenerationJobStatus.COMPLETED.name }
-    val latestFailedVideoJob = history.firstOrNull { it.mediaType == "VIDEO" && it.status == GenerationJobStatus.FAILED.name }
+    val latestCompletedVideoJob = remember(history) {
+        history.filter { it.mediaType == "VIDEO" && it.status == GenerationJobStatus.COMPLETED.name }
+            .maxByOrNull { it.submittedTimestamp }
+    }
+    val latestFailedVideoJob = remember(history) {
+        history.filter { it.mediaType == "VIDEO" && it.status == GenerationJobStatus.FAILED.name }
+            .maxByOrNull { it.submittedTimestamp }
+    }
     val latestLocalVideoAsset = recentAssets.firstOrNull { it.mediaType == "VIDEO" }
+    var lastAutoSelectedUri by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(latestCompletedVideoJob?.outputAssetUri, latestLocalVideoAsset?.assetUri) {
         val newest = latestCompletedVideoJob?.outputAssetUri ?: latestLocalVideoAsset?.assetUri
-        if (newest != null) {
+        if (newest != null && newest != lastAutoSelectedUri) {
+            lastAutoSelectedUri = newest
             latestGeneratedVideoUri = newest
         }
     }
@@ -245,7 +257,10 @@ fun AiVideoStudioScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(banner, color = CyberCyan, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { handoffBanner = null }) { Text("OK", fontSize = 10.sp) }
+                        TextButton(
+                            onClick = { handoffBanner = null },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) { Text("OK", fontSize = 10.sp) }
                     }
                 }
             }
@@ -263,7 +278,10 @@ fun AiVideoStudioScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(msg, color = TextPrimary, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { viewModel.clearStudioActionMessage() }) { Text("OK", fontSize = 10.sp) }
+                        TextButton(
+                            onClick = { viewModel.clearStudioActionMessage() },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) { Text("OK", fontSize = 10.sp) }
                     }
                 }
             }
@@ -277,11 +295,13 @@ fun AiVideoStudioScreen(
                 Tab(
                     selected = selectedModeTab == 0,
                     onClick = { selectedModeTab = 0 },
+                    modifier = Modifier.testTag("video_mode_t2v"),
                     text = { Text("TEXT-TO-VIDEO", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
                 )
                 Tab(
                     selected = selectedModeTab == 1,
                     onClick = { selectedModeTab = 1 },
+                    modifier = Modifier.testTag("video_mode_i2v"),
                     text = { Text("IMAGE-TO-VIDEO", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
                 )
             }
@@ -323,9 +343,72 @@ fun AiVideoStudioScreen(
                         onClick = { viewModel.navigateTo(AppScreen.MODEL_SELECTION) },
                         colors = ButtonDefaults.buttonColors(containerColor = StudioBackground),
                         border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("video_switch_model_btn")
                     ) {
                         Text("Switch Model", color = NeonCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            // Active Character DNA Consistency Lock Strip
+            Surface(
+                color = StudioCardBackground,
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, if (selectedChar != null) NeonEmerald.copy(alpha = 0.5f) else StudioCardBorder),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("video_character_dna_strip")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Face,
+                            contentDescription = "Character DNA Lock",
+                            tint = if (selectedChar != null) NeonEmerald else TextMuted,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Column {
+                            Text(
+                                text = selectedChar?.let { "CHARACTER DNA LOCKED: ${it.name}" } ?: "NO CHARACTER DNA LOCKED",
+                                color = if (selectedChar != null) NeonEmerald else TextSecondary,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = selectedChar?.let { "${it.ageDescription} • ${it.clothing}" }
+                                    ?: "Optional: lock consistent hero face & outfit across shots",
+                                color = TextMuted,
+                                fontSize = 9.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    TextButton(
+                        onClick = { viewModel.navigateTo(AppScreen.CHARACTER_CONSISTENCY_HUB) },
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("video_pick_character_btn")
+                    ) {
+                        Text(
+                            text = if (selectedChar != null) "Change" else "Select",
+                            color = CyberCyan,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
@@ -371,11 +454,40 @@ fun AiVideoStudioScreen(
                 }
             }
 
+            if (!freeAiError.isNullOrBlank() && !isFreeAiGenerating) {
+                Surface(
+                    color = CrimsonRed.copy(alpha = 0.14f),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, CrimsonRed.copy(alpha = 0.6f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("free_ai_video_error_banner")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Default.ErrorOutline, contentDescription = "Real AI Error", tint = CrimsonRed)
+                        Text(
+                            text = "Real AI Video (ZeroGPU): ${freeAiError ?: ""}",
+                            color = TextPrimary,
+                            fontSize = 11.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = { viewModel.clearFreeAiVideoError() },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) { Text("OK", color = TextPrimary, fontSize = 10.sp) }
+                    }
+                }
+            }
+
             // 3. Playable Video Player & Preview Canvas
             Surface(
                 color = StudioCardBackground,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, if (activeVideoJob != null || isLocalRendering) NeonCyan else StudioCardBorder),
+                border = BorderStroke(1.dp, if (activeVideoJob != null || isLocalRendering || isFreeAiGenerating) NeonCyan else StudioCardBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
@@ -385,13 +497,30 @@ fun AiVideoStudioScreen(
                             .height(220.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (activeVideoJob != null || isLocalRendering) {
-                            val pct = activeVideoJob?.progressPercent ?: (localRenderProgress * 100).toInt()
-                            val msg = activeVideoJob?.providerName ?: localRenderStatus
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (activeVideoJob != null || isLocalRendering || isFreeAiGenerating) {
+                            val pct = when {
+                                isFreeAiGenerating -> (freeAiProgress * 100).toInt()
+                                activeVideoJob != null -> activeVideoJob.progressPercent
+                                else -> (localRenderProgress * 100).toInt()
+                            }
+                            val heading = if (isFreeAiGenerating) {
+                                "Generating Real AI Video (ZeroGPU)... ($pct%)"
+                            } else {
+                                "Rendering 24fps Video Stream... ($pct%)"
+                            }
+                            val msg = when {
+                                isFreeAiGenerating -> freeAiStatus
+                                activeVideoJob != null -> activeVideoJob.providerName
+                                else -> localRenderStatus
+                            }
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            ) {
                                 CircularProgressIndicator(color = NeonCyan)
                                 Text(
-                                    text = "Rendering 24fps Video Stream... ($pct%)",
+                                    text = heading,
                                     color = NeonCyan,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
@@ -401,8 +530,20 @@ fun AiVideoStudioScreen(
                                     OutlinedButton(
                                         onClick = { viewModel.cancelJob(activeVideoJob.jobId) },
                                         border = BorderStroke(1.dp, CrimsonRed),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = CrimsonRed)
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = CrimsonRed),
+                                        modifier = Modifier
+                                            .defaultMinSize(minHeight = 48.dp)
+                                            .testTag("video_cancel_job_btn")
                                     ) { Text("Cancel Job", fontSize = 11.sp) }
+                                } else if (isFreeAiGenerating) {
+                                    OutlinedButton(
+                                        onClick = { viewModel.cancelFreeAiVideoGeneration() },
+                                        border = BorderStroke(1.dp, CrimsonRed),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = CrimsonRed),
+                                        modifier = Modifier
+                                            .defaultMinSize(minHeight = 48.dp)
+                                            .testTag("video_cancel_zerogpu_btn")
+                                    ) { Text("Cancel AI Request", fontSize = 11.sp) }
                                 }
                             }
                         } else if (latestGeneratedVideoUri != null) {
@@ -420,7 +561,7 @@ fun AiVideoStudioScreen(
                         }
                     }
 
-                    if (latestGeneratedVideoUri != null && activeVideoJob == null && !isLocalRendering) {
+                    if (latestGeneratedVideoUri != null && activeVideoJob == null && !isLocalRendering && !isFreeAiGenerating) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -437,7 +578,9 @@ fun AiVideoStudioScreen(
                                         Toast.makeText(context, "Video clip path copied", Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("video_copy_uri_btn")
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp), tint = TextSecondary)
                                 Spacer(Modifier.width(4.dp))
@@ -457,7 +600,9 @@ fun AiVideoStudioScreen(
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = NeonEmerald),
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("video_save_timeline_btn")
                             ) {
                                 Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(14.dp), tint = StudioBackground)
                                 Spacer(Modifier.width(4.dp))
@@ -471,7 +616,9 @@ fun AiVideoStudioScreen(
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = CinemaGold),
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("video_download_mp4_btn")
                             ) {
                                 Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(14.dp), tint = StudioBackground)
                                 Spacer(Modifier.width(4.dp))
@@ -481,7 +628,9 @@ fun AiVideoStudioScreen(
                             OutlinedButton(
                                 onClick = { viewModel.openVoiceLipSyncControlRoom(initialTab = 4) },
                                 border = BorderStroke(1.dp, RoyalPurple),
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("video_to_lipsync_btn")
                             ) {
                                 Icon(Icons.Default.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(14.dp), tint = RoyalPurple)
                                 Spacer(Modifier.width(4.dp))
@@ -520,6 +669,7 @@ fun AiVideoStudioScreen(
                                     .clickable {
                                         firstFramePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                     }
+                                    .testTag("video_first_frame_picker")
                             ) {
                                 if (firstFrameUri != null) {
                                     Box {
@@ -534,8 +684,27 @@ fun AiVideoStudioScreen(
                                             color = NeonCyan,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.align(Alignment.TopStart).padding(4.dp)
+                                            modifier = Modifier
+                                                .align(Alignment.TopStart)
+                                                .background(StudioBackground.copy(alpha = 0.72f))
+                                                .padding(horizontal = 4.dp, vertical = 2.dp)
                                         )
+                                        IconButton(
+                                            onClick = { firstFrameUri = null },
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .testTag("video_first_frame_clear_btn")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = "Clear first frame",
+                                                tint = TextPrimary,
+                                                modifier = Modifier
+                                                    .background(StudioBackground.copy(alpha = 0.75f), CircleShape)
+                                                    .padding(2.dp)
+                                                    .size(16.dp)
+                                            )
+                                        }
                                     }
                                 } else {
                                     Column(
@@ -562,6 +731,7 @@ fun AiVideoStudioScreen(
                                     .clickable {
                                         lastFramePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                     }
+                                    .testTag("video_last_frame_picker")
                             ) {
                                 if (lastFrameUri != null) {
                                     Box {
@@ -576,8 +746,27 @@ fun AiVideoStudioScreen(
                                             color = CinemaGold,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.align(Alignment.TopStart).padding(4.dp)
+                                            modifier = Modifier
+                                                .align(Alignment.TopStart)
+                                                .background(StudioBackground.copy(alpha = 0.72f))
+                                                .padding(horizontal = 4.dp, vertical = 2.dp)
                                         )
+                                        IconButton(
+                                            onClick = { lastFrameUri = null },
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .testTag("video_last_frame_clear_btn")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = "Clear last frame",
+                                                tint = TextPrimary,
+                                                modifier = Modifier
+                                                    .background(StudioBackground.copy(alpha = 0.75f), CircleShape)
+                                                    .padding(2.dp)
+                                                    .size(16.dp)
+                                            )
+                                        }
                                     }
                                 } else {
                                     Column(
@@ -611,7 +800,8 @@ fun AiVideoStudioScreen(
                         onValueChange = { promptText = it },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(100.dp),
+                            .heightIn(min = 100.dp)
+                            .testTag("video_prompt_input"),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = CinemaGold,
                             unfocusedBorderColor = StudioCardBorder,
@@ -620,6 +810,32 @@ fun AiVideoStudioScreen(
                         ),
                         placeholder = { Text("Describe the action, character speed, environment interaction...", color = TextMuted) }
                     )
+
+                    Text("QUICK SCENE PRESETS", color = TextMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val quickPresets = listOf(
+                            "K-Drama Rain" to "Two strangers sharing an umbrella under warm Seoul café lanterns during gentle evening rain, shallow depth of field, soft emotional push-in, 24fps.",
+                            "Neo-Kashi Action" to "Cyberpunk hero sprinting across neon-drenched monsoon rooftops in Neo-Kashi, amber reflections, dynamic tracking shot, 24fps motion blur.",
+                            "Epic Sunrise" to "Ancient sandstone citadel emerging through golden Himalayan dawn mist, sweeping crane reveal, volumetric god rays, cinematic color grade.",
+                            "Vertical Reel 9:16" to "Close-up dramatic reveal of a detective turning toward rain-streaked glass at midnight, moody teal-and-amber lighting, vertical framing."
+                        )
+                        items(quickPresets) { (label, preset) ->
+                            FilterChip(
+                                selected = promptText == preset,
+                                onClick = {
+                                    promptText = preset
+                                    if (label.contains("9:16")) selectedAspectRatio = "9:16"
+                                },
+                                label = { Text(label, fontSize = 10.sp) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = CinemaGold,
+                                    selectedLabelColor = StudioBackground,
+                                    containerColor = StudioBackground,
+                                    labelColor = TextSecondary
+                                )
+                            )
+                        }
+                    }
 
                     Text("CAMERA MOVEMENT INSTRUCTION", color = TextMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -637,15 +853,21 @@ fun AiVideoStudioScreen(
                                 color = if (isSelected) NeonCyan.copy(alpha = 0.2f) else StudioBackground,
                                 shape = RoundedCornerShape(6.dp),
                                 border = BorderStroke(1.dp, if (isSelected) NeonCyan else StudioCardBorder),
-                                modifier = Modifier.clickable { selectedCameraMovement = move }
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clickable { selectedCameraMovement = move }
                             ) {
-                                Text(
-                                    text = move,
-                                    color = if (isSelected) NeonCyan else TextSecondary,
-                                    fontSize = 10.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
-                                )
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                                ) {
+                                    Text(
+                                        text = move,
+                                        color = if (isSelected) NeonCyan else TextSecondary,
+                                        fontSize = 10.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
                             }
                         }
                     }
@@ -691,7 +913,12 @@ fun AiVideoStudioScreen(
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("CLIP DURATION", color = TextMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         listOf(5, 10, 15).forEach { seconds ->
                             val isSelected = selectedDuration == seconds
                             FilterChip(
@@ -709,7 +936,12 @@ fun AiVideoStudioScreen(
                     }
 
                     Text("RESOLUTION & ASPECT RATIO", color = TextMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         listOf("1080p Cinema", "4K UHD Master").forEach { res ->
                             val isSelected = selectedResolution == res.substringBefore(" ")
                             FilterChip(
@@ -725,12 +957,13 @@ fun AiVideoStudioScreen(
                             )
                         }
 
-                        listOf("16:9", "9:16").forEach { ratio ->
+                        listOf("16:9", "9:16", "1:1").forEach { ratio ->
                             val isSelected = selectedAspectRatio == ratio
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { selectedAspectRatio = ratio },
                                 label = { Text(ratio, fontSize = 11.sp) },
+                                modifier = Modifier.testTag("video_aspect_${ratio.replace(":", "x")}"),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = NeonEmerald,
                                     selectedLabelColor = StudioBackground,
@@ -743,12 +976,61 @@ fun AiVideoStudioScreen(
                 }
             }
 
-            // 7. Primary Actions: Cloud Video Generation vs Local H.264 MediaCodec Render
+            // 7. Primary Actions: Real Free AI Video (ZeroGPU), Cloud Provider, and Offline Slate MP4
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = {
                         if (promptText.isBlank()) {
                             Toast.makeText(context, "Please enter a scene prompt", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        val fullPrompt = listOf(promptText, selectedCameraMovement, lightingAndAtmosphere)
+                            .filter { it.isNotBlank() }
+                            .joinToString(", ")
+                        viewModel.generateFreeLtxAiVideo(
+                            prompt = fullPrompt,
+                            aspectRatio = selectedAspectRatio,
+                            durationSeconds = selectedDuration.coerceIn(1, 5),
+                            sceneNumber = targetSceneNumber
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                        .testTag("generate_real_ai_video_free_btn"),
+                    colors = ButtonDefaults.buttonColors(containerColor = NeonEmerald),
+                    shape = RoundedCornerShape(10.dp),
+                    enabled = activeVideoJob == null && !isLocalRendering && !isFreeAiGenerating
+                ) {
+                    Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = StudioBackground)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (isFreeAiGenerating) {
+                            "GENERATING REAL AI VIDEO..."
+                        } else {
+                            "GENERATE REAL AI VIDEO (FREE • ZEROGPU)"
+                        },
+                        color = StudioBackground,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.5.sp
+                    )
+                }
+
+                Text(
+                    text = "LTX-Video ZeroGPU (₹0.00, no key): outputs real silent H.264 MP4 (1-5s). Errors are shown honestly without fake fallback.",
+                    color = TextMuted,
+                    fontSize = 10.sp
+                )
+
+                Button(
+                    onClick = {
+                        if (promptText.isBlank()) {
+                            Toast.makeText(context, "Please enter a scene prompt", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        if (selectedModeTab == 1 && firstFrameUri.isNullOrBlank()) {
+                            Toast.makeText(context, "Please select a First Frame image for Image-to-Video", Toast.LENGTH_SHORT).show()
                             return@Button
                         }
                         val jobId = viewModel.submitVideoJob(
@@ -774,7 +1056,7 @@ fun AiVideoStudioScreen(
                         .testTag("render_cloud_video_btn"),
                     colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
                     shape = RoundedCornerShape(10.dp),
-                    enabled = activeVideoJob == null && !isLocalRendering
+                    enabled = activeVideoJob == null && !isLocalRendering && !isFreeAiGenerating
                 ) {
                     Icon(Icons.Default.Videocam, contentDescription = null, tint = StudioBackground)
                     Spacer(Modifier.width(8.dp))
@@ -808,14 +1090,14 @@ fun AiVideoStudioScreen(
                         .testTag("render_local_mp4_btn"),
                     border = BorderStroke(1.dp, CinemaGold),
                     shape = RoundedCornerShape(10.dp),
-                    enabled = activeVideoJob == null && !isLocalRendering
+                    enabled = activeVideoJob == null && !isLocalRendering && !isFreeAiGenerating
                 ) {
                     Icon(Icons.Default.Memory, contentDescription = null, tint = CinemaGold)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "RENDER ON-DEVICE 24FPS H.264 MP4 (FREE)",
+                        text = "RENDER OFFLINE SLATE MP4 (NON-AI • FREE)",
                         color = CinemaGold,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
