@@ -1,0 +1,109 @@
+{
+  "mission": "MISSION_80",
+  "generatedAtUtc": "2026-12-26T02:42:30Z",
+  "actualCostInr": 0.0,
+  "zeroCostCapInr": 0.0,
+  "billingEnabled": false,
+  "liveVerifiedCount": 0,
+  "deviceExecutionStatus": {
+    "kvmAvailable": false,
+    "emulatorAvailable": false,
+    "physicalDeviceConnected": false,
+    "firebaseTestLabDispatched": false,
+    "honestReason": "Container has no KVM, emulator binary, connected ADB device, gcloud CLI, or GitHub credentials. Never fabricated."
+  },
+  "artifacts": {
+    "normalizedDir": "qa57-build",
+    "debugApk": {
+      "path": "qa57-build/app-debug.apk",
+      "sizeBytes": 57382711,
+      "sha256": "cb3b24adafeef1ba3a000d43f52bde45fa195349063fa19cbca805c76ed6394e",
+      "signingScheme": "APK Signature Scheme v2",
+      "signingCertSha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97"
+    },
+    "androidTestApk": {
+      "path": "qa57-build/app-debug-androidTest.apk",
+      "sizeBytes": 961478,
+      "sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+      "signingScheme": "APK Signature Scheme v2",
+      "signingCertSha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97"
+    },
+    "signingCertsMatch": true,
+    "metadataPath": "qa57-build/apk-metadata.json",
+    "hfZeroGpuBundleZip": {
+      "path": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+      "sizeBytes": 124895,
+      "sha256": "b4657896c3ec0f407ed5bde567442c747a106dd61181fc94e760fc23bad4d049",
+      "synced": true
+    }
+  },
+  "mediaIntegrity": {
+    "mission69EmbeddedAndAssetMp4": {
+      "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "embeddedPath": "assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "sizeBytes": 3107654,
+      "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+      "verifiedInsideDebugApk": true
+    },
+    "nextGenMasteredOdisha24sSha256": "001deedebb61bcde392e51d618367f0c7a07fb6e9159d6a36d6a7d167cb3d3d4",
+    "nextGenMasteredM69PreservationSha256": "6f798a9559ebcbca780f846665b265155ad1ff7c6045da2ba9ac692d0af880cf"
+  },
+  "staticSecurityAndPolicyChecks": {
+    "secretLeaksCount": 0,
+    "broadMediaPermissionsCount": 0,
+    "signInAnonymouslyCallCount": 0,
+    "signInAnonymouslyCommentMentions": 3,
+    "applicationId": "com.aistudio.bikashcinema.kmp",
+    "namespace": "com.example",
+    "instrumentationTestClass": "com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest",
+    "instrumentationMethods": [
+      "test01_mp4AssetExistsAndMatchesExactSizeAndSha256",
+      "test02_exoPlayerFullPlaybackAudioControlsSeekAndCompletion",
+      "test03_mediaStoreGalleryExportReopenAndIndependentPlayback"
+    ]
+  },
+  "testResults": {
+    "pythonTier2UnitTests": {
+      "command": "PYTHONPATH=tier2-cloud-worker python3 -m unittest discover -s tier2-cloud-worker/tests -v",
+      "total": 54,
+      "passed": 54,
+      "failed": 0,
+      "errors": 0,
+      "durationSec": 27.842,
+      "newRegressionTest": "test_18_fastapi_request_models_defined_at_module_scope"
+    },
+    "pythonPreflights": {
+      "buildHfZeroGpuBundleExitCode": 0,
+      "startupCheckExitCode": 0,
+      "tier311SetupPreflightExitCode": 0,
+      "bundleZipSynced": true
+    },
+    "androidPhase57Job2Suites": {
+      "gradleCommand": "./gradlew :app:testDebugUnitTest --no-configuration-cache [Phase 57 Job 2 selectors] --max-workers=2",
+      "exitCode": 0,
+      "suiteCount": 29,
+      "total": 180,
+      "passed": 180,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "durationText": "2m 16s"
+    },
+    "cinemaEngineBenchmarks": {
+      "gradleTask": ":app:benchmarkCinemaEngine",
+      "exitCode": 0,
+      "reportPath": "app/build/reports/benchmarks/cinema-engine-benchmark.json",
+      "generatedAtUtc": "2026-12-26T02:39:20.324442761Z",
+      "totalBenchmarks": 9,
+      "passedBenchmarks": 9,
+      "totalMeasuredDurationMs": 869.106,
+      "slowestBenchmark": "controller_fifo_queue_batch_processing",
+      "fastestBenchmark": "controller_dashboard_and_health_snapshot"
+    },
+    "androidBuild": {
+      "gradleTasks": [":app:assembleDebug", ":app:assembleDebugAndroidTest"],
+      "exitCode": 0,
+      "durationText": "4m 41s"
+    }
+  }
+}

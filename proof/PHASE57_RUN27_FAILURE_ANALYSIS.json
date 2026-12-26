@@ -1,0 +1,108 @@
+{
+  "workflow": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+  "target_run": "#27",
+  "commit": "7c6425b",
+  "generated_at_utc": "2026-12-25T17:48:00Z",
+  "remote_run_27_logs_accessible": false,
+  "remote_log_blocker": "No .git repository, GITHUB_TOKEN, GH_TOKEN, or gh CLI in this container; exact Run #27 remote stack traces cannot be downloaded directly and are not fabricated.",
+  "ZERO_COST_CAP_INR": 0.0,
+  "ACTUAL_COST": "₹0.00",
+  "LIVE_VERIFIED": 0,
+  "mission_69_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "jobs": [
+    {
+      "job_name": "Build APK & Static Security / Play-Policy Scan",
+      "ROOT_CAUSE": "Commit 7c6425b predated Mission 71/75 fixes (artifact directory mismatch between multi-path upload and flat download; missing Job 1 cert-match metadata). Remote Run #27 logs inaccessible from container.",
+      "FILES_CHANGED": [
+        ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+        "qa57-build/apk-metadata.json"
+      ],
+      "REPAIR": "Staged app-debug.apk, app-debug-androidTest.apk, and apk-metadata.json in flat qa57-build/; added V2 apksigner cert-match check (awk '/SHA-256 digest:/ {print $NF; exit}'); preserved static secret/Play-Policy/anonymous-auth guards and Mission 69 MP4 SHA-256 gate.",
+      "TEST_RESULT": "PASS locally (0 hardcoded secrets, 0 broad storage perms, 0 active signInAnonymously calls; both APKs verified via aapt2 + apksigner + sha256sum; MP4 SHA-256 exact match).",
+      "ARTIFACT_SHA256": {
+        "app_debug_apk": "32aa844d08919ae57f7d0744a2b41853a3df81f41e24afcb7d3c1a214aab1d01",
+        "app_debug_androidTest_apk": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+        "shared_v2_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+        "embedded_mission69_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+      },
+      "ACTUAL_COST": "₹0.00",
+      "LIVE_DEVICE_EVIDENCE": "NONE (build/static check only; LIVE_VERIFIED = 0).",
+      "REMAINING_BLOCKERS": [
+        "Push local workflow repairs to GitHub main and re-run Phase 57 to verify remote Run."
+      ]
+    },
+    {
+      "job_name": "Android Unit, Robolectric & Regression Tests",
+      "ROOT_CAUSE": "No local Gradle/unit failure reproduced; remote Run #27 logs inaccessible from container.",
+      "FILES_CHANGED": [],
+      "REPAIR": "No code weakened or skipped; verified all 7 exact Phase 57 Job 2 --tests selectors locally with Gradle 9.3.1 / JDK 21.",
+      "TEST_RESULT": "PASS locally (29 suites, 180/180 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESSFUL in 2m 9s).",
+      "ARTIFACT_SHA256": "N/A (JUnit XML test results in app/build/test-results/testDebugUnitTest/)",
+      "ACTUAL_COST": "₹0.00",
+      "LIVE_DEVICE_EVIDENCE": "NONE (headless JVM/Robolectric does NOT count as real Android device verification; LIVE_VERIFIED = 0).",
+      "REMAINING_BLOCKERS": [
+        "Re-run on GitHub main after pushing repairs to capture remote Run logs."
+      ]
+    },
+    {
+      "job_name": "Python Cloud GPU Worker Tests & Preflight",
+      "ROOT_CAUSE": "No local Python test or preflight failure reproduced; remote Run #27 logs inaccessible from container.",
+      "FILES_CHANGED": [],
+      "REPAIR": "Verified full unittest discover (including Resource Router, OTT streaming, Mission 69, Supreme AI CEO runner, Tier-2 worker, Tier 3.1.1/3.2.5) plus startup_check.py and tier311_setup_preflight.py.",
+      "TEST_RESULT": "PASS locally (53/53 tests OK in 28.151s, EXIT_CODE=0, Python 3.11.2).",
+      "ARTIFACT_SHA256": {
+        "hf_zerogpu_bundle_zip": "e6eabb3c9f13917dfacd7458cc0d1afe54e4d6047a56b56f1dd34a4fffa61750"
+      },
+      "ACTUAL_COST": "₹0.00",
+      "LIVE_DEVICE_EVIDENCE": "NONE (Python host check only; LIVE_VERIFIED = 0).",
+      "REMAINING_BLOCKERS": [
+        "Verify pip install -r tier2-cloud-worker/requirements.txt cleanly on remote GitHub runner (note: local container tests passed using stdlib only)."
+      ]
+    },
+    {
+      "job_name": "Dependency Security Audit",
+      "ROOT_CAUSE": "Two confirmed issues: (1) Workflow had continue-on-error: true hiding genuine failures/CVEs; (2) Mission 73 confirmed missing local NVD database cache and unset NVD_API_KEY cause NoDataException when offline or rate-limited without cache; earlier parallel lock error required --no-parallel (already added).",
+      "FILES_CHANGED": [
+        ".github/workflows/phase57-supreme-cloud-android-lab.yml"
+      ],
+      "REPAIR": "Removed continue-on-error: true from Run OWASP Dependency Audit step so scan failures and CVSS >= 7.0 CVEs are NEVER masked as green; preserved --no-configuration-cache --no-parallel, ~/.gradle/dependency-check-data cache, and secret-only NVD_API_KEY.",
+      "TEST_RESULT": "BLOCKED locally (NoDataException: Autoupdate is disabled and database does not exist; NVD_API_KEY unset). Do NOT report as PASS.",
+      "ARTIFACT_SHA256": "MISSING_REPORT (blocked pending NVD DB download / NVD_API_KEY secret in CI)",
+      "ACTUAL_COST": "₹0.00",
+      "LIVE_DEVICE_EVIDENCE": "N/A",
+      "REMAINING_BLOCKERS": [
+        "Configure optional GitHub Secret NVD_API_KEY for reliable NVD feed sync.",
+        "Allow remote GitHub Actions runner to populate ~/.gradle/dependency-check-data cache."
+      ]
+    },
+    {
+      "job_name": "CinemaEngine Performance Benchmarks",
+      "ROOT_CAUSE": "No local benchmark failure reproduced; remote Run #27 logs inaccessible from container.",
+      "FILES_CHANGED": [],
+      "REPAIR": "Executed exact :app:benchmarkCinemaEngine Gradle task locally with zero test modifications.",
+      "TEST_RESULT": "PASS locally (9/9 benchmarks PASSED, BUILD SUCCESSFUL in 7s, cinema-engine-benchmark.json generated).",
+      "ARTIFACT_SHA256": "N/A (app/build/reports/benchmarks/cinema-engine-benchmark.json generated)",
+      "ACTUAL_COST": "₹0.00",
+      "LIVE_DEVICE_EVIDENCE": "NONE (headless JVM benchmark only; LIVE_VERIFIED = 0).",
+      "REMAINING_BLOCKERS": [
+        "Re-run on GitHub main after pushing repairs to confirm remote runner execution."
+      ]
+    }
+  ],
+  "firebase_test_lab_and_mission69_runtime": {
+    "status": "OWNER_SETUP_REQUIRED",
+    "instrumentation_test_target": "com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest",
+    "billing_enabled_false_hard_stop_preserved": true,
+    "real_device_playback_audio_seek_export_reopen": "NOT_RUN (no connected device, no /dev/kvm, no gcloud/WIF auth in container)",
+    "live_verified": 0
+  },
+  "preservation": {
+    "modules_1_to_69_preserved": true,
+    "room_database_version": 40,
+    "database_reset": false,
+    "application_id": "com.aistudio.bikashcinema.kmp",
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "paabxstreem_and_miss_u_too_x_isolation": "PRESERVED",
+    "genuine_mission69_mp4_preserved": true
+  }
+}

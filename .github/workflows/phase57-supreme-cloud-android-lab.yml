@@ -17,7 +17,7 @@ on:
       run_firebase_test_lab_free_tier:
         description: "Dispatch Firebase Test Lab Spark free-tier physical device test (5 physical/day quota, requires WIF/SA secret; ₹0.00 cap)"
         required: false
-        default: "false"
+        default: false
         type: boolean
       ftl_test_mode:
         description: "Firebase Test Lab test type (instrumentation uses 1/5 daily quota; both uses 2/5)"
@@ -31,7 +31,7 @@ on:
       confirm_spark_zero_cost_quota:
         description: "Owner confirms Firebase project is on Spark ₹0.00 free quota with no paid billing overage enabled"
         required: false
-        default: "false"
+        default: false
         type: boolean
       ftl_device_model:
         description: "Optional Firebase Test Lab physical device model ID (leave blank to auto-select available Google physical model)"
@@ -46,7 +46,7 @@ on:
       build_release_apk_if_signed:
         description: "Attempt Release APK build only if Owner signing keystore secrets are configured"
         required: false
-        default: "false"
+        default: false
         type: boolean
 
 permissions:
@@ -134,16 +134,35 @@ jobs:
       - name: Assemble Debug & Instrumentation APKs, Verify Signature & Mission 69 MP4 SHA-256
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.builder.sdkDownload=true --max-workers=2 --stacktrace
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.builder.sdkDownload=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --no-configuration-cache --max-workers=2 --stacktrace
           mkdir -p qa57-build
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          TEST_APK="app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+          APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
+          TEST_APK_SRC="app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+          APK="qa57-build/app-debug.apk"
+          TEST_APK="qa57-build/app-debug-androidTest.apk"
+          test -f "$APK_SRC"
+          test -f "$TEST_APK_SRC"
+          cp "$APK_SRC" "$APK"
+          cp "$TEST_APK_SRC" "$TEST_APK"
+          test -f "$APK"
+          test -f "$TEST_APK"
           SIZE=$(stat -c%s "$APK")
           SHA=$(sha256sum "$APK" | awk '{print $1}')
           TEST_SHA=$(sha256sum "$TEST_APK" | awk '{print $1}')
           APKSIGNER=$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          APP_CERT=""
+          TEST_CERT=""
+          CERTS_MATCH="false"
           if [ -n "$APKSIGNER" ]; then
             "$APKSIGNER" verify --verbose "$APK" > qa57-build/apksigner-verify.txt
+            "$APKSIGNER" verify --verbose "$TEST_APK" > qa57-build/apksigner-verify-test.txt
+            APP_CERT=$("$APKSIGNER" verify --print-certs "$APK" | awk '/SHA-256 digest:/ {print $NF; exit}')
+            TEST_CERT=$("$APKSIGNER" verify --print-certs "$TEST_APK" | awk '/SHA-256 digest:/ {print $NF; exit}')
+            if [ -z "$APP_CERT" ] || [ -z "$TEST_CERT" ] || [ "$APP_CERT" != "$TEST_CERT" ]; then
+              echo "::error::APK signing certificate mismatch (app=${APP_CERT:-NONE} test=${TEST_CERT:-NONE})!"
+              exit 1
+            fi
+            CERTS_MATCH="true"
           fi
           EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
           EMBEDDED_MP4_SHA=$(unzip -p "$APK" assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 | sha256sum | awk '{print $1}')
@@ -155,17 +174,22 @@ jobs:
           {
             "applicationId": "com.aistudio.bikashcinema.kmp",
             "debugApkStatus": "PASS",
+            "normalizedArtifactDir": "qa57-build",
             "apkPath": "$APK",
             "apkSizeBytes": $SIZE,
             "apkSha256": "$SHA",
             "androidTestApkPath": "$TEST_APK",
             "androidTestApkSha256": "$TEST_SHA",
+            "signingCertSha256": "$APP_CERT",
+            "androidTestSigningCertSha256": "$TEST_CERT",
+            "signingCertsMatch": $CERTS_MATCH,
             "embeddedMission69Mp4Sha256": "$EMBEDDED_MP4_SHA",
             "embeddedMission69Mp4Verified": true,
             "gitSha": "${GITHUB_SHA}",
             "actualCostInr": 0.0
           }
           EOF
+          ls -lh qa57-build/
 
       - name: Build Signed Release APK (Only When Owner Signing Configured)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_release_apk_if_signed == true }}
@@ -178,13 +202,11 @@ jobs:
             ./gradlew :app:assembleRelease --max-workers=2 --stacktrace
           fi
 
-      - name: Upload Phase 57 Debug APK Artifact
+      - name: Upload Phase 57 Normalized APK Artifact Bundle
         uses: actions/upload-artifact@v4
         with:
           name: bikash-ai-studio-phase57-debug-apk
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            qa57-build/apk-metadata.json
+          path: qa57-build/
           if-no-files-found: error
           retention-days: 30
 
@@ -192,7 +214,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bikash-ai-studio-phase57-android-test-apk
-          path: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          path: qa57-build/app-debug-androidTest.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -238,6 +260,8 @@ jobs:
         run: |
           ./gradlew :app:testDebugUnitTest \
             -Pandroid.builder.sdkDownload=true \
+            -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            --no-configuration-cache \
             --tests "com.example.tier3.*" \
             --tests "com.example.qa57.*" \
             --tests "com.example.qa55.*" \
@@ -310,10 +334,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node 20 & JDK 21
+      - name: Set up Node 20
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+
+      - name: Set up JDK 21 (Temurin) for Firestore Emulator
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
 
       - name: Install Rules Test Dependencies & Firebase CLI
         run: |
@@ -346,7 +376,7 @@ jobs:
       - name: Cache OWASP NVD Database
         uses: actions/cache@v4
         with:
-          path: ~/.gradle/caches/dependency-check-data
+          path: ~/.gradle/dependency-check-data
           key: ${{ runner.os }}-owasp-nvd-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
             ${{ runner.os }}-owasp-nvd-
@@ -357,10 +387,9 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Run OWASP Dependency Audit (Free Quota)
-        continue-on-error: true
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: ./gradlew auditTestDependencies -Pandroid.builder.sdkDownload=true --no-configuration-cache --stacktrace
+        run: ./gradlew auditTestDependencies -Pandroid.builder.sdkDownload=true --no-configuration-cache --no-parallel --stacktrace
 
   # ---------------------------------------------------------------------------
   # JOB 5B: Performance Benchmarks (CinemaEngine Throughput & Latency Gate)
@@ -392,11 +421,19 @@ jobs:
         with:
           gradle-version: "9.3.1"
 
+      - name: Restore or Provision CI Debug Keystore
+        run: |
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 --decode debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Run CinemaEngine Performance Benchmarks
         run: |
           set -euo pipefail
           mkdir -p qa57-perf
-          ./gradlew :app:benchmarkCinemaEngine -Pandroid.builder.sdkDownload=true --max-workers=2 --console=plain | tee qa57-perf/benchmark-output.txt
+          ./gradlew :app:benchmarkCinemaEngine -Pandroid.builder.sdkDownload=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --no-configuration-cache --max-workers=2 --console=plain | tee qa57-perf/benchmark-output.txt
 
       - name: Upload Performance Benchmark Artifact
         if: always()
@@ -495,6 +532,27 @@ jobs:
           name: bikash-ai-studio-phase57-debug-apk
           path: apk-artifact
 
+      - name: Verify Normalized APK Artifact Files, SHA-256 & Mission 69 MP4
+        run: |
+          set -euo pipefail
+          ls -lh apk-artifact/
+          test -f apk-artifact/app-debug.apk
+          test -f apk-artifact/app-debug-androidTest.apk
+          test -f apk-artifact/apk-metadata.json
+          ACTUAL_APK_SHA=$(sha256sum apk-artifact/app-debug.apk | awk '{print $1}')
+          META_APK_SHA=$(jq -r '.apkSha256' apk-artifact/apk-metadata.json)
+          if [ "$ACTUAL_APK_SHA" != "$META_APK_SHA" ]; then
+            echo "::error::Emulator job APK SHA-256 mismatch (got=$ACTUAL_APK_SHA expected=$META_APK_SHA)."
+            exit 1
+          fi
+          EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+          EMBEDDED_MP4_SHA=$(unzip -p apk-artifact/app-debug.apk assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 | sha256sum | awk '{print $1}')
+          if [ "$EMBEDDED_MP4_SHA" != "$EXPECTED_MP4_SHA" ]; then
+            echo "::error::Emulator job APK missing or mismatched Mission 69 MP4 ($EMBEDDED_MP4_SHA)."
+            exit 1
+          fi
+          echo "PASS: Emulator job verified flat artifact paths, APK SHA-256, and Mission 69 MP4."
+
       - name: Probe KVM Hardware Virtualization (Honest Blocker Detection)
         id: kvm
         run: |
@@ -509,7 +567,11 @@ jobs:
             fi
           fi
           echo "available=$KVM_OK" >> "$GITHUB_OUTPUT"
-          echo "{\"profile\":\"${{ matrix.label }}\",\"api\":${{ matrix.api_level }},\"ramMb\":${{ matrix.ram_mb }},\"kvmAvailable\":$KVM_OK,\"status\":\"$([ "$KVM_OK" = "true" ] && echo PASS || echo BLOCKED)\"}" > "$OUT/kvm-status.json"
+          echo "{\"profile\":\"${{ matrix.label }}\",\"api\":${{ matrix.api_level }},\"ramMb\":${{ matrix.ram_mb }},\"kvmAvailable\":$KVM_OK,\"status\":\"$([ "$KVM_OK" = "true" ] && echo READY || echo BLOCKED)\"}" > "$OUT/kvm-status.json"
+          if [ "$KVM_OK" != "true" ]; then
+            echo "::warning::BLOCKED — /dev/kvm unavailable on runner for ${{ matrix.label }} (API ${{ matrix.api_level }}). Emulator test NOT executed and NOT reported as passed."
+            echo "- \`${{ matrix.label }}\` (API ${{ matrix.api_level }}): **BLOCKED** (no \`/dev/kvm\` — emulator NOT run)" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Install APK, Launch, Capture Screenshots, MediaCodec & MediaStore Evidence
         if: ${{ steps.kvm.outputs.available == 'true' }}
@@ -625,7 +687,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p qa57-ftl
+          ls -lh apk-artifact/ test-apk-artifact/
           test -f apk-artifact/app-debug.apk
+          test -f apk-artifact/app-debug-androidTest.apk
           test -f apk-artifact/apk-metadata.json
           test -f test-apk-artifact/app-debug-androidTest.apk
           MODE="${{ inputs.ftl_test_mode || 'instrumentation' }}"
@@ -633,6 +697,7 @@ jobs:
             test -f robo_scripts/mission69_cloud_acceptance_robo_script.json
           fi
           ACTUAL_APK_SHA=$(sha256sum apk-artifact/app-debug.apk | awk '{print $1}')
+          BUNDLE_TEST_SHA=$(sha256sum apk-artifact/app-debug-androidTest.apk | awk '{print $1}')
           ACTUAL_TEST_SHA=$(sha256sum test-apk-artifact/app-debug-androidTest.apk | awk '{print $1}')
           META_APK_SHA=$(jq -r '.apkSha256' apk-artifact/apk-metadata.json)
           META_TEST_SHA=$(jq -r '.androidTestApkSha256' apk-artifact/apk-metadata.json)
@@ -640,8 +705,8 @@ jobs:
             echo "::error::Refusing FTL dispatch: app-debug.apk SHA-256 mismatch (got=$ACTUAL_APK_SHA expected=$META_APK_SHA)."
             exit 1
           fi
-          if [ "$ACTUAL_TEST_SHA" != "$META_TEST_SHA" ]; then
-            echo "::error::Refusing FTL dispatch: app-debug-androidTest.apk SHA-256 mismatch (got=$ACTUAL_TEST_SHA expected=$META_TEST_SHA)."
+          if [ "$ACTUAL_TEST_SHA" != "$META_TEST_SHA" ] || [ "$BUNDLE_TEST_SHA" != "$META_TEST_SHA" ]; then
+            echo "::error::Refusing FTL dispatch: app-debug-androidTest.apk SHA-256 mismatch (artifact=$ACTUAL_TEST_SHA bundle=$BUNDLE_TEST_SHA expected=$META_TEST_SHA)."
             exit 1
           fi
           EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
@@ -656,10 +721,18 @@ jobs:
             TEST_CERT=$("$APKSIGNER" verify --print-certs test-apk-artifact/app-debug-androidTest.apk | grep "SHA-256 digest:" | head -n 1 | awk '{print $NF}')
             echo "appCertSha256=$APP_CERT" > qa57-ftl/cert-match.txt
             echo "testCertSha256=$TEST_CERT" >> qa57-ftl/cert-match.txt
+            echo "certMatchStatus=$([ -n "$APP_CERT" ] && [ "$APP_CERT" = "$TEST_CERT" ] && echo PASS || echo FAILED)" >> qa57-ftl/cert-match.txt
             if [ -z "$APP_CERT" ] || [ "$APP_CERT" != "$TEST_CERT" ]; then
               echo "::error::Refusing FTL dispatch: app and androidTest APK signing cert mismatch (app=$APP_CERT test=$TEST_CERT)."
               exit 1
             fi
+          else
+            echo "certMatchStatus=APKSIGNER_UNAVAILABLE" > qa57-ftl/cert-match.txt
+            META_CERT=$(jq -r '.signingCertSha256 // ""' apk-artifact/apk-metadata.json)
+            META_TEST_CERT=$(jq -r '.androidTestSigningCertSha256 // ""' apk-artifact/apk-metadata.json)
+            echo "metadataAppCertSha256=$META_CERT" >> qa57-ftl/cert-match.txt
+            echo "metadataTestCertSha256=$META_TEST_CERT" >> qa57-ftl/cert-match.txt
+            echo "::warning::apksigner unavailable on Job 7 runner; recorded Job 1 metadata cert match status."
           fi
           echo "$ACTUAL_APK_SHA  apk-artifact/app-debug.apk" > qa57-ftl/apk-sha256.txt
           echo "$ACTUAL_TEST_SHA  test-apk-artifact/app-debug-androidTest.apk" > qa57-ftl/android-test-apk-sha256.txt

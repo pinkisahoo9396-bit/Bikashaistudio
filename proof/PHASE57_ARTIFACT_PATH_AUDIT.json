@@ -1,0 +1,84 @@
+{
+  "audit": "PHASE 57 ARTIFACT PATH AUDIT & REPAIR",
+  "generated_at": "2026-12-25T16:52:30Z",
+  "workflow_file": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "live_verified_count": 0,
+  "root_cause_fixed": {
+    "bug": "actions/upload-artifact@v4 preserves lowest common ancestor directory across multiple paths (app/build/outputs/apk/debug/app-debug.apk + qa57-build/apk-metadata.json -> repo root), so downstream downloads into apk-artifact/ landed at apk-artifact/app/build/outputs/apk/debug/app-debug.apk and apk-artifact/qa57-build/apk-metadata.json instead of flat apk-artifact/app-debug.apk and apk-artifact/apk-metadata.json.",
+    "fix": "Staged app-debug.apk, app-debug-androidTest.apk, and apk-metadata.json inside one flat normalized directory (qa57-build/), uploaded path: qa57-build/ as bikash-ai-studio-phase57-debug-apk and path: qa57-build/app-debug-androidTest.apk as bikash-ai-studio-phase57-android-test-apk, and added explicit file-existence + SHA-256 + Mission 69 MP4 verification steps in both Emulator (Job 6) and Firebase Test Lab (Job 7) jobs."
+  },
+  "normalized_paths": {
+    "upload_staging_dir": "qa57-build/",
+    "staged_files": [
+      "qa57-build/app-debug.apk",
+      "qa57-build/app-debug-androidTest.apk",
+      "qa57-build/apk-metadata.json"
+    ],
+    "downloaded_in_job6_emulator": [
+      "apk-artifact/app-debug.apk",
+      "apk-artifact/app-debug-androidTest.apk",
+      "apk-artifact/apk-metadata.json"
+    ],
+    "downloaded_in_job7_ftl": [
+      "apk-artifact/app-debug.apk",
+      "apk-artifact/app-debug-androidTest.apk",
+      "apk-artifact/apk-metadata.json",
+      "test-apk-artifact/app-debug-androidTest.apk"
+    ]
+  },
+  "local_verified_artifacts": {
+    "app_debug_apk": {
+      "path": "qa57-build/app-debug.apk",
+      "bytes": 60910951,
+      "sha256": "32aa844d08919ae57f7d0744a2b41853a3df81f41e24afcb7d3c1a214aab1d01",
+      "v2_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97"
+    },
+    "android_test_apk": {
+      "path": "qa57-build/app-debug-androidTest.apk",
+      "bytes": 961478,
+      "sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+      "v2_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+      "cert_matches_app_apk": true
+    },
+    "mission69_mp4": {
+      "bytes": 3107654,
+      "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+      "embedded_in_app_apk_match": true
+    }
+  },
+  "source_code_component_validation": {
+    "application_id": "com.aistudio.bikashcinema.kmp",
+    "namespace": "com.example",
+    "launchable_activity_verified_by_aapt2": "com.example.MainActivity",
+    "am_start_component": "com.aistudio.bikashcinema.kmp/com.example.MainActivity",
+    "phase57_auto_run_extra": "com.aistudio.bikashcinema.PHASE57_AUTO_RUN",
+    "ci_evidence_file": "qa57_ci_evidence.json",
+    "instrumentation_class": "com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest",
+    "instrumentation_target_package": "com.aistudio.bikashcinema.kmp",
+    "instrumentation_runner": "androidx.test.runner.AndroidJUnitRunner",
+    "all_components_match_source": true
+  },
+  "security_and_cost_guards": {
+    "kvm_probe_verified": true,
+    "emulator_evidence_collection_verified": true,
+    "wif_oidc_id_token_write_enabled": true,
+    "billing_enabled_false_hard_stop_preserved": true,
+    "zero_cost_cap_preserved": true
+  },
+  "workflow_execution_status": {
+    "github_actions_triggered_from_container": false,
+    "status": "BLOCKED",
+    "reason": "Container lacks .git repository, GITHUB_TOKEN/GH_TOKEN, and gh CLI. Owner must push/sync updated .github/workflows/phase57-supreme-cloud-android-lab.yml to GitHub and trigger workflow run."
+  },
+  "preservation": {
+    "modules_1_to_69": "PRESERVED",
+    "room_database_v40": "PRESERVED_UNMODIFIED",
+    "application_id": "com.aistudio.bikashcinema.kmp",
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "mission69_mp4": "PRESERVED"
+  }
+}

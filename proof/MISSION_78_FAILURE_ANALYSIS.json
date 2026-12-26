@@ -1,0 +1,90 @@
+{
+  "mission": "MISSION_78",
+  "title": "Zero-Cost Resource Rotation and Mission 69 Failure Recovery",
+  "generated_at_utc": "2026-12-25T17:48:00Z",
+  "workflow_file": ".github/workflows/zero-cost-resource-rotation-mission69.yml",
+  "failed_run": "#9",
+  "commit": "7c6425b",
+  "exact_failed_step": "Run Zero-Cost Resource Router & Tier-2 Unit Tests",
+  "live_verified": 0,
+  "mission_69_genuine_ai_film_accepted": false,
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "phase1_investigation": {
+    "remote_github_logs_accessible": false,
+    "remote_log_blocker": "No .git repository, GITHUB_TOKEN, GH_TOKEN, or gh CLI available in this container; exact Run #9 remote traceback cannot be retrieved directly and is not fabricated.",
+    "python_version": "Python 3.11.2",
+    "fastapi_uvicorn_pydantic_installed_locally": false,
+    "ffmpeg_ffprobe_available_locally": true,
+    "primary_confirmed_bug_on_commit_7c6425b": "Invalid GitHub Actions tags actions/checkout@v7, actions/setup-python@v7, and actions/upload-artifact@v7 caused immediate workflow setup failure before executing tests.",
+    "resource_router_audit": {
+      "file": "tier2-cloud-worker/deploy/zero_cost_resource_router.py",
+      "defects_found": 0,
+      "unavailable_gpu_falsely_reported_success": false,
+      "fallback_chain": "hf_spaces_zerogpu -> kaggle_notebooks_gpu -> google_colab_free_gpu -> local_ffmpeg_media3_room (LOCAL_CPU_OPEN_SOURCE_FALLBACK, ₹0.00)",
+      "strict_apk_gate_exit_code": 0
+    }
+  },
+  "phase2_repairs_verified": [
+    "Invalid @v7 tags repaired to actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4 (Mission 72, verified intact).",
+    "Multi-path upload bug repaired by staging app-debug.apk, app-debug-androidTest.apk, and ZERO_COST_RESOURCE_LEDGER.json into flat verified-artifacts/ with existence guards (Mission 74).",
+    "V2 signing certificate match check added using awk '/SHA-256 digest:/ {print $NF; exit}' (Mission 74).",
+    "Added set -euo pipefail, python3 --version, and honest ffmpeg availability logging to Python test step (Mission 74)."
+  ],
+  "phase3_testing": {
+    "full_tier2_unittest_discover": {
+      "command": "PYTHONPATH=tier2-cloud-worker python3 -m unittest discover -s tier2-cloud-worker/tests -v",
+      "tests": 53,
+      "passed": 53,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 28.151,
+      "exit_code": 0
+    },
+    "resource_router_cli_strict_gate": {
+      "exit_code": 0,
+      "apk_mp4_gate_passed": true,
+      "test_apk_verified": true,
+      "signature_v2_verified": true,
+      "ftl_dispatch_allowed": false,
+      "actual_cost_inr": 0.0
+    },
+    "apk_sha256": "32aa844d08919ae57f7d0744a2b41853a3df81f41e24afcb7d3c1a214aab1d01",
+    "android_test_apk_sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+    "shared_signing_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+    "mission69_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "security_static_audit": "PASS (0 hardcoded secrets, 0 broad storage perms, 0 active signInAnonymously calls)",
+    "owasp_dependency_check": "BLOCKED (no cached local NVD database and NVD_API_KEY unset)"
+  },
+  "phase4_firebase_status": {
+    "status": "OWNER_SETUP_REQUIRED",
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "billing_enabled_false_hard_stop_preserved": true,
+    "wif_oidc_preferred": true,
+    "instrumentation_test": "Mission69GenuineFilmInstrumentedTest",
+    "executed_on_real_device": false
+  },
+  "phase5_node24_workflow_maintenance": {
+    "status": "REVIEWED_NO_BLIND_UPGRADES",
+    "current_verified_tags": [
+      "actions/checkout@v4",
+      "actions/setup-python@v5",
+      "actions/setup-java@v5",
+      "gradle/actions/setup-gradle@v4",
+      "actions/upload-artifact@v4",
+      "actions/download-artifact@v4",
+      "google-github-actions/auth@v2",
+      "google-github-actions/setup-gcloud@v2"
+    ],
+    "note": "Did not bump to unverified future Node 24 action major tags to avoid repeating the @v7 outage; upgrade only after live GitHub runner compatibility verification."
+  },
+  "preservation": {
+    "modules_1_to_69_preserved": true,
+    "room_database_version": 40,
+    "application_id": "com.aistudio.bikashcinema.kmp",
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "mission69_mp4_preserved": true,
+    "zero_cost_cap_inr": 0.0
+  }
+}

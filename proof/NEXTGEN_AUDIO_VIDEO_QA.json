@@ -1,0 +1,817 @@
+{
+  "project": "BIKASH AI STUDIO \u2013 ADYA SUPREME CINEMA ENGINE",
+  "engine": "NextGen Audio-Video Quality and Synchronization Engine",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "firebase_project": "gen-lang-client-0423243904",
+  "zero_cost_cap_inr": 0.0,
+  "billing_enabled": false,
+  "room_database_version": 40,
+  "room_schema_modified": false,
+  "modules_1_to_69_preserved": true,
+  "live_verified_count": 0,
+  "honest_status": "AUTOMATED_VERIFIED_LIVE_DEVICE_PENDING",
+  "preservation_checks": {
+    "mission69_original_path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "mission69_original_size_bytes": 3107654,
+    "mission69_original_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "mission69_original_unmodified": true,
+    "mission70_original_path": "proof/mission70_film/adya_dawn_over_odisha_m70_ai_film.mp4",
+    "mission70_original_size_bytes": 4639663,
+    "mission70_original_sha256": "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54",
+    "mission70_original_unmodified": true
+  },
+  "mastered_outputs": {
+    "adya_odisha_film_24s_priority": {
+      "source_file": "proof/mission70_film/adya_dawn_over_odisha_m70_ai_film.mp4",
+      "mastered_file": "proof/films/adya_odisha_film_nextgen_mastered.mp4",
+      "mastered_size_bytes": 7151841,
+      "mastered_sha256": "001deedebb61bcde392e51d618367f0c7a07fb6e9159d6a36d6a7d167cb3d3d4",
+      "before": {
+        "file": "proof/mission70_film/adya_dawn_over_odisha_m70_ai_film.mp4",
+        "size_bytes": 4639663,
+        "sha256": "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54",
+        "container_duration_s": 24.0,
+        "video": {
+          "codec": "h264",
+          "profile": "High",
+          "level": 31,
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "sar": "129:128",
+          "dar": "43:24",
+          "fps": "24/1",
+          "avg_fps": "24/1",
+          "frames": 576,
+          "start_time_s": 0.0,
+          "duration_s": 24.0,
+          "bit_rate_bps": 1377046,
+          "color_space": null,
+          "color_primaries": null,
+          "color_transfer": null,
+          "color_range": null,
+          "packets": {
+            "count": 576,
+            "min_pts_s": 0.0,
+            "max_pts_s": 23.958333,
+            "dts_non_monotonic": 0,
+            "min_gap_s": 0.041666,
+            "max_gap_s": 0.041667,
+            "gap_anomalies_count": 0,
+            "sample_anomalies_s": []
+          }
+        },
+        "audio": {
+          "codec": "aac",
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "frames": 1126,
+          "start_time_s": 0.0,
+          "duration_s": 24.0,
+          "bit_rate_bps": 162971,
+          "language": "und",
+          "integrated_lufs": -12.3,
+          "true_peak_dbtp": -1.12,
+          "lra_lu": 1.7,
+          "peak_level_db": -1.12,
+          "rms_level_db": -14.73,
+          "flat_factor": 0.0,
+          "silence_gaps_over_400ms": [],
+          "packets": {
+            "count": 1126,
+            "min_pts_s": -0.021333,
+            "max_pts_s": 23.978667,
+            "dts_non_monotonic": 0,
+            "min_gap_s": 0.021333,
+            "max_gap_s": 0.021334,
+            "gap_anomalies_count": 0,
+            "sample_anomalies_s": []
+          }
+        },
+        "subtitles": {
+          "track_count": 1,
+          "codec": "mov_text",
+          "language": "hin",
+          "cue_count": 4
+        },
+        "sync_metrics": {
+          "stream_start_offset_ms": 0.0,
+          "stream_duration_diff_ms": 0.0,
+          "windows": {
+            "beginning": {
+              "window_s": [
+                0.0,
+                2.0
+              ],
+              "video_first_s": 0.0,
+              "audio_first_s": 0.0,
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 67.33
+            },
+            "middle": {
+              "window_s": [
+                11.0,
+                13.0
+              ],
+              "video_first_s": 10.9583,
+              "audio_first_s": 10.9867,
+              "start_delta_ms": 28.33,
+              "end_delta_ms": 158.67
+            },
+            "end": {
+              "window_s": [
+                22.0,
+                24.0
+              ],
+              "video_first_s": 21.9583,
+              "audio_first_s": 21.9947,
+              "start_delta_ms": 36.33,
+              "end_delta_ms": 20.33
+            }
+          }
+        },
+        "mp4_boxes": [
+          "ftyp",
+          "moov",
+          "free",
+          "mdat"
+        ],
+        "faststart_moov_before_mdat": true,
+        "full_decode_errors": ""
+      },
+      "after": {
+        "file": "proof/films/adya_odisha_film_nextgen_mastered.mp4",
+        "size_bytes": 7151841,
+        "sha256": "001deedebb61bcde392e51d618367f0c7a07fb6e9159d6a36d6a7d167cb3d3d4",
+        "container_duration_s": 24.0,
+        "video": {
+          "codec": "h264",
+          "profile": "High",
+          "level": 31,
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "sar": "1:1",
+          "dar": "16:9",
+          "fps": "24/1",
+          "avg_fps": "24/1",
+          "frames": 576,
+          "start_time_s": 0.0,
+          "duration_s": 24.0,
+          "bit_rate_bps": 2181031,
+          "color_space": "bt709",
+          "color_primaries": "bt709",
+          "color_transfer": "bt709",
+          "color_range": "tv",
+          "packets": {
+            "count": 576,
+            "min_pts_s": 0.0,
+            "max_pts_s": 23.958333,
+            "dts_non_monotonic": 0,
+            "min_gap_s": 0.041666,
+            "max_gap_s": 0.041667,
+            "gap_anomalies_count": 0,
+            "sample_anomalies_s": []
+          }
+        },
+        "audio": {
+          "codec": "aac",
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "frames": 1126,
+          "start_time_s": 0.0,
+          "duration_s": 24.0,
+          "bit_rate_bps": 196352,
+          "language": "hin",
+          "integrated_lufs": -16.0,
+          "true_peak_dbtp": -4.38,
+          "lra_lu": 1.4,
+          "peak_level_db": -4.38,
+          "rms_level_db": -18.5,
+          "flat_factor": 0.0,
+          "silence_gaps_over_400ms": [],
+          "packets": {
+            "count": 1126,
+            "min_pts_s": -0.021333,
+            "max_pts_s": 23.978667,
+            "dts_non_monotonic": 0,
+            "min_gap_s": 0.021333,
+            "max_gap_s": 0.021334,
+            "gap_anomalies_count": 0,
+            "sample_anomalies_s": []
+          }
+        },
+        "subtitles": {
+          "track_count": 1,
+          "codec": "mov_text",
+          "language": "hin",
+          "cue_count": 4
+        },
+        "sync_metrics": {
+          "stream_start_offset_ms": 0.0,
+          "stream_duration_diff_ms": 0.0,
+          "windows": {
+            "beginning": {
+              "window_s": [
+                0.0,
+                2.0
+              ],
+              "video_first_s": 0.0,
+              "audio_first_s": 0.0,
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 25.67
+            },
+            "middle": {
+              "window_s": [
+                11.0,
+                13.0
+              ],
+              "video_first_s": 10.9583,
+              "audio_first_s": 10.9867,
+              "start_delta_ms": 28.33,
+              "end_delta_ms": 158.67
+            },
+            "end": {
+              "window_s": [
+                22.0,
+                24.0
+              ],
+              "video_first_s": 22.0,
+              "audio_first_s": 21.9947,
+              "start_delta_ms": -5.33,
+              "end_delta_ms": 20.33
+            }
+          }
+        },
+        "mp4_boxes": [
+          "ftyp",
+          "moov",
+          "free",
+          "mdat"
+        ],
+        "faststart_moov_before_mdat": true,
+        "full_decode_errors": ""
+      },
+      "continuous_drift_before": {
+        "video_frames": 576,
+        "audio_frames": 1125,
+        "video_first_s": 0.0,
+        "audio_first_s": 0.0,
+        "video_last_s": 23.95833,
+        "audio_last_s": 23.97867,
+        "max_abs_offset_ms": 9.67,
+        "within_one_video_frame_41_7ms": true,
+        "anchors": [
+          {
+            "target_s": 0.0,
+            "video_pts_s": 0.0,
+            "audio_pts_s": 0.0,
+            "av_offset_ms": 0.0
+          },
+          {
+            "target_s": 2.0,
+            "video_pts_s": 2.0,
+            "audio_pts_s": 2.0053,
+            "av_offset_ms": 5.33
+          },
+          {
+            "target_s": 5.99,
+            "video_pts_s": 6.0,
+            "audio_pts_s": 5.9947,
+            "av_offset_ms": -5.33
+          },
+          {
+            "target_s": 11.98,
+            "video_pts_s": 11.9583,
+            "audio_pts_s": 11.968,
+            "av_offset_ms": 9.67
+          },
+          {
+            "target_s": 17.97,
+            "video_pts_s": 17.9583,
+            "audio_pts_s": 17.9627,
+            "av_offset_ms": 4.33
+          },
+          {
+            "target_s": 21.96,
+            "video_pts_s": 21.9583,
+            "audio_pts_s": 21.952,
+            "av_offset_ms": -6.33
+          },
+          {
+            "target_s": 23.96,
+            "video_pts_s": 23.9583,
+            "audio_pts_s": 23.9573,
+            "av_offset_ms": -1.0
+          }
+        ]
+      },
+      "continuous_drift_after": {
+        "video_frames": 576,
+        "audio_frames": 1125,
+        "video_first_s": 0.0,
+        "audio_first_s": 0.0,
+        "video_last_s": 23.95833,
+        "audio_last_s": 23.97867,
+        "max_abs_offset_ms": 9.67,
+        "within_one_video_frame_41_7ms": true,
+        "anchors": [
+          {
+            "target_s": 0.0,
+            "video_pts_s": 0.0,
+            "audio_pts_s": 0.0,
+            "av_offset_ms": 0.0
+          },
+          {
+            "target_s": 2.0,
+            "video_pts_s": 2.0,
+            "audio_pts_s": 2.0053,
+            "av_offset_ms": 5.33
+          },
+          {
+            "target_s": 5.99,
+            "video_pts_s": 6.0,
+            "audio_pts_s": 5.9947,
+            "av_offset_ms": -5.33
+          },
+          {
+            "target_s": 11.98,
+            "video_pts_s": 11.9583,
+            "audio_pts_s": 11.968,
+            "av_offset_ms": 9.67
+          },
+          {
+            "target_s": 17.97,
+            "video_pts_s": 17.9583,
+            "audio_pts_s": 17.9627,
+            "av_offset_ms": 4.33
+          },
+          {
+            "target_s": 21.96,
+            "video_pts_s": 21.9583,
+            "audio_pts_s": 21.952,
+            "av_offset_ms": -6.33
+          },
+          {
+            "target_s": 23.96,
+            "video_pts_s": 23.9583,
+            "audio_pts_s": 23.9573,
+            "av_offset_ms": -1.0
+          }
+        ]
+      },
+      "defects_fixed": [
+        "Loudness normalized from -12.30 LUFS (too hot) to -16.00 LUFS (EBU R128 broadcast/streaming target)",
+        "True peak lowered from -1.12 dBTP to -4.38 dBTP (clean headroom, zero clipping)",
+        "Non-square video SAR 129:128 (DAR 43:24) normalized to square SAR 1:1 (DAR 16:9)",
+        "Missing BT.709 color metadata tagged (bt709 colorspace/primaries/transfer, tv range)",
+        "Voice clarity EQ + gentle FFT denoise + highpass 80 Hz + soft dynamic compression applied",
+        "Smooth raised-cosine fade-in (80ms) and fade-out (300ms) applied",
+        "Audio bitrate upgraded from 162,971 bps to 196,352 bps (48 kHz stereo AAC-LC, language=hin)",
+        "Exact 24.000s CFR video/audio alignment, moov faststart verified, 4/4 bilingual mov_text cues preserved, 0 decode errors"
+      ]
+    },
+    "adya_first_dawn_m69_derived_master": {
+      "source_file": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "mastered_file": "proof/films/adya_first_dawn_m69_nextgen_mastered.mp4",
+      "mastered_size_bytes": 5932253,
+      "mastered_sha256": "6f798a9559ebcbca780f846665b265155ad1ff7c6045da2ba9ac692d0af880cf",
+      "original_asset_preserved_untouched": true,
+      "before": {
+        "file": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+        "size_bytes": 3107654,
+        "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+        "container_duration_s": 24.522,
+        "video": {
+          "codec": "h264",
+          "profile": "High",
+          "level": 31,
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "sar": null,
+          "dar": null,
+          "fps": "24/1",
+          "avg_fps": "24/1",
+          "frames": 588,
+          "start_time_s": 0.02002,
+          "duration_s": 24.5,
+          "bit_rate_bps": 934523,
+          "color_space": null,
+          "color_primaries": null,
+          "color_transfer": null,
+          "color_range": null,
+          "packets": {
+            "count": 588,
+            "min_pts_s": 0.02002,
+            "max_pts_s": 24.478353,
+            "dts_non_monotonic": 0,
+            "min_gap_s": 0.041666,
+            "max_gap_s": 0.041667,
+            "gap_anomalies_count": 0,
+            "sample_anomalies_s": []
+          }
+        },
+        "audio": {
+          "codec": "aac",
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "frames": 1156,
+          "start_time_s": 0.0,
+          "duration_s": 24.521333,
+          "bit_rate_bps": 73608,
+          "language": "und",
+          "integrated_lufs": -19.08,
+          "true_peak_dbtp": -3.44,
+          "lra_lu": 6.3,
+          "peak_level_db": -3.44,
+          "rms_level_db": -24.25,
+          "flat_factor": 0.0,
+          "silence_gaps_over_400ms": [
+            {
+              "start_s": 3.042,
+              "end_s": 6.147
+            },
+            {
+              "start_s": 10.041,
+              "end_s": 12.272
+            },
+            {
+              "start_s": 15.288,
+              "end_s": 18.413
+            },
+            {
+              "start_s": 22.81,
+              "end_s": 24.54
+            }
+          ],
+          "packets": {
+            "count": 1156,
+            "min_pts_s": 0.0,
+            "max_pts_s": 24.519,
+            "dts_non_monotonic": 0,
+            "min_gap_s": 2.1e-05,
+            "max_gap_s": 0.021334,
+            "gap_anomalies_count": 6,
+            "sample_anomalies_s": [
+              2.1e-05,
+              0.002312,
+              2.1e-05,
+              0.002312,
+              2.1e-05
+            ]
+          }
+        },
+        "subtitles": {
+          "track_count": 1,
+          "codec": "mov_text",
+          "language": "und",
+          "cue_count": 4
+        },
+        "sync_metrics": {
+          "stream_start_offset_ms": -20.02,
+          "stream_duration_diff_ms": 21.33,
+          "windows": {
+            "beginning": {
+              "window_s": [
+                0.0,
+                2.0
+              ],
+              "video_first_s": 0.02,
+              "audio_first_s": 0.0,
+              "start_delta_ms": -20.02,
+              "end_delta_ms": 130.65
+            },
+            "middle": {
+              "window_s": [
+                11.26,
+                13.26
+              ],
+              "video_first_s": 11.2284,
+              "audio_first_s": 11.245,
+              "start_delta_ms": 16.65,
+              "end_delta_ms": 149.31
+            },
+            "end": {
+              "window_s": [
+                22.52,
+                24.52
+              ],
+              "video_first_s": 22.4784,
+              "audio_first_s": 22.5137,
+              "start_delta_ms": 35.31,
+              "end_delta_ms": 40.65
+            }
+          }
+        },
+        "mp4_boxes": [
+          "ftyp",
+          "moov",
+          "free",
+          "mdat"
+        ],
+        "faststart_moov_before_mdat": true,
+        "full_decode_errors": ""
+      },
+      "after": {
+        "file": "proof/films/adya_first_dawn_m69_nextgen_mastered.mp4",
+        "size_bytes": 5932253,
+        "sha256": "6f798a9559ebcbca780f846665b265155ad1ff7c6045da2ba9ac692d0af880cf",
+        "container_duration_s": 24.5,
+        "video": {
+          "codec": "h264",
+          "profile": "High",
+          "level": 31,
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "sar": "1:1",
+          "dar": "16:9",
+          "fps": "24/1",
+          "avg_fps": "24/1",
+          "frames": 588,
+          "start_time_s": 0.0,
+          "duration_s": 24.5,
+          "bit_rate_bps": 1812535,
+          "color_space": "bt709",
+          "color_primaries": "bt709",
+          "color_transfer": "bt709",
+          "color_range": "tv",
+          "packets": {
+            "count": 588,
+            "min_pts_s": 0.0,
+            "max_pts_s": 24.458333,
+            "dts_non_monotonic": 0,
+            "min_gap_s": 0.041666,
+            "max_gap_s": 0.041667,
+            "gap_anomalies_count": 0,
+            "sample_anomalies_s": []
+          }
+        },
+        "audio": {
+          "codec": "aac",
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "frames": 1150,
+          "start_time_s": 0.0,
+          "duration_s": 24.5,
+          "bit_rate_bps": 117983,
+          "language": "hin",
+          "integrated_lufs": -16.04,
+          "true_peak_dbtp": -1.51,
+          "lra_lu": 5.7,
+          "peak_level_db": -1.51,
+          "rms_level_db": -21.4,
+          "flat_factor": 0.0,
+          "silence_gaps_over_400ms": [
+            {
+              "start_s": 3.048,
+              "end_s": 6.192
+            },
+            {
+              "start_s": 10.087,
+              "end_s": 12.357
+            },
+            {
+              "start_s": 15.376,
+              "end_s": 18.499
+            },
+            {
+              "start_s": 22.836,
+              "end_s": 24.512
+            }
+          ],
+          "packets": {
+            "count": 1150,
+            "min_pts_s": -0.021333,
+            "max_pts_s": 24.490667,
+            "dts_non_monotonic": 0,
+            "min_gap_s": 0.021333,
+            "max_gap_s": 0.021334,
+            "gap_anomalies_count": 0,
+            "sample_anomalies_s": []
+          }
+        },
+        "subtitles": {
+          "track_count": 1,
+          "codec": "mov_text",
+          "language": "hin",
+          "cue_count": 4
+        },
+        "sync_metrics": {
+          "stream_start_offset_ms": 0.0,
+          "stream_duration_diff_ms": 0.0,
+          "windows": {
+            "beginning": {
+              "window_s": [
+                0.0,
+                2.0
+              ],
+              "video_first_s": 0.0,
+              "audio_first_s": 0.0,
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 25.67
+            },
+            "middle": {
+              "window_s": [
+                11.25,
+                13.25
+              ],
+              "video_first_s": 11.2083,
+              "audio_first_s": 11.2427,
+              "start_delta_ms": 34.33,
+              "end_delta_ms": 81.33
+            },
+            "end": {
+              "window_s": [
+                22.5,
+                24.5
+              ],
+              "video_first_s": 22.4583,
+              "audio_first_s": 22.4853,
+              "start_delta_ms": 27.0,
+              "end_delta_ms": 32.33
+            }
+          }
+        },
+        "mp4_boxes": [
+          "ftyp",
+          "moov",
+          "free",
+          "mdat"
+        ],
+        "faststart_moov_before_mdat": true,
+        "full_decode_errors": ""
+      },
+      "continuous_drift_before": {
+        "video_frames": 588,
+        "audio_frames": 1156,
+        "video_first_s": 0.02002,
+        "audio_first_s": 0.0,
+        "video_last_s": 24.47835,
+        "audio_last_s": 24.519,
+        "max_abs_offset_ms": 7.35,
+        "within_one_video_frame_41_7ms": true,
+        "anchors": [
+          {
+            "target_s": 0.0,
+            "video_pts_s": 0.02,
+            "audio_pts_s": 0.0213,
+            "av_offset_ms": 1.31
+          },
+          {
+            "target_s": 2.0,
+            "video_pts_s": 2.02,
+            "audio_pts_s": 2.0267,
+            "av_offset_ms": 6.65
+          },
+          {
+            "target_s": 6.12,
+            "video_pts_s": 6.1034,
+            "audio_pts_s": 6.1013,
+            "av_offset_ms": -2.02
+          },
+          {
+            "target_s": 12.24,
+            "video_pts_s": 12.2284,
+            "audio_pts_s": 12.2263,
+            "av_offset_ms": -2.02
+          },
+          {
+            "target_s": 18.36,
+            "video_pts_s": 18.3534,
+            "audio_pts_s": 18.3513,
+            "av_offset_ms": -2.02
+          },
+          {
+            "target_s": 22.48,
+            "video_pts_s": 22.4784,
+            "audio_pts_s": 22.471,
+            "av_offset_ms": -7.35
+          },
+          {
+            "target_s": 24.48,
+            "video_pts_s": 24.4784,
+            "audio_pts_s": 24.4763,
+            "av_offset_ms": -2.02
+          }
+        ]
+      },
+      "continuous_drift_after": {
+        "video_frames": 588,
+        "audio_frames": 1149,
+        "video_first_s": 0.0,
+        "audio_first_s": 0.0,
+        "video_last_s": 24.45833,
+        "audio_last_s": 24.49067,
+        "max_abs_offset_ms": 10.33,
+        "within_one_video_frame_41_7ms": true,
+        "anchors": [
+          {
+            "target_s": 0.0,
+            "video_pts_s": 0.0,
+            "audio_pts_s": 0.0,
+            "av_offset_ms": 0.0
+          },
+          {
+            "target_s": 2.0,
+            "video_pts_s": 2.0,
+            "audio_pts_s": 2.0053,
+            "av_offset_ms": 5.33
+          },
+          {
+            "target_s": 6.11,
+            "video_pts_s": 6.125,
+            "audio_pts_s": 6.1227,
+            "av_offset_ms": -2.33
+          },
+          {
+            "target_s": 12.23,
+            "video_pts_s": 12.2083,
+            "audio_pts_s": 12.2027,
+            "av_offset_ms": -5.67
+          },
+          {
+            "target_s": 18.34,
+            "video_pts_s": 18.3333,
+            "audio_pts_s": 18.3253,
+            "av_offset_ms": -8.0
+          },
+          {
+            "target_s": 22.46,
+            "video_pts_s": 22.4583,
+            "audio_pts_s": 22.464,
+            "av_offset_ms": 5.67
+          },
+          {
+            "target_s": 24.46,
+            "video_pts_s": 24.4583,
+            "audio_pts_s": 24.448,
+            "av_offset_ms": -10.33
+          }
+        ]
+      },
+      "defects_fixed": [
+        "Video start offset +20.02 ms corrected to 0.00 ms",
+        "Audio/video duration tail mismatch +21.33 ms corrected to 0.00 ms (24.500s == 24.500s)",
+        "Eliminated all 6 audio micro-packet splice anomalies (0.000021s / 0.002312s discontinuities at 6.144s, 12.269s, 18.394s)",
+        "Loudness normalized from -19.08 LUFS (quiet) to -16.04 LUFS (TP -1.51 dBTP, zero clipping)",
+        "Missing SAR/DAR and BT.709 color metadata normalized to 1:1 / 16:9 / bt709",
+        "Audio bitrate upgraded from 73,608 bps to 117,983 bps (48 kHz stereo AAC-LC, language=hin)",
+        "4/4 bilingual mov_text subtitle cues preserved, moov faststart verified, 0 decode errors"
+      ]
+    }
+  },
+  "ai_lip_sync": {
+    "supported_languages": [
+      "Hindi (hin)",
+      "English (eng)",
+      "Odia (ori)",
+      "Bengali",
+      "Tamil",
+      "Telugu",
+      "Marathi",
+      "Gujarati",
+      "Kannada",
+      "Malayalam",
+      "Punjabi",
+      "Other"
+    ],
+    "status": "CONFIGURATION_REQUIRED",
+    "neural_sync_executed": false,
+    "fake_success_prevented": true,
+    "reason": "No configured MuseTalk/Wav2Lip remote worker or free GPU available in this container (ZERO_COST_CAP = \u20b90.00)."
+  },
+  "android_integration": {
+    "kotlin_module": ":core-engines (com.example.media.nextgen)",
+    "files_created": [
+      "core-engines/src/main/java/com/example/media/nextgen/NextGenAvModels.kt",
+      "core-engines/src/main/java/com/example/media/nextgen/NextGenAvSyncAndMasteringEngine.kt",
+      "core-engines/src/main/java/com/example/media/nextgen/NextGenHardwareResourceOptimizer.kt",
+      "core-engines/src/main/java/com/example/media/nextgen/NextGenAvMedia3Bridge.kt",
+      "app/src/test/java/com/example/media/nextgen/NextGenAvSyncAndMasteringEngineTest.kt"
+    ],
+    "ui_cards_updated": [
+      "app/src/main/java/com/example/ui/screens/ceo79/Mission70FilmAcceptanceSection.kt",
+      "app/src/main/java/com/example/ui/screens/Mission69GenuineFilmPlayerCard.kt"
+    ],
+    "media3_exoplayer_integrated": true,
+    "scoped_mediastore_integrated": true,
+    "compile_applet_status": "BUILD_SUCCESSFUL",
+    "robolectric_tests": {
+      "total": 23,
+      "passed": 23,
+      "failed": 0,
+      "suites": [
+        "NextGenAvSyncAndMasteringEngineTest (10/10 PASSED)",
+        "Mission70FilmAcceptanceTest (3/3 PASSED)",
+        "Mission69VideoPlaybackAndGalleryExportTest (10/10 PASSED)"
+      ]
+    }
+  },
+  "blocked_or_pending_live_checks": [
+    "Real Android device ExoPlayer playback, pause/resume, and seek verification (no emulator/ADB device in container)",
+    "Real Android device Scoped MediaStore Gallery export & independent Gallery reopen confirmation",
+    "Neural AI lip-sync inference for Hindi/English/Odia (requires configured MuseTalk worker + free GPU)"
+  ]
+}

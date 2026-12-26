@@ -21,6 +21,31 @@ from tier2_worker.ott_streaming import (
 )
 from tier2_worker.queue_manager import FirestoreJobBridge, Tier2JobQueueManager
 
+try:  # Expose request models at module scope so `from __future__ import annotations` resolves cleanly in FastAPI/Pydantic v2
+    from pydantic import BaseModel, Field  # type: ignore
+
+    class GenerationRequest(BaseModel):
+        project_id: str = Field(default="default_project")
+        user_id: str = Field(default="owner")
+        model_id: str
+        payload: Dict[str, Any] = Field(default_factory=dict)
+        estimated_cost_inr: float = Field(default=0.0, ge=0.0)
+        execute_now: bool = Field(default=True)
+
+    class OttPackageRequest(BaseModel):
+        content_id: str
+        source_mp4_path: Optional[str] = None
+        job_id: Optional[str] = None
+
+    class OttTokenRequest(BaseModel):
+        content_id: str
+        user_id: str = Field(default="owner")
+        ttl_seconds: int = Field(default=3600, ge=60, le=86400)
+
+    _PYDANTIC_MODELS_AVAILABLE = True
+except ImportError:  # pragma: no cover - allows stdlib-only unittest runs without pydantic
+    _PYDANTIC_MODELS_AVAILABLE = False
+
 
 class Tier2WorkerService:
     """Framework-agnostic service facade powering FastAPI routes and unit tests."""
@@ -162,7 +187,8 @@ def create_app(service: Optional[Tier2WorkerService] = None):
     """Builds the FastAPI application when FastAPI is installed in the deployment environment."""
     from fastapi import Depends, FastAPI, Header, HTTPException, Query  # type: ignore
     from fastapi.responses import FileResponse  # type: ignore
-    from pydantic import BaseModel, Field  # type: ignore
+    if not _PYDANTIC_MODELS_AVAILABLE:  # pragma: no cover
+        raise ImportError("pydantic is required for FastAPI ASGI routes.")
 
     worker = service or Tier2WorkerService()
     app = FastAPI(
@@ -176,14 +202,6 @@ def create_app(service: Optional[Tier2WorkerService] = None):
         if not decision.authenticated:
             raise HTTPException(status_code=401, detail=decision.reason)
         return decision.subject or "authorized_client"
-
-    class GenerationRequest(BaseModel):
-        project_id: str = Field(default="default_project")
-        user_id: str = Field(default="owner")
-        model_id: str
-        payload: Dict[str, Any] = Field(default_factory=dict)
-        estimated_cost_inr: float = Field(default=0.0, ge=0.0)
-        execute_now: bool = Field(default=True)
 
     @app.get("/health")
     def health(probe_gpu: bool = False) -> Dict[str, Any]:
@@ -277,16 +295,6 @@ def create_app(service: Optional[Tier2WorkerService] = None):
     @app.post("/v1/generate/lipsync")
     def generate_lipsync(req: GenerationRequest, _: str = Depends(require_bearer)) -> Dict[str, Any]:
         return _handle_generate(Tier2TaskType.LIP_SYNC, req)
-
-    class OttPackageRequest(BaseModel):
-        content_id: str
-        source_mp4_path: Optional[str] = None
-        job_id: Optional[str] = None
-
-    class OttTokenRequest(BaseModel):
-        content_id: str
-        user_id: str = Field(default="owner")
-        ttl_seconds: int = Field(default=3600, ge=60, le=86400)
 
     @app.post("/v1/ott/package-hls")
     def ott_package_hls(req: OttPackageRequest, _: str = Depends(require_bearer)) -> Dict[str, Any]:

@@ -1,0 +1,19 @@
+{
+  "mission": "MISSION_77",
+  "workflow": ".github/workflows/phase55-supreme-mayavi-qa-ecosystem.yml",
+  "generated_at_utc": "2026-12-25T17:44:00Z",
+  "live_verified_devices": 0,
+  "kvm_available_in_container": false,
+  "profiles": [
+    {"device_label": "small-phone", "api_level": 29, "avd_profile": "pixel", "wm_size": "720x1280", "wm_density": 320, "status": "BLOCKED", "reason": "/dev/kvm unavailable in container"},
+    {"device_label": "standard-phone", "api_level": 33, "avd_profile": "pixel_6", "wm_size": "1080x2400", "wm_density": 420, "status": "BLOCKED", "reason": "/dev/kvm unavailable in container"},
+    {"device_label": "large-phone", "api_level": 34, "avd_profile": "pixel_7_pro", "wm_size": "1440x2880", "wm_density": 480, "status": "BLOCKED", "reason": "/dev/kvm unavailable in container"},
+    {"device_label": "tablet-portrait", "api_level": 33, "avd_profile": "pixel_tablet", "wm_size": "1600x2560", "wm_density": 320, "status": "BLOCKED", "reason": "/dev/kvm unavailable in container"},
+    {"device_label": "tablet-landscape", "api_level": 34, "avd_profile": "pixel_tablet", "wm_size": "2560x1600", "wm_density": 320, "status": "BLOCKED", "reason": "/dev/kvm unavailable in container"},
+    {"device_label": "split-screen-tablet", "api_level": 34, "avd_profile": "pixel_tablet", "wm_size": "2560x1600", "wm_density": 320, "split_screen": true, "status": "BLOCKED", "reason": "/dev/kvm unavailable in container"},
+    {"device_label": "low-res-android", "api_level": 29, "avd_profile": "pixel", "wm_size": "480x800", "wm_density": 160, "status": "BLOCKED", "reason": "/dev/kvm unavailable in container"},
+    {"device_label": "high-res-android", "api_level": 34, "avd_profile": "pixel_7_pro", "wm_size": "1440x3120", "wm_density": 560, "status": "BLOCKED", "reason": "/dev/kvm unavailable in container"},
+    {"device_label": "headless-jvm-robolectric", "environment_type": "JVM_ROBOLECTRIC", "status": "PASS", "tests_passed": 33, "note": "Phase55/56.1/Mayavi/ProviderControlCenter suites (plus 38 overlap suites in Mission 76). Not counted as real Android LIVE_VERIFIED."},
+    {"device_label": "firebase-test-lab-physical", "environment_type": "PHYSICAL_ANDROID_DEVICE_FTL_SPARK", "test_mode_default": "instrumentation (Mission69GenuineFilmInstrumentedTest)", "robo_optional_separate_mode": true, "status": "OWNER_SETUP_REQUIRED", "reason": "Requires push to main, WIF secrets (GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT), and Spark billingEnabled == False confirmation."}
+  ]
+}

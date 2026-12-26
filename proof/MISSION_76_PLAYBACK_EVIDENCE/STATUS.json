@@ -1,0 +1,20 @@
+{
+  "mission": "MISSION_76",
+  "category": "PLAYBACK_EVIDENCE",
+  "status": "NOT_RUN",
+  "blocker": "No physical Android device or KVM-accelerated Android Emulator available in this container.",
+  "live_verified": 0,
+  "real_exoplayer_screenshots": [],
+  "real_device_logcat": null,
+  "source_mp4_verified_via_ffprobe": {
+    "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "size_bytes": 3107654,
+    "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "video": "h264 1280x720",
+    "audio": "aac 48000Hz stereo",
+    "subtitle": "mov_text",
+    "duration_seconds": 24.522
+  },
+  "required_real_test": "com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest#test02_exoPlayerFullPlaybackAudioControlsSeekAndCompletion",
+  "note": "No simulated screenshots, frames, or logcat files were fabricated."
+}

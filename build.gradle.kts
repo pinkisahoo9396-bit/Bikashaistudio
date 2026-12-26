@@ -34,6 +34,13 @@ dependencyCheck {
     .map { it.equals("true", ignoreCase = true) }
     .orElse(true)
     .get()
+  data {
+    directory.set(
+      providers.gradleProperty("owaspDataDir")
+        .orElse(File(gradle.gradleUserHomeDir, "dependency-check-data").absolutePath)
+        .get()
+    )
+  }
   nvd {
     apiKey = System.getenv("NVD_API_KEY")
       ?: providers.gradleProperty("nvdApiKey").orNull
@@ -41,6 +48,14 @@ dependencyCheck {
     delay = providers.gradleProperty("owaspNvdDelayMs")
       .map { it.toInt() }
       .orElse(if (System.getenv("NVD_API_KEY").isNullOrBlank()) 8000 else 1500)
+      .get()
+    maxRetryCount = providers.gradleProperty("owaspNvdMaxRetryCount")
+      .map { it.toInt() }
+      .orElse(10)
+      .get()
+    validForHours = providers.gradleProperty("owaspNvdValidForHours")
+      .map { it.toInt() }
+      .orElse(24)
       .get()
   }
   analyzers {

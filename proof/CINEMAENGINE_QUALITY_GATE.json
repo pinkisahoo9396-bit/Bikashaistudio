@@ -1,0 +1,157 @@
+{
+  "report": "BIKASH AI STUDIO - CINEMAENGINE QUALITY GATE",
+  "generated_at": "2026-12-25T16:23:00Z",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "live_verified_count": 0,
+  "mission_69_complete": false,
+  "android_live_verified_note": "JVM, Robolectric, JaCoCo, PITest, and benchmark results do NOT count as Android device LIVE_VERIFIED.",
+  "preservation": {
+    "modules_1_to_69": "PRESERVED",
+    "room_database_v40": "PRESERVED_UNMODIFIED",
+    "firebase_project_ref": "gen-lang-client-0423243904",
+    "mission69_mp4_source_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "mission69_mp4_bytes": 3107654,
+    "mission69_mp4_embedded_sha256_match": true,
+    "mission70_mp4_embedded": true
+  },
+  "phase_a_baseline": {
+    "git_status": "NOT_A_GIT_REPO (.git absent in container)",
+    "baseline_app_apk_bytes": 60892172,
+    "baseline_app_apk_sha256": "2cbad79572da33883a0958a1d476c29491ace9d337b5da94a5d5d9d9cdb9",
+    "baseline_android_test_apk_bytes": 961478,
+    "baseline_android_test_apk_sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+    "benchmark_baseline_exists": true,
+    "benchmark_baseline_path": "docs/benchmarks/cinema-engine-benchmark-baseline.json",
+    "parallel_execution_verified_in_gradle": {
+      "task": ":app:testCinemaEngine (app/build.gradle.kts:297-345)",
+      "max_parallel_forks_formula": "if (availableCores <= 1) 1 else (availableCores / 2).coerceIn(2, 4)",
+      "expected_forks_on_4_core_host": 2,
+      "includes_cinema_engine_hilt_di_and_contracts": true,
+      "included_test_class_count": 18,
+      "key_included_suites": [
+        "com.example.engines.HiltEngineInjectionTest",
+        "com.example.engines.EngineContractsTest",
+        "com.example.engines.CinematicEngineRegistryConcurrencyStressTest",
+        "com.example.engines.ProjectFactoryEnginesTest",
+        "com.example.ProjectFactoryEngineContractTest",
+        "com.example.FiveEnginesCompletionTest"
+      ]
+    }
+  },
+  "tasks": {
+    ":app:testCinemaEngine": {
+      "status": "PASS",
+      "suites": 18,
+      "tests": 131,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "duration_note": "Part of 56s Phase B run (with jacocoCinemaEngineReport & generateCoverageBadge)"
+    },
+    ":app:jacocoCinemaEngineReport": {
+      "status": "PASS",
+      "line_coverage": { "covered": 1858, "total": 2225, "percent": 83.51 },
+      "branch_coverage": { "covered": 582, "total": 959, "percent": 60.69 },
+      "instruction_coverage": { "covered": 9165, "total": 11932, "percent": 76.81 },
+      "complexity_coverage": { "covered": 607, "total": 1105, "percent": 54.93 },
+      "method_coverage": { "covered": 433, "total": 678, "percent": 63.86 },
+      "class_coverage": { "covered": 75, "total": 91, "percent": 82.42 }
+    },
+    ":app:generateCoverageBadge": {
+      "status": "PASS",
+      "output_path": "docs/badges/cinema-engine-coverage.svg",
+      "badge_label": "CinemaEngine line coverage = 83.5% (1858/2225 lines covered)"
+    },
+    ":app:pitestCinemaEngine": {
+      "status": "PASS",
+      "duration_seconds": 119,
+      "test_classes_examined": 8,
+      "tests_executed": 4242,
+      "mutated_classes_line_coverage": { "covered": 1370, "total": 2449, "percent": 56.0 },
+      "mutations_generated": 1338,
+      "mutations_killed": 349,
+      "mutation_score_percent": 26,
+      "mutations_no_coverage": 615,
+      "test_strength_percent": 48,
+      "report_dir": "app/build/reports/pitest/cinemaEngine",
+      "note": "Arcmutate kotlin plugin not present (standard PITest Java/bytecode mutators ran cleanly)."
+    },
+    ":app:benchmarkCinemaEngine": {
+      "status": "PASS",
+      "benchmarks_total": 9,
+      "benchmarks_passed": 9,
+      "output_path": "app/build/reports/benchmarks/cinema-engine-benchmark.json"
+    },
+    ":app:analyzeTestPerformance": {
+      "status": "PASS",
+      "threshold": ">10.0% slowdown & >=0.50 ms",
+      "critical_regressions": 0,
+      "budget_failures": 0,
+      "improved_count": 5,
+      "output_path": "app/build/reports/benchmarks/cinema-engine-performance-analysis.json",
+      "results": [
+        { "name": "registry_full_20_engine_instantiation", "current_ms": 0.394, "baseline_ms": 0.156, "delta_ms": 0.238, "delta_pct": 152.6, "status": "PASS" },
+        { "name": "registry_lookup_and_resolution_batch", "current_ms": 0.315, "baseline_ms": 0.276, "delta_ms": 0.039, "delta_pct": 14.1, "status": "PASS" },
+        { "name": "registry_lifecycle_orchestration_cycle", "current_ms": 11.533, "baseline_ms": 11.447, "delta_ms": 0.086, "delta_pct": 0.8, "status": "PASS" },
+        { "name": "registry_concurrent_registration_and_lookup", "current_ms": 4.462, "baseline_ms": 7.955, "delta_ms": -3.493, "delta_pct": -43.9, "status": "IMPROVED" },
+        { "name": "controller_full_20_engine_pipeline_execution", "current_ms": 13.278, "baseline_ms": 17.374, "delta_ms": -4.096, "delta_pct": -23.6, "status": "IMPROVED" },
+        { "name": "controller_fifo_queue_batch_processing", "current_ms": 21.271, "baseline_ms": 33.378, "delta_ms": -12.107, "delta_pct": -36.3, "status": "IMPROVED" },
+        { "name": "controller_dashboard_and_health_snapshot", "current_ms": 0.062, "baseline_ms": 0.046, "delta_ms": 0.016, "delta_pct": 34.8, "status": "PASS" },
+        { "name": "telemetry_metric_logging_and_summary", "current_ms": 2.118, "baseline_ms": 3.334, "delta_ms": -1.216, "delta_pct": -36.5, "status": "IMPROVED" },
+        { "name": "alerting_threshold_evaluation_burst", "current_ms": 1.593, "baseline_ms": 2.527, "delta_ms": -0.934, "delta_pct": -37.0, "status": "IMPROVED" }
+      ]
+    },
+    ":app:generateBenchmarkTrendReport": {
+      "status": "PASS",
+      "runs_aggregated": 2,
+      "series_count": 9,
+      "html_report": "app/build/reports/benchmarks/cinema-engine-benchmark-trend.html",
+      "history_json": "app/build/reports/benchmarks/cinema-engine-benchmark-history.json"
+    },
+    ":app:auditTestDependencies": {
+      "status": "NOT_FOUND",
+      "reason": "Task 'auditTestDependencies' is NOT defined in project ':app'; it is registered at the root project (build.gradle.kts:189)."
+    },
+    ":auditTestDependencies": {
+      "status": "BLOCKED",
+      "findings": [],
+      "vulnerabilities_reported": null,
+      "blockers": [
+        "Without --no-configuration-cache --no-parallel, Gradle 9.3.1 fails on configuration lock conflict: Resolution of ':app:debugAndroidTestCompileClasspath' was attempted without an exclusive lock (OWASP plugin is incompatible with configuration cache).",
+        "With --no-configuration-cache --no-parallel --offline -PowaspAutoUpdate=false, OWASP Dependency-Check fails with NoDataException: Autoupdate is disabled and the database does not exist (no cached local NVD database; NVD_API_KEY unset)."
+      ]
+    },
+    ":deleteStaleCIArtifacts (-PdryRun=true)": {
+      "status": "PASS_DRY_RUN",
+      "matched_stale_files": 0,
+      "scanned_files": 241,
+      "live_cleanup_executed": false,
+      "reason": "0 stale files older than 7 days — no deletion required."
+    },
+    ":clearTestDependencyCaches (-PdryRun=true)": {
+      "status": "PASS_DRY_RUN_SKIPPED_LIVE",
+      "would_delete_bytes": 174787000,
+      "live_cleanup_executed": false,
+      "reason": "UNSAFE: proposes deleting offline Gradle caches (org.robolectric 157.37 MB, org.pitest, org.jacoco, junit) and required local test/coverage reports (app/build/test-results, app/build/jacoco)."
+    },
+    ":cleanDependencyCache (-PdryRun=true)": {
+      "status": "PASS_DRY_RUN_SKIPPED_LIVE",
+      "would_delete_bytes": 421192000,
+      "live_cleanup_executed": false,
+      "reason": "Skipped to preserve existing build outputs (app/build/intermediates 399.50 MB, app/build/generated 2.19 MB) and fast incremental builds."
+    },
+    ":app:assembleDebug": {
+      "status": "PASS",
+      "apk_path": "app/build/outputs/apk/debug/app-debug.apk",
+      "package_id": "com.aistudio.bikashcinema.kmp",
+      "bytes": 60910951,
+      "sha256": "32aa844d08919ae57f7d0744a2b41853a3df81f41e24afcb7d3c1a214aab1d01",
+      "v2_signing_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+      "note": "Size/SHA-256 updated from baseline 60,892,172 B because syncDebugReadmeAndCoverageAssets repackaged the fresh JaCoCo coverage report/badge into debug assets. Mission 69 & 70 MP4s and matching signing cert remain intact."
+    }
+  },
+  "next_priority": "Mission 69 genuine Android playback and independent MediaStore Gallery export verification via GitHub Actions + Firebase Test Lab (Spark free quota, WIF OIDC, billingEnabled==False)."
+}

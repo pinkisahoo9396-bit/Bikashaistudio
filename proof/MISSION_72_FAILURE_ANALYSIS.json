@@ -1,0 +1,133 @@
+{
+  "mission": "MISSION 72 - GITHUB ACTIONS FAILURE ANALYSIS & REPAIR",
+  "generated_at": "2026-12-25T16:41:30Z",
+  "repository": "https://github.com/pinkisahoo9396-bit/Bikashaistudio",
+  "branch": "main",
+  "reported_failing_commit": "7c6425b",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "live_verified_count": 0,
+  "github_live_logs_accessible": false,
+  "live_logs_blocker": "This container has no .git directory, no GITHUB_TOKEN/GH_TOKEN, and no gh CLI. Actual failing step logs from GitHub Actions runs (#25, #17, #12, #9, #24, #17, #16) must be inspected/shared by the Owner to confirm any runner-only failures.",
+  "preservation": {
+    "modules_1_to_69": "PRESERVED",
+    "room_database_v40": "PRESERVED_UNMODIFIED",
+    "application_id": "com.aistudio.bikashcinema.kmp",
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "mission69_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "zero_cost_billing_hard_stop_preserved": true,
+    "tests_disabled_or_hidden": false
+  },
+  "local_reproduction_checks": {
+    "phase57_job1_static_security_play_policy_auth": "PASS (secret/perm/anon-auth clean, firebase_applet_config.xml & google-services.json valid)",
+    "phase57_job2_exact_android_unit_robolectric_suites": "PASS (BUILD SUCCESSFUL in 2m 31s)",
+    "phase57_job3_python_cloud_worker_and_router_tests": "PASS (53/53 OK in 30.900s; bundle/startup/tier311 scripts exited 0)",
+    "cinema_engine_ci_core_suites": "PASS (131/131 tests, JaCoCo 83.51% line, PITest 26% mutation, Benchmarks 9/9 / 0 regressions)",
+    "apk_and_android_test_apk_build": "PASS (app-debug.apk 60,910,951 B, app-debug-androidTest.apk 961,478 B, matching V2 cert)",
+    "owasp_dependency_check_local": "BLOCKED (missing --no-parallel reproduced exclusive lock error; offline NVD DB absent with NVD_API_KEY unset)"
+  },
+  "deterministic_bugs_found_and_repaired_locally": [
+    {
+      "id": "BUG-01",
+      "workflows": [
+        ".github/workflows/mission69-autonomous-activation.yml",
+        ".github/workflows/zero-cost-resource-rotation-mission69.yml"
+      ],
+      "root_cause": "Invalid GitHub Action major tags (@v7) on actions/checkout, actions/setup-python, and actions/upload-artifact (commit 7c6425b on GitHub predates local fix).",
+      "repair": "Pinned to verified working tags: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4."
+    },
+    {
+      "id": "BUG-02",
+      "workflows": [
+        ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+        ".github/workflows/ci.yml"
+      ],
+      "root_cause": "auditTestDependencies passed --no-configuration-cache without --no-parallel while gradle.properties enables org.gradle.parallel=true & org.gradle.configuration-cache.parallel=true. Locally reproduced Gradle 9.3.1 crash: Resolution of ':app:debugAndroidTestCompileClasspath' was attempted without an exclusive lock.",
+      "repair": "Added --no-parallel flag alongside --no-configuration-cache."
+    },
+    {
+      "id": "BUG-03",
+      "workflows": [
+        ".github/workflows/phase57-supreme-cloud-android-lab.yml"
+      ],
+      "root_cause": "Job 4 (firestore-security-rules-qa) step was titled 'Set up Node 20 & JDK 21' but omitted actions/setup-java@v5 needed by Firebase Firestore Emulator.",
+      "repair": "Added actions/setup-java@v5 (temurin, java-version 21)."
+    },
+    {
+      "id": "BUG-04",
+      "workflows": [
+        ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+        ".github/workflows/phase54-autonomous-multi-device-qa.yml",
+        ".github/workflows/phase55-supreme-mayavi-qa-ecosystem.yml"
+      ],
+      "root_cause": "Quoted string default: \"false\" on workflow_dispatch type: boolean inputs.",
+      "repair": "Changed to YAML boolean default: false."
+    },
+    {
+      "id": "BUG-05",
+      "workflows": [
+        ".github/workflows/phase57-supreme-cloud-android-lab.yml"
+      ],
+      "root_cause": "FTL instrumentation dispatch missing androidTest APK upload, cross-job SHA-256 verification vs apk-metadata.json, signing cert check, 2>&1 stderr capture (for Tool Results URL), and structured Mission 71 evidence summary.",
+      "repair": "Already upgraded and hardened locally; defaults to single Spark free-tier --type=instrumentation run (Mission69GenuineFilmInstrumentedTest) with billingEnabled==False hard-stop intact."
+    }
+  ],
+  "additional_risks_requiring_github_logs": [
+    "ci.yml runs clearTestDependencyCaches (wipes restored ~/.gradle/caches test deps incl. 157 MB org.robolectric) right before tests — slows CI and risks download errors; inspect CinemaEngine CI #17 log before changing.",
+    "ci.yml audit-test-dependencies and phase57 dependency-security-scan need secrets.NVD_API_KEY to avoid anonymous NVD HTTP 403/429 rate limits.",
+    "phase57 Job 6 (cloud-android-emulator-lab) and phase54/55 emulator jobs depend on /dev/kvm availability on GitHub-hosted ubuntu-latest runners.",
+    "Navigation Integration #16 is NOT present in local .github/workflows/ directory (exists only on GitHub or renamed/removed).",
+    "Push/sync required: local workflow repairs have NOT been pushed to GitHub (no .git in container)."
+  ],
+  "workflows_status": [
+    {
+      "name": "Phase 57 Supreme Autonomous Cloud Android Lab & Continuous QA (#25)",
+      "file": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+      "github_screenshot_status": "FAILED",
+      "current_verified_status": "BLOCKED",
+      "note": "Local code/tests pass; BUG-02/03/04/05 fixed locally. Must sync to GitHub and inspect #25 exact error log + add WIF secrets."
+    },
+    {
+      "name": "CinemaEngine CI (#17)",
+      "file": ".github/workflows/ci.yml",
+      "github_screenshot_status": "FAILED",
+      "current_verified_status": "BLOCKED",
+      "note": "Local core suites pass (131/131, JaCoCo 83.51%, PITest 26%, Benchmarks 9/9); BUG-02 fixed locally. Requires #17 live log + push sync."
+    },
+    {
+      "name": "Mission 69 Autonomous Live Activation (#12)",
+      "file": ".github/workflows/mission69-autonomous-activation.yml",
+      "github_screenshot_status": "FAILED",
+      "current_verified_status": "BLOCKED",
+      "note": "BUG-01 (@v7 -> @v4/@v5) fixed locally; Python tests pass (53/53). Requires push sync & rerun on GitHub."
+    },
+    {
+      "name": "Zero-Cost Resource Rotation & Mission 69 Real Device Test (#9)",
+      "file": ".github/workflows/zero-cost-resource-rotation-mission69.yml",
+      "github_screenshot_status": "FAILED",
+      "current_verified_status": "BLOCKED",
+      "note": "BUG-01 (@v7 -> @v4/@v5) fixed locally; Python tests pass (53/53). Requires push sync & WIF secrets for Spark FTL run."
+    },
+    {
+      "name": "Phase 55/56.1 Supreme Mayavi Autonomous Multi-Device & Media QA (#24)",
+      "file": ".github/workflows/phase55-supreme-mayavi-qa-ecosystem.yml",
+      "github_screenshot_status": "FAILED",
+      "current_verified_status": "BLOCKED",
+      "note": "BUG-04 fixed locally. Requires #24 exact error log + push sync."
+    },
+    {
+      "name": "Phase 54.3 Autonomous Multi-Device QA & Device Farm (#17)",
+      "file": ".github/workflows/phase54-autonomous-multi-device-qa.yml",
+      "github_screenshot_status": "FAILED",
+      "current_verified_status": "BLOCKED",
+      "note": "BUG-04 fixed locally. Requires #17 exact error log + push sync."
+    },
+    {
+      "name": "Navigation Integration (#16)",
+      "file": "NOT_FOUND_IN_LOCAL_REPO",
+      "github_screenshot_status": "FAILED",
+      "current_verified_status": "NOT_RUN",
+      "note": "Workflow file is absent from local .github/workflows/; requires inspection on GitHub."
+    }
+  ]
+}

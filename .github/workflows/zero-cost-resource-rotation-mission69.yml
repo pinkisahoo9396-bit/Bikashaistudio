@@ -91,6 +91,9 @@ jobs:
 
       - name: Run Zero-Cost Resource Router & Tier-2 Unit Tests
         run: |
+          set -euo pipefail
+          python3 --version
+          command -v ffmpeg >/dev/null 2>&1 && echo "ffmpeg=available" || echo "ffmpeg=missing (media decode tests will skip)"
           python3 tier2-cloud-worker/deploy/build_hf_zerogpu_bundle.py
           PYTHONPATH=tier2-cloud-worker python3 -m unittest \
             tier2-cloud-worker/tests/test_zero_cost_resource_router.py \
@@ -201,14 +204,40 @@ jobs:
             --strict-apk-gate \
             $FTL_FLAG $CONFIRM_FLAG
 
+      - name: Verify Matching Signing Certificates & Stage Flat Artifact Directory
+        run: |
+          set -euo pipefail
+          APP_APK="app/build/outputs/apk/debug/app-debug.apk"
+          TEST_APK="app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+          LEDGER_JSON="acceptance_evidence/mission69/ZERO_COST_RESOURCE_LEDGER.json"
+          for f in "$APP_APK" "$TEST_APK" "$LEDGER_JSON"; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Required artifact missing: $f"
+              exit 1
+            fi
+          done
+          APKSIGNER=$(command -v apksigner || find "${ANDROID_SDK_ROOT:-/nonexistent}/build-tools" -name apksigner 2>/dev/null | sort | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            APP_CERT=$("$APKSIGNER" verify --print-certs "$APP_APK" | awk '/SHA-256 digest:/ {print $NF; exit}')
+            TEST_CERT=$("$APKSIGNER" verify --print-certs "$TEST_APK" | awk '/SHA-256 digest:/ {print $NF; exit}')
+            if [ -z "$APP_CERT" ] || [ -z "$TEST_CERT" ] || [ "$APP_CERT" != "$TEST_CERT" ]; then
+              echo "::error::APK signing certificate mismatch (app=${APP_CERT:-NONE}, test=${TEST_CERT:-NONE})"
+              exit 1
+            fi
+            echo "PASS: Matching APK signing certificate SHA-256=$APP_CERT"
+          fi
+          rm -rf verified-artifacts
+          mkdir -p verified-artifacts
+          cp "$APP_APK" verified-artifacts/app-debug.apk
+          cp "$TEST_APK" verified-artifacts/app-debug-androidTest.apk
+          cp "$LEDGER_JSON" verified-artifacts/ZERO_COST_RESOURCE_LEDGER.json
+          ls -la verified-artifacts/
+
       - name: Upload Verified App APK, Test APK & Resource Ledger
         uses: actions/upload-artifact@v4
         with:
           name: mission69-verified-apk-and-ledger
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-            acceptance_evidence/mission69/ZERO_COST_RESOURCE_LEDGER.json
+          path: verified-artifacts/
           if-no-files-found: error
           retention-days: 14
 
@@ -290,6 +319,13 @@ jobs:
           EXPECTED_TEST_SHA: ${{ needs.apk-repair-security-and-rotation-audit.outputs.test_apk_sha256 }}
         run: |
           set -euo pipefail
+          for f in verified-artifacts/app-debug.apk verified-artifacts/app-debug-androidTest.apk verified-artifacts/ZERO_COST_RESOURCE_LEDGER.json; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Aborting FTL dispatch! Required downloaded artifact missing: $f"
+              ls -laR verified-artifacts || true
+              exit 1
+            fi
+          done
           ACTUAL_APP_SHA=$(sha256sum verified-artifacts/app-debug.apk | awk '{print $1}')
           ACTUAL_TEST_SHA=$(sha256sum verified-artifacts/app-debug-androidTest.apk | awk '{print $1}')
           if [ "$ACTUAL_APP_SHA" != "$EXPECTED_APP_SHA" ]; then

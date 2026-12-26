@@ -1,0 +1,3 @@
+appCertSha256=d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97
+testCertSha256=d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97
+signingCertsMatch=true

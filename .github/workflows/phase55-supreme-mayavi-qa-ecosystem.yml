@@ -15,10 +15,34 @@ on:
   workflow_dispatch:
     inputs:
       run_firebase_test_lab_free_tier:
-        description: "Dispatch Firebase Test Lab Spark free-tier physical device Robo test (requires GCP_SA_KEY; ₹0 paid spend)"
+        description: "Dispatch Firebase Test Lab Spark free-tier physical device test (WIF/OIDC preferred or GCP_SA_KEY; ₹0.00 cap)"
         required: false
-        default: "false"
+        default: false
         type: boolean
+      ftl_test_mode:
+        description: "FTL test mode: instrumentation (Mission69GenuineFilmInstrumentedTest), robo (optional), or both"
+        required: false
+        default: "instrumentation"
+        type: choice
+        options:
+          - instrumentation
+          - robo
+          - both
+      confirm_spark_zero_cost_quota:
+        description: "Owner confirms Firebase project is on Spark ₹0.00 free quota with no paid billing enabled"
+        required: false
+        default: false
+        type: boolean
+      ftl_device_model:
+        description: "Optional FTL physical device model ID (leave blank to auto-select available Google physical model)"
+        required: false
+        default: ""
+        type: string
+      ftl_device_api:
+        description: "Optional FTL Android API level (leave blank to auto-select)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -91,36 +115,76 @@ jobs:
             --max-workers=2 \
             --stacktrace
 
-      - name: Assemble Debug & Instrumentation APKs, Verify Signature & Mission 69 MP4 SHA-256
+      - name: Assemble Debug & Instrumentation APKs, Verify Package, Certs, MP4 & SHA-256 Manifests
         run: |
           set -euo pipefail
           ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.builder.sdkDownload=true --max-workers=2 --stacktrace
-          mkdir -p qa-build-meta
           APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          META_PATH="app/build/outputs/apk/debug/output-metadata.json"
           TEST_APK_PATH="app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
-          APK_BYTES=$(stat -c%s "$APK_PATH" 2>/dev/null || echo 0)
-          APK_SHA256=$(sha256sum "$APK_PATH" | awk '{print $1}')
+          for f in "$APK_PATH" "$TEST_APK_PATH"; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Required APK missing after build: $f"
+              exit 1
+            fi
+          done
+          APK_BYTES=$(stat -c%s "$APK_PATH")
+          TEST_APK_BYTES=$(stat -c%s "$TEST_APK_PATH")
           EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
           EMBEDDED_MP4_SHA=$(unzip -p "$APK_PATH" assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 | sha256sum | awk '{print $1}')
           if [ "$EMBEDDED_MP4_SHA" != "$EXPECTED_MP4_SHA" ]; then
             echo "::error::Built APK missing or mismatched Mission 69 MP4! got=$EMBEDDED_MP4_SHA expected=$EXPECTED_MP4_SHA"
             exit 1
           fi
-          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
-          if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --verbose "$APK_PATH" > qa-build-meta/apksigner-verify.txt
+          AAPT2=$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$AAPT2" ]; then
+            PKG_LINE=$("$AAPT2" dump badging "$APK_PATH" | grep "^package:" | head -n 1)
+            echo "$PKG_LINE"
+            if ! echo "$PKG_LINE" | grep -q "name='com.aistudio.bikashcinema.kmp'"; then
+              echo "::error::Unexpected package ID: $PKG_LINE"
+              exit 1
+            fi
           fi
-          cat <<EOF > qa-build-meta/build-metadata.json
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          APP_CERT=""
+          TEST_CERT=""
+          CERTS_MATCH="false"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose "$APK_PATH" > /dev/null
+            "$APKSIGNER" verify --verbose "$TEST_APK_PATH" > /dev/null
+            APP_CERT=$("$APKSIGNER" verify --print-certs "$APK_PATH" | awk '/SHA-256 digest:/ {print $NF; exit}')
+            TEST_CERT=$("$APKSIGNER" verify --print-certs "$TEST_APK_PATH" | awk '/SHA-256 digest:/ {print $NF; exit}')
+            if [ -z "$APP_CERT" ] || [ -z "$TEST_CERT" ] || [ "$APP_CERT" != "$TEST_CERT" ]; then
+              echo "::error::APK signing certificate mismatch (app=${APP_CERT:-NONE} test=${TEST_CERT:-NONE})!"
+              exit 1
+            fi
+            CERTS_MATCH="true"
+            echo "PASS: Matching V2 signing cert SHA-256=$APP_CERT"
+          fi
+          rm -rf qa55-build
+          mkdir -p qa55-build/app-debug qa55-build/android-test-apk
+          cp "$APK_PATH" qa55-build/app-debug/app-debug.apk
+          [ -f "$META_PATH" ] && cp "$META_PATH" qa55-build/app-debug/output-metadata.json || true
+          cp "$TEST_APK_PATH" qa55-build/android-test-apk/app-debug-androidTest.apk
+          (cd qa55-build/app-debug && sha256sum app-debug.apk > SHA256SUMS.txt)
+          (cd qa55-build/android-test-apk && sha256sum app-debug-androidTest.apk > SHA256SUMS.txt)
+          APK_SHA256=$(awk '{print $1}' qa55-build/app-debug/SHA256SUMS.txt)
+          TEST_APK_SHA256=$(awk '{print $1}' qa55-build/android-test-apk/SHA256SUMS.txt)
+          cat <<EOF > qa55-build/app-debug/build-metadata.json
           {
             "applicationId": "com.aistudio.bikashcinema.kmp",
             "versionName": "1.0",
             "versionCode": 1,
             "minSdk": 24,
             "targetSdk": 36,
-            "apkPath": "$APK_PATH",
-            "androidTestApkPath": "$TEST_APK_PATH",
+            "apkPath": "app-debug.apk",
             "apkSizeBytes": $APK_BYTES,
             "apkSha256": "$APK_SHA256",
+            "androidTestApkSha256": "$TEST_APK_SHA256",
+            "androidTestApkSizeBytes": $TEST_APK_BYTES,
+            "signingCertSha256": "$APP_CERT",
+            "androidTestSigningCertSha256": "$TEST_CERT",
+            "signingCertsMatch": $CERTS_MATCH,
             "embeddedMission69Mp4Sha256": "$EMBEDDED_MP4_SHA",
             "embeddedMission69Mp4Verified": true,
             "gitSha": "${GITHUB_SHA}",
@@ -129,15 +193,25 @@ jobs:
             "budgetCapInr": 0.0
           }
           EOF
+          cat <<EOF > qa55-build/android-test-apk/cert-match.txt
+          appCertSha256=$APP_CERT
+          testCertSha256=$TEST_CERT
+          signingCertsMatch=$CERTS_MATCH
+          EOF
 
       - name: Upload Downloadable Debug APK & Build Metadata Artifact
         uses: actions/upload-artifact@v4
         with:
           name: bikash-ai-studio-phase55-debug-apk
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/debug/output-metadata.json
-            qa-build-meta/build-metadata.json
+          path: qa55-build/app-debug/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Instrumentation Test APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bikash-ai-studio-phase55-android-test-apk
+          path: qa55-build/android-test-apk/
           if-no-files-found: error
           retention-days: 30
 
@@ -241,6 +315,30 @@ jobs:
           name: bikash-ai-studio-phase55-debug-apk
           path: apk-artifact
 
+      - name: Download Instrumentation Test APK
+        uses: actions/download-artifact@v4
+        with:
+          name: bikash-ai-studio-phase55-android-test-apk
+          path: test-apk-artifact
+
+      - name: Verify Both APKs, SHA-256 Manifests & Mission 69 MP4
+        run: |
+          set -euo pipefail
+          for f in apk-artifact/app-debug.apk apk-artifact/SHA256SUMS.txt test-apk-artifact/app-debug-androidTest.apk test-apk-artifact/SHA256SUMS.txt; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Required artifact missing: $f"
+              exit 1
+            fi
+          done
+          (cd apk-artifact && sha256sum -c SHA256SUMS.txt)
+          (cd test-apk-artifact && sha256sum -c SHA256SUMS.txt)
+          EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+          EMBEDDED_MP4_SHA=$(unzip -p apk-artifact/app-debug.apk assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 | sha256sum | awk '{print $1}')
+          if [ "$EMBEDDED_MP4_SHA" != "$EXPECTED_MP4_SHA" ]; then
+            echo "::error::Mission 69 MP4 SHA-256 mismatch: $EMBEDDED_MP4_SHA"
+            exit 1
+          fi
+
       - name: Probe Runner KVM & Hardware Virtualization Capabilities (Never Assume KVM)
         id: kvm_probe
         run: |
@@ -276,6 +374,7 @@ jobs:
             echo "status=BLOCKED" >> "$GITHUB_OUTPUT"
             echo "blocker=$BLOCKER" >> "$GITHUB_OUTPUT"
             echo "::warning::$BLOCKER"
+            echo "- \`${{ matrix.device_label }}\` (API ${{ matrix.api_level }}): **BLOCKED** (no \`/dev/kvm\` — NOT PASSED)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
           cat <<EOF > "$OUT_DIR/device-config.json"
@@ -318,9 +417,18 @@ jobs:
             adb shell settings put system user_rotation "${{ matrix.rotation }}" || true
 
             adb install -r apk-artifact/app-debug.apk
+            adb install -r test-apk-artifact/app-debug-androidTest.apk
             adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity > "$OUT_DIR/launch-timing.txt"
             sleep 8
             adb exec-out screencap -p > "$OUT_DIR/launch-screen.png" || true
+
+            set +e
+            adb shell am instrument -w \
+              -e class com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest \
+              com.aistudio.bikashcinema.kmp.test/androidx.test.runner.AndroidJUnitRunner \
+              2>&1 | tee "$OUT_DIR/mission69-instrumentation.txt"
+            INST_RC=${PIPESTATUS[0]}
+            set -e
 
             # Rotation stability verification
             ALT_ROT=$([ "${{ matrix.rotation }}" = "0" ] && echo "1" || echo "0")
@@ -338,12 +446,12 @@ jobs:
               adb shell wm size "${{ matrix.wm_size }}" || true
             fi
 
-            # Real MediaCodec (H.264 / AAC) hardware & software codec inspection (no fabrication)
+            # Real MediaCodec discovery (NOT counted as playback proof)
             adb shell dumpsys media.codec | grep -E "video/avc|audio/mp4a-latm|c2\.android|OMX\." | head -n 80 > "$OUT_DIR/mediacodec.txt" || true
             HAS_H264=$(grep -ci "video/avc" "$OUT_DIR/mediacodec.txt" || true)
             HAS_AAC=$(grep -ci "audio/mp4a-latm" "$OUT_DIR/mediacodec.txt" || true)
 
-            # MediaStore availability probe (read-only)
+            # MediaStore read-only probe (NOT counted as export proof)
             MEDIASTORE_OK="false"
             if adb shell content query --uri content://media/external/video/media --projection _id:_display_name > "$OUT_DIR/mediastore-probe.txt" 2>&1; then
               MEDIASTORE_OK="true"
@@ -355,10 +463,11 @@ jobs:
               "apiLevel": ${{ matrix.api_level }},
               "mediaCodecH264Matches": $HAS_H264,
               "mediaCodecAacMatches": $HAS_AAC,
-              "h264Status": "$([ "$HAS_H264" -gt 0 ] && echo "LIVE VERIFIED" || echo "BLOCKED")",
-              "aacStatus": "$([ "$HAS_AAC" -gt 0 ] && echo "LIVE VERIFIED" || echo "BLOCKED")",
-              "mediaStoreQueryAccessible": $MEDIASTORE_OK,
-              "mp4ExportStatus": "PENDING_INTERACTIVE_USER_TRIGGER",
+              "h264Status": "$([ "$HAS_H264" -gt 0 ] && echo "CODEC_LISTED_ONLY_NOT_PLAYBACK_PROOF" || echo "BLOCKED")",
+              "aacStatus": "$([ "$HAS_AAC" -gt 0 ] && echo "CODEC_LISTED_ONLY_NOT_PLAYBACK_PROOF" || echo "BLOCKED")",
+              "mediaStoreReadOnlyQueryAccessible": $MEDIASTORE_OK,
+              "mediaStoreQueryCountsAsExportProof": false,
+              "mission69InstrumentationExitCode": $INST_RC,
               "dummyMp4Fabricated": false
             }
             EOF
@@ -380,6 +489,10 @@ jobs:
             fi
             if grep -q "ANR in com.aistudio.bikashcinema.kmp" "$OUT_DIR/logcat.txt"; then
               echo "::error::ANR detected on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
+              exit 1
+            fi
+            if [ "$INST_RC" -ne 0 ] || grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed" "$OUT_DIR/mission69-instrumentation.txt"; then
+              echo "::error::Mission69GenuineFilmInstrumentedTest failed on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
               exit 1
             fi
 
@@ -447,7 +560,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_firebase_test_lab_free_tier == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_firebase_test_lab_free_tier == true && inputs.confirm_spark_zero_cost_quota == true }}
 
     steps:
       - name: Download Built Debug APK Artifact
@@ -455,6 +568,45 @@ jobs:
         with:
           name: bikash-ai-studio-phase55-debug-apk
           path: apk-artifact
+
+      - name: Download Instrumentation Test APK Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bikash-ai-studio-phase55-android-test-apk
+          path: test-apk-artifact
+
+      - name: Verify Both APKs, SHA-256 Manifests, Cert Match & Mission 69 MP4
+        run: |
+          set -euo pipefail
+          mkdir -p ftl-evidence
+          for f in apk-artifact/app-debug.apk apk-artifact/SHA256SUMS.txt test-apk-artifact/app-debug-androidTest.apk test-apk-artifact/SHA256SUMS.txt; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Aborting FTL dispatch! Required artifact missing: $f"
+              exit 1
+            fi
+          done
+          (cd apk-artifact && sha256sum -c SHA256SUMS.txt)
+          (cd test-apk-artifact && sha256sum -c SHA256SUMS.txt)
+          EXPECTED_MP4_SHA="2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+          EMBEDDED_MP4_SHA=$(unzip -p apk-artifact/app-debug.apk assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 | sha256sum | awk '{print $1}')
+          if [ "$EMBEDDED_MP4_SHA" != "$EXPECTED_MP4_SHA" ]; then
+            echo "::error::Aborting FTL dispatch! Mission 69 MP4 mismatch: $EMBEDDED_MP4_SHA"
+            exit 1
+          fi
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            APP_CERT=$("$APKSIGNER" verify --print-certs apk-artifact/app-debug.apk | awk '/SHA-256 digest:/ {print $NF; exit}')
+            TEST_CERT=$("$APKSIGNER" verify --print-certs test-apk-artifact/app-debug-androidTest.apk | awk '/SHA-256 digest:/ {print $NF; exit}')
+            if [ -z "$APP_CERT" ] || [ "$APP_CERT" != "$TEST_CERT" ]; then
+              echo "::error::Aborting FTL dispatch! Signing cert mismatch (app=$APP_CERT test=$TEST_CERT)"
+              exit 1
+            fi
+            echo "certMatchStatus=PASS" > ftl-evidence/cert-match.txt
+            echo "appCertSha256=$APP_CERT" >> ftl-evidence/cert-match.txt
+          else
+            echo "certMatchStatus=APKSIGNER_UNAVAILABLE" > ftl-evidence/cert-match.txt
+          fi
+          echo "$EMBEDDED_MP4_SHA" > ftl-evidence/embedded-mp4-sha256.txt
 
       - name: Detect Authorized GCP Auth Mode (OIDC/WIF Preferred)
         id: ftl_secret
@@ -477,7 +629,7 @@ jobs:
           else
             echo "mode=NONE" >> "$GITHUB_OUTPUT"
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::OWNER_SETUP_REQUIRED — Configure GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT (preferred) or GCP_SA_KEY for Spark free-tier Firebase Test Lab physical device Robo tests (5 physical + 10 virtual/day, ₹0.00)."
+            echo "::warning::OWNER_SETUP_REQUIRED — Configure GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT (preferred) or GCP_SA_KEY for Spark free-tier Firebase Test Lab physical tests (5 physical + 10 virtual/day, ₹0.00)."
           fi
 
       - name: Authenticate via GitHub OIDC + GCP Workload Identity Federation (Preferred)
@@ -497,25 +649,83 @@ jobs:
         if: ${{ steps.ftl_secret.outputs.configured == 'true' }}
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Enforce ZERO_COST_CAP (Hard-Stop Unless billingEnabled == false) and Run FTL
+      - name: Enforce ZERO_COST_CAP, Verify APIs & Resolve Physical Device
+        id: ftl_device
         if: ${{ steps.ftl_secret.outputs.configured == 'true' }}
         run: |
           set -euo pipefail
+          mkdir -p ftl-evidence
           PROJECT_ID="${{ steps.ftl_secret.outputs.project_id }}"
-          BILLING_INFO=$(gcloud billing projects describe "$PROJECT_ID" --format="value(billingEnabled)" 2>/dev/null || echo "UNKNOWN")
-          echo "billingEnabled=$BILLING_INFO"
+          ENABLED_APIS=$(gcloud services list --project="$PROJECT_ID" --enabled --format="value(config.name)" 2>ftl-evidence/api-check-stderr.txt || true)
+          for api in testing.googleapis.com toolresults.googleapis.com; do
+            if [ -z "$ENABLED_APIS" ] || ! echo "$ENABLED_APIS" | grep -qx "$api"; then
+              echo "::error::Required API not verified enabled on $PROJECT_ID: $api"
+              exit 1
+            fi
+          done
+          BILLING_INFO=$(gcloud billing projects describe "$PROJECT_ID" --format="value(billingEnabled)" 2>ftl-evidence/billing-check-stderr.txt || echo "UNKNOWN")
+          echo "billingEnabled=$BILLING_INFO" > ftl-evidence/zero-cost-guard.txt
           if [ "$BILLING_INFO" != "False" ] && [ "$BILLING_INFO" != "false" ]; then
             echo "::error::HARD STOP: billingEnabled=$BILLING_INFO (paid billing enabled or cost uncertain) on $PROJECT_ID. Refusing dispatch to guarantee ZERO_COST_CAP = ₹0.00!"
             exit 1
           fi
+          MODEL="${{ inputs.ftl_device_model }}"
+          API="${{ inputs.ftl_device_api }}"
+          if [ -z "$MODEL" ]; then
+            MODEL=$(gcloud firebase test android models list --project="$PROJECT_ID" --filter="make=Google AND form=PHYSICAL" --format="value(id)" | head -n 1 || true)
+          fi
+          if [ -z "$API" ] && [ -n "$MODEL" ]; then
+            API=$(gcloud firebase test android models describe "$MODEL" --project="$PROJECT_ID" --format="value(supportedVersionIds)" | tr ';' '\n' | tail -n 1 || true)
+          fi
+          if [ -z "$MODEL" ] || [ -z "$API" ]; then
+            echo "::error::No authorized physical device model/API discovered for $PROJECT_ID. Aborting safely (₹0.00 spent)."
+            exit 1
+          fi
+          echo "model=$MODEL" >> "$GITHUB_OUTPUT"
+          echo "api=$API" >> "$GITHUB_OUTPUT"
+          echo "device_model=$MODEL" >> ftl-evidence/zero-cost-guard.txt
+          echo "device_api=$API" >> ftl-evidence/zero-cost-guard.txt
+
+      - name: Dispatch Spark Free Physical Mission 69 Instrumentation Run
+        if: ${{ steps.ftl_secret.outputs.configured == 'true' && (inputs.ftl_test_mode == 'instrumentation' || inputs.ftl_test_mode == 'both' || inputs.ftl_test_mode == '') }}
+        run: |
+          set -euo pipefail
+          PROJECT_ID="${{ steps.ftl_secret.outputs.project_id }}"
+          gcloud firebase test android run \
+            --project="$PROJECT_ID" \
+            --type=instrumentation \
+            --app=apk-artifact/app-debug.apk \
+            --test=test-apk-artifact/app-debug-androidTest.apk \
+            --test-targets="class com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest" \
+            --device="model=${{ steps.ftl_device.outputs.model }},version=${{ steps.ftl_device.outputs.api }},locale=en,orientation=portrait" \
+            --results-history-name="Phase55-Mission69-Instrumentation" \
+            --timeout=5m \
+            --record-video \
+            --no-performance-metrics 2>&1 | tee ftl-evidence/ftl-instrumentation-run-output.txt
+
+      - name: Dispatch Optional Spark Free Physical Robo Run
+        if: ${{ steps.ftl_secret.outputs.configured == 'true' && (inputs.ftl_test_mode == 'robo' || inputs.ftl_test_mode == 'both') }}
+        run: |
+          set -euo pipefail
+          PROJECT_ID="${{ steps.ftl_secret.outputs.project_id }}"
           gcloud firebase test android run \
             --project="$PROJECT_ID" \
             --type=robo \
             --app=apk-artifact/app-debug.apk \
-            --device=model=redfin,version=30,locale=en,orientation=portrait \
+            --device="model=${{ steps.ftl_device.outputs.model }},version=${{ steps.ftl_device.outputs.api }},locale=en,orientation=portrait" \
+            --results-history-name="Phase55-Optional-Robo" \
             --timeout=3m \
             --record-video \
-            --no-performance-metrics
+            --no-performance-metrics 2>&1 | tee ftl-evidence/ftl-robo-run-output.txt
+
+      - name: Upload Firebase Test Lab Evidence Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase55-ftl-evidence
+          path: ftl-evidence/
+          if-no-files-found: warn
+          retention-days: 30
 
   # ---------------------------------------------------------------------------
   # JOB 5: Master Phase 56.1 13-Track Verification Report Summary
@@ -536,8 +746,9 @@ jobs:
             echo "| Cloud JVM Tests (8-Profile Robolectric + Regression + Security) | \`${{ needs.phase55-supreme-regression-security-apk.result }}\` |"
             echo "| Android Emulator Tests (8 Profiles: Small/Std/Large Phone, Tablet Port/Land/Split, Low/High Res) | \`${{ needs.phase55-android-emulator-matrix.result }}\` (inspect per-profile \`device-config.json\` for KVM status) |"
             echo "| Performance Benchmark Gate | \`${{ needs.phase55-performance-benchmark-gate.result }}\` |"
-            echo "| Real Hardware Tests (Firebase Test Lab Spark Free Tier) | \`${{ needs.phase55-firebase-test-lab-free-tier.result }}\` (manual dispatch with \`GCP_SA_KEY\`, ₹0.00) |"
+            echo "| Real Hardware Tests (Firebase Test Lab Spark Free Tier) | \`${{ needs.phase55-firebase-test-lab-free-tier.result }}\` (WIF/OIDC preferred + \`confirm_spark_zero_cost_quota\`; separate instrumentation & optional Robo) |"
             echo "| Desktop Browser Tests | \`BLOCKED\` (Native Android APK — no browser target) |"
-            echo "| MediaCodec / H.264 / AAC Evidence | Inspect \`media-verification-evidence.json\` uploaded per emulator profile |"
+            echo "| MediaCodec / MediaStore Probe | Codec listing & read-only query are NOT playback/export proof |"
+            echo "| \`LIVE_VERIFIED\` Status | \`0\` until genuine Android playback & Gallery reopen evidence pass |"
             echo "| Resource Cost | \`₹0.00\` (Free-tier CI quota only; zero paid cloud spend) |"
           } >> "$GITHUB_STEP_SUMMARY"

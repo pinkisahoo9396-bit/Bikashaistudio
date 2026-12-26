@@ -93,12 +93,16 @@ class AuthManager(private val context: Context) {
             .addCredentialOption(googleIdOption)
             .build()
 
-        val requestContext: Context = activity ?: context
-        val manager = if (activity != null) CredentialManager.create(activity) else credentialManager
+        if (activity == null) {
+            onUnauthenticated()
+            return
+        }
+
+        val manager = CredentialManager.create(activity)
 
         scope.launch {
             try {
-                val result = manager.getCredential(requestContext, request)
+                val result = manager.getCredential(activity, request)
                 val credential = result.credential
                 if (credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                     val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data).idToken

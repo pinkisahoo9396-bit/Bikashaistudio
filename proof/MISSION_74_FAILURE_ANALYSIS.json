@@ -1,0 +1,156 @@
+{
+  "mission": "MISSION_74",
+  "title": "Zero-Cost Resource Rotation Workflow Failure Recovery",
+  "generated_at_utc": "2026-12-25T17:27:00Z",
+  "repository": "pinkisahoo9396-bit/Bikashaistudio",
+  "branch": "main",
+  "workflow_file": ".github/workflows/zero-cost-resource-rotation-mission69.yml",
+  "target_run": "#9",
+  "target_commit": "7c6425b",
+  "target_failed_step": "Run Zero-Cost Resource Router & Tier-2 Unit Tests",
+  "live_verified": 0,
+  "mission_69_genuine_ai_film_accepted": false,
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "remote_log_access": {
+    "accessible_from_container": false,
+    "reason": "No .git repository, GITHUB_TOKEN, GH_TOKEN, or gh CLI available in this container; remote GitHub Actions Run #9 stdout/stderr logs cannot be downloaded directly.",
+    "fabricated_remote_log_lines": false
+  },
+  "root_cause_analysis": {
+    "primary_confirmed_bug_on_commit_7c6425b": {
+      "issue": "Invalid GitHub Actions major version tags (@v7)",
+      "details": "Commit 7c6425b referenced non-existent tags actions/checkout@v7, actions/setup-python@v7, and actions/upload-artifact@v7, causing workflow setup failure before executing tests.",
+      "fix_status": "FIXED_LOCALLY_IN_MISSION_72_PENDING_PUSH",
+      "updated_tags": [
+        "actions/checkout@v4",
+        "actions/setup-python@v5",
+        "actions/setup-java@v5",
+        "gradle/actions/setup-gradle@v4",
+        "actions/upload-artifact@v4",
+        "actions/download-artifact@v4",
+        "google-github-actions/auth@v2",
+        "google-github-actions/setup-gcloud@v2"
+      ]
+    },
+    "secondary_bugs_found_and_fixed_in_mission_74": [
+      {
+        "issue": "actions/upload-artifact@v4 multi-path subdirectory mismatch",
+        "location": ".github/workflows/zero-cost-resource-rotation-mission69.yml (Job 1 upload -> Job 3 download)",
+        "details": "Job 1 uploaded app/build/outputs/apk/debug/app-debug.apk, app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk, and acceptance_evidence/mission69/ZERO_COST_RESOURCE_LEDGER.json directly, which preserves nested directories under actions/upload-artifact@v4 and breaks Job 3 flat sha256sum verified-artifacts/app-debug.apk lookups.",
+        "fix_applied": "Staged all 3 artifacts into a flat verified-artifacts/ directory before uploading path: verified-artifacts/ and added explicit file-existence guards in both Job 1 and Job 3."
+      },
+      {
+        "issue": "Missing signing-certificate match check before FTL dispatch",
+        "location": ".github/workflows/zero-cost-resource-rotation-mission69.yml (Job 1)",
+        "details": "Added apksigner V2 certificate SHA-256 comparison between app-debug.apk and app-debug-androidTest.apk using awk '/SHA-256 digest:/ {print $NF; exit}' (fixed after live verification caught that awk -F': ' $2 returned label text instead of hex digest).",
+        "fix_applied": "Verified live: both APKs match d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97."
+      },
+      {
+        "issue": "Python test step lacked explicit diagnostics and strict shell flags",
+        "location": ".github/workflows/zero-cost-resource-rotation-mission69.yml (Job 1, line 92)",
+        "details": "Added set -euo pipefail, python3 --version, and honest ffmpeg availability logging without skipping failing tests or silencing errors."
+      }
+    ],
+    "step_specific_local_reproduction": {
+      "exact_command_exit_code": 0,
+      "python_version": "Python 3.11.2",
+      "ffmpeg_available": true,
+      "ffprobe_available": true,
+      "fastapi_uvicorn_pydantic_installed": false,
+      "notes": "All 38 tests across all 5 suites passed locally using stdlib only (no fastapi/uvicorn/pydantic required). Remote step failure on commit 7c6425b cannot be inspected verbatim without GitHub logs; on fresh ubuntu-latest runners, tests requiring ffmpeg/ffprobe use @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'))."
+    }
+  },
+  "zero_cost_resource_router_audit": {
+    "file": "tier2-cloud-worker/deploy/zero_cost_resource_router.py",
+    "gpu_discovery_treats_unavailable_as_fatal": false,
+    "missing_gpu_behavior": "Marks unconfigured cloud GPU services as OWNER_SETUP_REQUIRED and rotates hf_spaces_zerogpu -> kaggle_notebooks_gpu -> google_colab_free_gpu -> local_ffmpeg_media3_room (LOCAL_CPU_OPEN_SOURCE_FALLBACK, estimated_cost_inr=0.0, bypass_or_fake_accounts_used=false).",
+    "cli_strict_gate_exit_code": 0,
+    "apk_mp4_gate_passed": true,
+    "test_apk_verified": true,
+    "signature_v2_verified": true,
+    "ftl_auth_mode": "NONE",
+    "ftl_dispatch_allowed": false,
+    "selected_gpu_provider": "local_ffmpeg_media3_room",
+    "selected_gpu_mode": "LOCAL_CPU_OPEN_SOURCE_FALLBACK",
+    "billing_guard_preserved": true,
+    "wif_oidc_preferred": true,
+    "fake_gpu_availability_added": false
+  },
+  "test_execution_results": {
+    "hf_zerogpu_bundle_build": {
+      "file": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+      "size_bytes": 124146,
+      "sha256": "e6eabb3c9f13917dfacd7458cc0d1afe54e4d6047a56b56f1dd34a4fffa61750",
+      "status": "PASS"
+    },
+    "py_compile_check": {
+      "status": "PASS",
+      "files": [
+        "tier2-cloud-worker/deploy/zero_cost_resource_router.py",
+        "tier2-cloud-worker/deploy/build_hf_zerogpu_bundle.py",
+        "tier2-cloud-worker/deploy/supreme_ai_ceo_runner.py",
+        "tier2-cloud-worker/app.py"
+      ]
+    },
+    "tier2_and_router_unittest": {
+      "total_tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 25.61,
+      "exit_code": 0,
+      "suites": [
+        "test_zero_cost_resource_router.py (7/7)",
+        "test_mission69_acceptance.py (2/2)",
+        "test_mission69_auto_activator.py (5/5)",
+        "test_supreme_ai_ceo_runner.py (7/7)",
+        "test_tier2_worker.py (17/17)"
+      ]
+    },
+    "workflow_structural_check": {
+      "tabs_found": 0,
+      "invalid_v7_tags": 0,
+      "flat_artifact_path_verified": true,
+      "oidc_wif_present": true,
+      "strict_billing_guard_present": true,
+      "status": "PASS"
+    }
+  },
+  "node20_deprecation_review": {
+    "status": "REVIEWED_NO_BLIND_UPGRADES",
+    "details": "Workflow uses verified working tags (actions/checkout@v4, actions/setup-python@v5, actions/setup-java@v5, gradle/actions/setup-gradle@v4, actions/upload-artifact@v4, actions/download-artifact@v4, google-github-actions/auth@v2, google-github-actions/setup-gcloud@v2). Did not guess unverified future major versions to avoid repeating the @v7 breakage. actions/github-script@v7 in ci.yml is a separate valid major tag."
+  },
+  "preservation_and_integrity": {
+    "modules_1_to_69_preserved": true,
+    "room_database_version": 40,
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "application_id": "com.aistudio.bikashcinema.kmp",
+    "billing_enabled_false_hard_stop_preserved": true,
+    "authoritative_app_apk": {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "size_bytes": 60910951,
+      "sha256": "32aa844d08919ae57f7d0744a2b41853a3df81f41e24afcb7d3c1a214aab1d01",
+      "signing_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97"
+    },
+    "authoritative_test_apk": {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "size_bytes": 961478,
+      "sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+      "signing_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97"
+    },
+    "mission_69_mp4": {
+      "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "size_bytes": 3107654,
+      "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+    },
+    "stale_build_output_excluded": ".build-outputs/app-debug.apk (45,544,200 B, omits Mission 69/70 MP4s)"
+  },
+  "remaining_external_blockers": [
+    "Push local workflow fixes (.github/workflows/zero-cost-resource-rotation-mission69.yml and related Mission 71-73 repairs) to GitHub main and re-trigger the workflow.",
+    "Configure GitHub Repository Secrets GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT (WIF/OIDC preferred) for gen-lang-client-0423243904.",
+    "Verify Firebase Spark plan (billingEnabled == False) and free quota before dispatching Firebase Test Lab.",
+    "Optional: inspect exact remote Run #9 log in GitHub UI if the Python step still fails after @v7 tags are pushed."
+  ]
+}

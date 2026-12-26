@@ -28,6 +28,9 @@ import com.example.media.export17.AndroidGalleryMediaStoreExporter
 import com.example.media.export17.GalleryExporter
 import com.example.media.export17.GalleryReopenResult
 import com.example.media.export17.GallerySaveResult
+import com.example.media.nextgen.NextGenAvMedia3Bridge
+import com.example.media.nextgen.NextGenHardwareResourceOptimizer
+import com.example.media.nextgen.PlaybackQcTracker
 import com.example.ui.components.export17.Media3MoviePreviewPlayer
 import com.example.ui.theme.*
 import kotlinx.coroutines.Dispatchers
@@ -265,6 +268,8 @@ fun Mission70FilmAcceptanceCard(
     val exporter = remember(context) { exporterProvider(context) }
     var filmState by remember { mutableStateOf(initialState) }
     var isBusy by remember { mutableStateOf(false) }
+    var playbackQc by remember { mutableStateOf(PlaybackQcTracker()) }
+    val resourceSnapshot = remember(context) { NextGenHardwareResourceOptimizer.detectResources(context) }
 
     LaunchedEffect(Unit) {
         if (autoInspectOnLaunch) {
@@ -336,6 +341,7 @@ fun Mission70FilmAcceptanceCard(
                 mp4PathOrUri = filmState.localFilePath,
                 movieTitle = "Adya: Dawn Over Odisha (Mission 70 • 24.0s)",
                 onPlaybackEvent = { ev ->
+                    playbackQc = NextGenAvMedia3Bridge.updatePlaybackTracker(playbackQc, ev)
                     val updated = filmState.copy(lastPlaybackEvent = ev)
                     filmState = updated
                     scope.launch(Dispatchers.IO) {
@@ -343,6 +349,32 @@ fun Mission70FilmAcceptanceCard(
                     }
                 }
             )
+
+            Surface(
+                color = StudioBackground,
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth().testTag("m70_nextgen_av_status_box")
+            ) {
+                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "NEXTGEN A/V ENGINE • 24fps CFR • -16 LUFS • BT.709 • SAR 1:1",
+                        color = CyberCyan,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "Sync: ${if (playbackQc.allCoreTransportControlsVerified) "PLAY/PAUSE/SEEK OK" else "DEVICE_PLAYBACK_PENDING"} | Lip-Sync (HI/EN/OR): CONFIGURATION_REQUIRED",
+                        color = TextSecondary,
+                        fontSize = 9.sp
+                    )
+                    Text(
+                        "Resources: ${resourceSnapshot.recommendedTier.name} • ${resourceSnapshot.cpuCores} cores • ₹0.00 cap",
+                        color = TextMuted,
+                        fontSize = 8.sp
+                    )
+                }
+            }
 
             OutlinedButton(
                 enabled = !isBusy && filmState.isReadyForPlayback,

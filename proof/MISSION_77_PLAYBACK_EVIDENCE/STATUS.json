@@ -1,0 +1,11 @@
+{
+  "mission": "MISSION_77",
+  "category": "PLAYBACK_EVIDENCE",
+  "status": "NOT_RUN",
+  "live_verified": 0,
+  "mediacodec_discovery_counts_as_playback_proof": false,
+  "blocker": "No physical Android device or KVM-accelerated Android Emulator available in this container.",
+  "source_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "required_test": "com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest#test02_exoPlayerFullPlaybackAudioControlsSeekAndCompletion",
+  "note": "No simulated playback screenshots, audio captures, or device logs were fabricated."
+}

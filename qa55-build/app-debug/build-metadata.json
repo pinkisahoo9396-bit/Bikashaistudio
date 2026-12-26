@@ -1,0 +1,19 @@
+{
+  "applicationId": "com.aistudio.bikashcinema.kmp",
+  "versionName": "1.0",
+  "versionCode": 1,
+  "minSdk": 24,
+  "targetSdk": 36,
+  "apkPath": "app-debug.apk",
+  "apkSizeBytes": 60910951,
+  "apkSha256": "32aa844d08919ae57f7d0744a2b41853a3df81f41e24afcb7d3c1a214aab1d01",
+  "androidTestApkSha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+  "androidTestApkSizeBytes": 961478,
+  "signingCertSha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+  "androidTestSigningCertSha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+  "signingCertsMatch": true,
+  "embeddedMission69Mp4Sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "embeddedMission69Mp4Verified": true,
+  "gitSha": "UNAVAILABLE_NO_GIT_IN_CONTAINER",
+  "budgetCapInr": 0.0
+}

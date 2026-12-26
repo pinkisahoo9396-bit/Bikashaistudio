@@ -103,7 +103,7 @@ fun MainAppContent(viewModel: CinemaStudioViewModel) {
             navController.navigate(targetRoute) {
                 launchSingleTop = true
                 if (targetRoute == Screen.Dashboard.route) {
-                    popUpTo(Screen.Dashboard.route) { inclusive = true }
+                    popUpTo(Screen.Dashboard.route) { inclusive = false }
                 }
             }
         }
@@ -243,7 +243,7 @@ private fun TopAppBarRow(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onHomeClick, modifier = Modifier.size(32.dp).testTag("home_icon_button")) {
+                IconButton(onClick = onHomeClick, modifier = Modifier.testTag("home_icon_button")) {
                     Icon(
                         imageVector = Icons.Default.MovieCreation,
                         contentDescription = "Home",
@@ -469,7 +469,7 @@ fun SyncAuthDialog(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
+                    IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close", tint = TextSecondary)
                     }
                 }

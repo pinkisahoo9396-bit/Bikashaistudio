@@ -296,6 +296,9 @@ class CinemaStudioViewModel @Inject constructor(
     val subscriptionCreditManager = com.example.billing.SubscriptionCreditManager(application)
     val notificationManager = com.example.service.CinemaNotificationManager(application)
 
+    // Phase 3: AI Image & Video Studio Architecture (initialized before init blocks that access it)
+    private val appDatabase = CinemaAppDatabase.getDatabase(application)
+
     init {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
@@ -331,8 +334,6 @@ class CinemaStudioViewModel @Inject constructor(
     val googleSignInStatusMessage: StateFlow<String?> = _googleSignInStatusMessage.asStateFlow()
     val syncState: StateFlow<SyncState> = syncRepository.syncState
 
-    // Phase 3: AI Image & Video Studio Architecture
-    private val appDatabase = CinemaAppDatabase.getDatabase(application)
     val movieProductionDataRepository = MovieProductionDataRepository(appDatabase.movieProductionDataDao())
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -1424,19 +1425,31 @@ class CinemaStudioViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            authManager.attemptAutoSignIn(viewModelScope)
-            syncRepository.initializeProjectEngines(_currentProjectId.value, viewModelScope)
-            syncRepository.initializeProjects(viewModelScope)
-            phase10Orchestrator.restoreAndRefresh(_currentProjectId.value)
-            runEngineDiagnostics()
+            try {
+                authManager.attemptAutoSignIn(viewModelScope)
+                syncRepository.initializeProjectEngines(_currentProjectId.value, viewModelScope)
+                syncRepository.initializeProjects(viewModelScope)
+                phase10Orchestrator.restoreAndRefresh(_currentProjectId.value)
+                runEngineDiagnostics()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("CinemaStudioVM", "Startup initialization failed", e)
+            }
         }
 
         viewModelScope.launch {
             authManager.currentUser.collect { user ->
-                securityAndAccountManager.syncCreditAccountWithAuthSession()
-                if (user != null) {
-                    syncRepository.syncPendingOfflineStates()
-                    syncRepository.startProjectsFirestoreSync(viewModelScope)
+                try {
+                    securityAndAccountManager.syncCreditAccountWithAuthSession()
+                    if (user != null) {
+                        syncRepository.syncPendingOfflineStates()
+                        syncRepository.startProjectsFirestoreSync(viewModelScope)
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.e("CinemaStudioVM", "Auth state sync failed", e)
                 }
             }
         }

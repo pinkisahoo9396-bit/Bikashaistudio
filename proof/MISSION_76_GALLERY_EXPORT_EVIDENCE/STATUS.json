@@ -1,0 +1,12 @@
+{
+  "mission": "MISSION_76",
+  "category": "GALLERY_EXPORT_EVIDENCE",
+  "status": "NOT_RUN",
+  "blocker": "No physical Android device or KVM-accelerated Android Emulator available in this container.",
+  "live_verified": 0,
+  "jvm_robolectric_contract_status": "PASS (Mission69VideoPlaybackAndGalleryExportTest: 10/10)",
+  "real_mediastore_content_uri": null,
+  "real_exported_mp4_reopen_verified": false,
+  "required_real_test": "com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest#test03_mediaStoreGalleryExportReopenAndIndependentPlayback",
+  "note": "Robolectric contract test does not substitute for real Android OS MediaStore export and independent ExoPlayer reopen evidence."
+}

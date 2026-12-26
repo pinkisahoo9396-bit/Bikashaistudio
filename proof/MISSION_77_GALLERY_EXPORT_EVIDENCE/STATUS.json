@@ -1,0 +1,10 @@
+{
+  "mission": "MISSION_77",
+  "category": "GALLERY_EXPORT_EVIDENCE",
+  "status": "NOT_RUN",
+  "live_verified": 0,
+  "mediastore_readonly_query_counts_as_export_proof": false,
+  "blocker": "No physical Android device or KVM-accelerated Android Emulator available in this container.",
+  "required_test": "com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest#test03_mediaStoreGalleryExportReopenAndIndependentPlayback",
+  "note": "No simulated MediaStore content URI or Gallery reopen proof was fabricated."
+}

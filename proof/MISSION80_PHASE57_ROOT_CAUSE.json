@@ -1,0 +1,141 @@
+{
+  "mission": "MISSION_80",
+  "title": "Phase 57 Complete Root Cause Analysis, Repair & Verification",
+  "generatedAtUtc": "2026-12-26T02:42:30Z",
+  "repository": "pinkisahoo9396-bit/Bikashaistudio",
+  "workflowPath": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+  "failedRun": {
+    "runId": 51821516029,
+    "runNumber": 27,
+    "event": "workflow_dispatch",
+    "headSha": "7c6425bf5881f52e8cdc6a66047a5fe606dce41d",
+    "url": "https://github.com/pinkisahoo9396-bit/Bikashaistudio/actions/runs/51821516029",
+    "startedAtUtc": "2026-12-25T17:24:42Z",
+    "rawLogsApiStatus": "HTTP_403_FORBIDDEN_UNAUTHENTICATED",
+    "rawLogsNote": "No GITHUB_TOKEN or gh CLI is available in this container. Exact job statuses, step timestamps, check-run annotations, and full git-tree blob diff vs commit 7c6425b were retrieved via public GitHub API; remote Gradle stderr lines were not fabricated."
+  },
+  "ownerConstraints": {
+    "zeroCostCapInr": 0.0,
+    "actualCostInr": 0.0,
+    "billingEnabledHardStop": false,
+    "applicationId": "com.aistudio.bikashcinema.kmp",
+    "firebaseProjectId": "gen-lang-client-0423243904",
+    "roomDatabaseVersionPreserved": 40,
+    "modulesPreserved": "1-69",
+    "liveVerifiedCount": 0
+  },
+  "untouchedPassingJobs": [
+    {
+      "jobId": "firestore-security-rules-qa",
+      "name": "Firestore Security Rules Emulator Tests",
+      "run27Status": "PASSED",
+      "modifiedInMission80": false
+    },
+    {
+      "jobId": "dependency-security-scan",
+      "name": "Dependency Security Audit",
+      "run27Status": "PASSED",
+      "modifiedInMission80": false
+    }
+  ],
+  "skippedJobsInRun27": [
+    {
+      "jobId": "cloud-android-emulator-lab",
+      "reason": "Skipped because Job 1 (Build APK & Static Security / Play-Policy Scan) failed."
+    },
+    {
+      "jobId": "firebase-test-lab-free-tier",
+      "reason": "Skipped because Job 1 failed; requires verified APK, WIF/OIDC auth, Spark quota, and billingEnabled == False."
+    }
+  ],
+  "failedJobAnalyses": [
+    {
+      "jobId": "python-cloud-worker-qa",
+      "githubJobId": 160209334972,
+      "name": "Python Cloud GPU Worker Tests & Preflight",
+      "failedStep": "Step #5 (failed in 2s: 17:25:13Z -> 17:25:15Z, no preflight-audit.json generated)",
+      "confidence": "CONFIRMED_100_PERCENT",
+      "sourceFile": "tier2-cloud-worker/app.py",
+      "sourceLines": "3, 180, 281, 286, 336 (before fix)",
+      "rootCause": "tier2-cloud-worker/app.py declared `from __future__ import annotations` while defining FastAPI/Pydantic request models (`GenerationRequest`, `OttPackageRequest`, `OttTokenRequest`) inside `def create_app()` local scope. Local unittest runs lacked `fastapi`/`pydantic` (caught by `except ImportError: app = None`), masking the bug. GitHub Actions Step #4 installs `fastapi>=0.115.0`, `uvicorn[standard]>=0.30.6`, and `pydantic>=2.9.0`, causing `app = create_app()` at module import time to crash immediately on unresolvable forward-reference annotations.",
+      "fixApplied": [
+        "Moved `GenerationRequest`, `OttPackageRequest`, and `OttTokenRequest` in `tier2-cloud-worker/app.py` to module global scope inside a `try: from pydantic import BaseModel, Field except ImportError: _PYDANTIC_MODELS_AVAILABLE = False` block.",
+        "Added AST regression test `test_18_fastapi_request_models_defined_at_module_scope` in `tier2-cloud-worker/tests/test_tier2_worker.py`.",
+        "Rebuilt `BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip` (124,895 bytes, SHA-256 `b4657896c3ec0f407ed5bde567442c747a106dd61181fc94e760fc23bad4d049`)."
+      ],
+      "localVerification": "PASS — 54/54 Python unit tests passed in 27.842s; startup_check.py rc=0; tier311_setup_preflight.py rc=0; bundle_zip_synced=true."
+    },
+    {
+      "jobId": "build_apk",
+      "githubJobId": 160209334962,
+      "name": "Build APK & Static Security / Play-Policy Scan",
+      "failedStep": "Step #9 (failed in 73s)",
+      "confidence": "HIGH_WORKFLOW_AND_CONFIG_ROOT_CAUSE_REMOTE_STDERR_HTTP_403",
+      "sourceFile": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+      "sourceLines": "91, 137, 152-219",
+      "rootCause": "Remote commit 7c6425b lacks local unpushed workflow/project fixes and gitignored `app/google-services.json`. Additionally, `gradle.properties` sets `org.gradle.jvmargs=-Xmx4096m` and `org.gradle.configuration-cache=true`, whereas `app/build.gradle.kts:727-728` calls `tasks.named<Test>(\"testDebugUnitTest\").get()` inside a provider and `ubuntu-latest` provides ~7 GB RAM. On 7c6425b, Job 1 also used multi-path artifact upload mismatching flat downloads in Jobs 6/7 and lacked Job 1 `apksigner` cert-match validation.",
+      "fixApplied": [
+        "Added `-Dorg.gradle.jvmargs=\"-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8\" --no-configuration-cache` to Job 1 Gradle command (line 137).",
+        "Preserved normalized `qa57-build/` artifact staging, separate `app-debug-androidTest.apk` upload, and `apksigner` SHA-256 cert-match check (lines 152-219)."
+      ],
+      "localVerification": "PASS — `:app:assembleDebug :app:assembleDebugAndroidTest` succeeded in 4m 41s; both APKs V2-signed with matching cert SHA-256 `d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97`; embedded M69 MP4 verified; 0 secret leaks, 0 broad media perms, 0 anonymous auth calls."
+    },
+    {
+      "jobId": "android-unit-robolectric-regression",
+      "githubJobId": 160209334602,
+      "name": "Android Unit, Robolectric & Regression Tests",
+      "failedStep": "Step #7 (failed in 59s, 0 report files generated)",
+      "confidence": "HIGH_WORKFLOW_AND_CONFIG_ROOT_CAUSE_REMOTE_STDERR_HTTP_403",
+      "sourceFile": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+      "sourceLines": "261-273",
+      "rootCause": "Remote Gradle command ran under `gradle.properties` defaults (`-Xmx4096m` and `org.gradle.configuration-cache=true`), which conflict with `app/build.gradle.kts:727-728` task-reference resolution during configuration cache serialization and risk memory exhaustion on `ubuntu-latest`. Exact remote Gradle stderr is inaccessible (GitHub raw logs HTTP 403).",
+      "fixApplied": [
+        "Added `-Dorg.gradle.jvmargs=\"-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8\" --no-configuration-cache` to Job 2 `:app:testDebugUnitTest` invocation (lines 263-264)."
+      ],
+      "localVerification": "PASS — Exact Phase 57 Job 2 selectors executed cleanly: 29 suites, 180/180 tests passed, 0 failures, 0 errors, 0 skipped in 2m 16s."
+    },
+    {
+      "jobId": "performance-benchmarks",
+      "githubJobId": 160209334910,
+      "name": "CinemaEngine Performance Benchmarks",
+      "failedStep": "Step #6 (failed in 75s)",
+      "confidence": "HIGH_WORKFLOW_AND_CONFIG_ROOT_CAUSE_REMOTE_STDERR_HTTP_403",
+      "sourceFile": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+      "sourceLines": "424, 436",
+      "rootCause": "Job 5B (`performance-benchmarks`) was missing the `Restore or Provision CI Debug Keystore` step present in Jobs 1 and 2, and ran `:app:benchmarkCinemaEngine` under `gradle.properties` defaults (`-Xmx4096m`, `configuration-cache=true`). Exact remote Gradle stderr is inaccessible (GitHub raw logs HTTP 403).",
+      "fixApplied": [
+        "Added `Restore or Provision CI Debug Keystore` step to Job 5B (line 424).",
+        "Added `-Dorg.gradle.jvmargs=\"-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8\" --no-configuration-cache` to `:app:benchmarkCinemaEngine` (line 436)."
+      ],
+      "localVerification": "PASS — `:app:benchmarkCinemaEngine` succeeded in 1m 43s; 9/9 benchmarks passed, totalMeasuredDurationMs=869.106ms."
+    }
+  ],
+  "node20DeprecationAdvisory": {
+    "note": "Action tags were NOT auto-bumped in Mission 80 to preserve verified workflow behavior. Verified latest GitHub release tags via API for planned upgrade:",
+    "currentToLatest": {
+      "actions/checkout": { "current": "v4", "latestRelease": "v7.0.1" },
+      "actions/upload-artifact": { "current": "v4", "latestRelease": "v7.0.2" },
+      "actions/download-artifact": { "current": "v4", "latestRelease": "v8.0.2" },
+      "actions/cache": { "current": "v4", "latestRelease": "v6.1.0" },
+      "actions/setup-python": { "current": "v5", "latestRelease": "v7.1.0" },
+      "actions/setup-node": { "current": "v4", "latestRelease": "v7.2.0" },
+      "actions/setup-java": { "current": "v5", "latestRelease": "v6.3.0" },
+      "gradle/actions/setup-gradle": { "current": "v4", "latestRelease": "v6.5.0" }
+    }
+  },
+  "filesModifiedInMission80": [
+    "tier2-cloud-worker/app.py",
+    "tier2-cloud-worker/tests/test_tier2_worker.py",
+    ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+    "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+    "qa57-build/app-debug.apk",
+    "qa57-build/app-debug-androidTest.apk",
+    "qa57-build/apk-metadata.json"
+  ],
+  "externalBlockersAndOwnerActions": [
+    "Push the repaired local files to GitHub `main` (this container has no `.git` directory or GitHub write credentials).",
+    "Configure `GOOGLE_SERVICES_JSON_BASE64` (gitignored `app/google-services.json` is absent on remote commit `7c6425b`) and WIF/OIDC secrets if running Firebase Test Lab.",
+    "Re-trigger `.github/workflows/phase57-supreme-cloud-android-lab.yml` on GitHub Actions to verify remote runner logs (especially Jobs 1, 2, 5B where raw Run #27 stderr returned HTTP 403).",
+    "No KVM/emulator/physical Android device exists in this container; `LIVE_VERIFIED = 0` remains honestly enforced until genuine device instrumentation completes."
+  ]
+}

@@ -45,6 +45,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.media.nextgen.NextGenAvMedia3Bridge
+import com.example.media.nextgen.PlaybackQcTracker
 import com.example.supremeceo42.Mission69GenuineFilmImporter
 import com.example.supremeceo42.Mission69GenuineFilmState
 import com.example.ui.components.export17.Media3MoviePreviewPlayer
@@ -64,6 +66,7 @@ fun Mission69GenuineFilmPlayerCard(
 ) {
     var remoteUrlText by remember { mutableStateOf("") }
     var showRemoteImport by remember { mutableStateOf(false) }
+    var playbackQc by remember { mutableStateOf(PlaybackQcTracker()) }
 
     val safDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -297,8 +300,37 @@ fun Mission69GenuineFilmPlayerCard(
             Media3MoviePreviewPlayer(
                 mp4PathOrUri = filmState?.localFilePath,
                 movieTitle = "Adya: First Dawn (Mission 69 • 24.52s)",
-                onPlaybackEvent = onPlaybackEvent
+                onPlaybackEvent = { ev ->
+                    playbackQc = NextGenAvMedia3Bridge.updatePlaybackTracker(playbackQc, ev)
+                    onPlaybackEvent(ev)
+                }
             )
+
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("m69_nextgen_av_status_box")
+            ) {
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = "NextGen A/V Sync Engine • मूल M69 MP4 सुरक्षित (Unmodified)",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Transport: ${if (playbackQc.allCoreTransportControlsVerified) "PLAY/PAUSE/SEEK OK" else "DEVICE_PLAYBACK_PENDING"} • Lip-Sync: CONFIGURATION_REQUIRED",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
             Button(
                 onClick = {

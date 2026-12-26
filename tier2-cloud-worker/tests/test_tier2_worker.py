@@ -428,6 +428,53 @@ class Tier2CloudWorkerTestSuite(unittest.TestCase):
             else:
                 os.environ["HF_TOKEN"] = prev
 
+    def test_18_fastapi_request_models_defined_at_module_scope(self) -> None:
+        """Regression guard for Phase 57 Run #27: future annotations + local Pydantic models crash FastAPI import."""
+        import ast
+        from pathlib import Path
+
+        app_path = Path(__file__).resolve().parents[1] / "app.py"
+        tree = ast.parse(app_path.read_text(encoding="utf-8"), filename=str(app_path))
+
+        module_level_classes: set[str] = set()
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef):
+                module_level_classes.add(node.name)
+            elif isinstance(node, ast.Try):
+                for sub in node.body:
+                    if isinstance(sub, ast.ClassDef):
+                        module_level_classes.add(sub.name)
+
+        required_models = {"GenerationRequest", "OttPackageRequest", "OttTokenRequest"}
+        self.assertTrue(
+            required_models.issubset(module_level_classes),
+            f"Missing module-scope FastAPI request models: {required_models - module_level_classes}",
+        )
+
+        # Ensure create_app() does not declare any local class referenced as a route annotation
+        create_app_fn = next(
+            (n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "create_app"),
+            None,
+        )
+        self.assertIsNotNone(create_app_fn)
+        local_classes: set[str] = set()
+        referenced_annotations: set[str] = set()
+        for node in ast.walk(create_app_fn):
+            if isinstance(node, ast.ClassDef):
+                local_classes.add(node.name)
+            elif isinstance(node, ast.FunctionDef) and node is not create_app_fn:
+                for arg in list(node.args.args) + list(node.args.kwonlyargs):
+                    if arg.annotation is not None:
+                        for sub in ast.walk(arg.annotation):
+                            if isinstance(sub, ast.Name):
+                                referenced_annotations.add(sub.id)
+        shadowed = local_classes & referenced_annotations
+        self.assertEqual(
+            shadowed,
+            set(),
+            f"Local classes inside create_app() cannot be resolved under future annotations: {shadowed}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

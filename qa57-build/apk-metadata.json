@@ -1,0 +1,19 @@
+{
+  "applicationId": "com.aistudio.bikashcinema.kmp",
+  "debugApkStatus": "PASS",
+  "normalizedArtifactDir": "qa57-build",
+  "apkPath": "qa57-build/app-debug.apk",
+  "apkSizeBytes": 57382711,
+  "apkSha256": "cb3b24adafeef1ba3a000d43f52bde45fa195349063fa19cbca805c76ed6394e",
+  "androidTestApkPath": "qa57-build/app-debug-androidTest.apk",
+  "androidTestApkSizeBytes": 961478,
+  "androidTestApkSha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+  "signingCertSha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+  "androidTestSigningCertSha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+  "signingCertsMatch": true,
+  "embeddedMission69Mp4Sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "embeddedMission69Mp4Verified": true,
+  "gitSha": "UNAVAILABLE_NO_GIT_IN_CONTAINER",
+  "actualCostInr": 0.0,
+  "apksignerScheme": "APK Signature Scheme v2"
+}
