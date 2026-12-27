@@ -789,5 +789,14 @@ fun NavigationHost(
                 onOpenVideoStudio = { viewModel.navigateTo(com.example.ui.AppScreen.VIDEO_STUDIO) }
             )
         }
+        composable(Screen.DramaMakerStudio.route) {
+            com.example.ui.screens.drama80.DramaMakerScreen(
+                onBack = { viewModel.navigateTo(com.example.ui.AppScreen.DASHBOARD) },
+                onOpenStoryboard = { viewModel.navigateTo(com.example.ui.AppScreen.STORYBOARD_STUDIO) },
+                onOpenVideoStudio = { viewModel.navigateTo(com.example.ui.AppScreen.VIDEO_STUDIO) },
+                onOpenSongsStudio = { viewModel.navigateTo(com.example.ui.AppScreen.ADYA_SONGS_STUDIO) },
+                onOpenFilmEditor = { viewModel.navigateTo(com.example.ui.AppScreen.EDITOR) }
+            )
+        }
     }
 }

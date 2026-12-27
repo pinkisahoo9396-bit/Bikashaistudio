@@ -514,6 +514,15 @@ fun CinemaNavigationHost(
                     onOpenVideoStudio = { viewModel.navigateTo(AppScreen.VIDEO_STUDIO) }
                 )
             }
+            AppScreen.DRAMA_MAKER_STUDIO -> {
+                com.example.ui.screens.drama80.DramaMakerScreen(
+                    onBack = { viewModel.navigateTo(AppScreen.DASHBOARD) },
+                    onOpenStoryboard = { viewModel.navigateTo(AppScreen.STORYBOARD_STUDIO) },
+                    onOpenVideoStudio = { viewModel.navigateTo(AppScreen.VIDEO_STUDIO) },
+                    onOpenSongsStudio = { viewModel.navigateTo(AppScreen.ADYA_SONGS_STUDIO) },
+                    onOpenFilmEditor = { viewModel.navigateTo(AppScreen.EDITOR) }
+                )
+            }
         }
     }
 }

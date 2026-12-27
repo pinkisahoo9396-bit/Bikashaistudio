@@ -48,9 +48,44 @@ class TestSupremeAiCeoRunner(unittest.TestCase):
             self.assertEqual(res["status"], "FAILED")
             self.assertEqual(res["firestore_open_allow_true_lines"], [2])
 
+    def test_audit_firebase_absent_google_services_reports_owner_setup_required(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            missing_gs = Path(td) / "google-services.json"
+            res = runner.audit_firebase_and_rules(google_services_path=missing_gs)
+            self.assertEqual(res["status"], "OWNER_SETUP_REQUIRED")
+            self.assertFalse(res["google_services_present"])
+            self.assertTrue(res["firestore_default_deny_present"])
+            self.assertEqual(res["firestore_open_allow_true_lines"], [])
+            self.assertFalse(res["secrets_exposed"])
+
+    def test_audit_firebase_wrong_project_or_malformed_json_reports_failed(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            bad_gs = tmp / "google-services.json"
+            bad_gs.write_text("{not valid json", encoding="utf-8")
+            self.assertEqual(runner.audit_firebase_and_rules(google_services_path=bad_gs)["status"], "FAILED")
+
+            wrong_proj = tmp / "wrong-project.json"
+            wrong_proj.write_text(
+                json.dumps(
+                    {
+                        "project_info": {"project_id": "remixed-project-id"},
+                        "client": [
+                            {
+                                "client_info": {"android_client_info": {"package_name": runner.EXPECTED_PACKAGE_NAME}},
+                                "oauth_client": [{"client_type": 3}],
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(runner.audit_firebase_and_rules(google_services_path=wrong_proj)["status"], "FAILED")
+
     def test_audit_firebase_and_governance_pass_on_real_repo(self) -> None:
         fb = runner.audit_firebase_and_rules()
-        self.assertEqual(fb["status"], "CONFIGURED")
+        expected_status = "CONFIGURED" if runner.DEFAULT_GOOGLE_SERVICES.exists() else "OWNER_SETUP_REQUIRED"
+        self.assertEqual(fb["status"], expected_status)
         self.assertTrue(fb["firestore_default_deny_present"])
         self.assertEqual(fb["firestore_open_allow_true_lines"], [])
         self.assertFalse(fb["secrets_exposed"])

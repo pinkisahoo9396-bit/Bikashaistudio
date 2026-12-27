@@ -144,6 +144,7 @@
     <string name="cinematic_dashboard_search_placeholder">Search 20 engines by name, role, or #01–#20…</string>
     <string name="cinematic_dashboard_clear_search_desc">Clear engine search</string>
     <string name="cinematic_dashboard_quick_one_click">1-Click Movie</string>
+    <string name="cinematic_dashboard_quick_drama_maker">Drama Maker</string>
     <string name="cinematic_dashboard_quick_gallery">Film Gallery</string>
     <string name="cinematic_dashboard_quick_telemetry">Telemetry</string>
     <string name="cinematic_dashboard_quick_api">API Vault</string>

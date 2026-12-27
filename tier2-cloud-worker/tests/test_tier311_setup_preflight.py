@@ -224,6 +224,45 @@ class TestTier311SetupPreflight(unittest.TestCase):
             self.assertFalse(insecure["live_gpu_acceptance_passed"])
             self.assertTrue(Path(insecure["evidence_json_path"]).exists())
 
+    def test_firebase_test_lab_project_parity_without_secret_google_services(self) -> None:
+        import json
+        import shutil
+        from deploy.tier311_setup_preflight import EXPECTED_FIREBASE_PROJECT_ID
+
+        real_root = WORKER_ROOT.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_root = Path(tmp)
+            # Minimal symlinks mirroring a clean public GitHub Actions checkout without app/google-services.json
+            (fake_root / "app").mkdir(parents=True, exist_ok=True)
+            for item in real_root.iterdir():
+                if item.name in ("app", "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip"):
+                    continue
+                (fake_root / item.name).symlink_to(item)
+            for app_item in (real_root / "app").iterdir():
+                if app_item.name == "google-services.json":
+                    continue
+                (fake_root / "app" / app_item.name).symlink_to(app_item)
+
+            res_absent = audit_tier311_setup_readiness(repo_root=fake_root, state_dir=fake_root / "_state")
+            self.assertFalse(res_absent["google_services_present"])
+            self.assertEqual(
+                res_absent["firebase_test_lab_project_id_source"],
+                "expected_project_id_google_services_absent",
+            )
+            self.assertTrue(res_absent["firebase_test_lab_project_parity"])
+            self.assertTrue(res_absent["deployment_files_ready"])
+
+            # Present but mismatched google-services.json MUST still fail parity
+            (fake_root / "app" / "google-services.json").write_text(
+                json.dumps({"project_info": {"project_id": "wrong-project-id"}}),
+                encoding="utf-8",
+            )
+            res_mismatch = audit_tier311_setup_readiness(repo_root=fake_root, state_dir=fake_root / "_state2")
+            self.assertTrue(res_mismatch["google_services_present"])
+            self.assertEqual(res_mismatch["firebase_test_lab_project_id_source"], "google_services_json")
+            self.assertFalse(res_mismatch["firebase_test_lab_project_parity"])
+            self.assertFalse(res_mismatch["deployment_files_ready"])
+
 
 if __name__ == "__main__":
     unittest.main()

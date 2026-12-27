@@ -83,6 +83,7 @@ sealed class Screen(
     object MultilingualCaptionEngine : Screen(route = "multilingual_caption_engine", title = "Multilingual Captions & AI", defaultIcon = Icons.Default.Subtitles)
     object AndroidWorkstation : Screen(route = "android_workstation", title = "Android AI Workstation", defaultIcon = Icons.Default.Memory)
     object SupremeCeo24Hub : Screen(route = "supreme_ceo_24_hub", title = "CEO 24 Engineers", defaultIcon = Icons.Default.Hub)
+    object DramaMakerStudio : Screen(route = "drama_maker_studio", title = "Drama Maker Studio", defaultIcon = Icons.Default.TheaterComedy)
 
     // Phase 7 Production Launch, Auth & Subscriptions
     object Onboarding : Screen(route = "onboarding_screen", title = "Onboarding", defaultIcon = Icons.Default.AutoAwesomeMotion)
@@ -177,7 +178,7 @@ sealed class Screen(
                 DiagnosticReport, ProductionDashboard, ApiDashboard, EngineTelemetry, ExportPresets, ProjectDashboard, ScriptToCinema,
                 Onboarding, Auth, UserProfile, Subscriptions, AdminDashboard, PrivacyTerms, About,
                 AiDirectorConsole, ApiKeySentinelVideo, ProductionControlCenter, CreativeControlRoom, MasterControlEcosystem, CinemaEngineRegistry,
-                VisualProductionStudio, CharacterConsistencyHub, StoryToMovieStudio, VoiceLipSyncControlRoom, MusicSoundStudio, VfxControlRoom, PostProductionStudio, AiColorGrade, ProjectGallery, TemplateGallery, Phase23VideoEngine, Phase24AudioEngine, Phase25MovieOrchestrator, GlobalPartnershipCenter, MarketingRevenueCenter, AiCeoCommandCenter, RealWorldOperationsCenter, MayaviCinemaEcosystem, SelfEvolvingIntelligence, MayaviDigitalIntelligence, SupremeMovieStudio, PaAbXstreemOtt, EmpireOs, SupremeAiCeo, SerialTvNetwork, GpuGrantsCenter, FinanceCeoCenter, AiCompanyBrain, GlobalPremiereCenter, GlobalInfraCenter, LegalMayaviStudio, ZeroCostGenius, AutonomousQaCenter, MayaviTestingEcosystem, MissUTooXOtt, MovieTransformationStudio, SupremeSamyamBrain, AdyaSongsStudio, MultilingualCaptionEngine, AndroidWorkstation, SupremeCeo24Hub
+                VisualProductionStudio, CharacterConsistencyHub, StoryToMovieStudio, VoiceLipSyncControlRoom, MusicSoundStudio, VfxControlRoom, PostProductionStudio, AiColorGrade, ProjectGallery, TemplateGallery, Phase23VideoEngine, Phase24AudioEngine, Phase25MovieOrchestrator, GlobalPartnershipCenter, MarketingRevenueCenter, AiCeoCommandCenter, RealWorldOperationsCenter, MayaviCinemaEcosystem, SelfEvolvingIntelligence, MayaviDigitalIntelligence, SupremeMovieStudio, PaAbXstreemOtt, EmpireOs, SupremeAiCeo, SerialTvNetwork, GpuGrantsCenter, FinanceCeoCenter, AiCompanyBrain, GlobalPremiereCenter, GlobalInfraCenter, LegalMayaviStudio, ZeroCostGenius, AutonomousQaCenter, MayaviTestingEcosystem, MissUTooXOtt, MovieTransformationStudio, SupremeSamyamBrain, AdyaSongsStudio, MultilingualCaptionEngine, AndroidWorkstation, SupremeCeo24Hub, DramaMakerStudio
             )).find { it.route == route } ?: Dashboard
         }
     }

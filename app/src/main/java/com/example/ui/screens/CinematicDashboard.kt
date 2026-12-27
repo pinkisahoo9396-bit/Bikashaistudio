@@ -63,6 +63,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.TheaterComedy
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -168,6 +169,7 @@ enum class EngineConnectivityStatus(val label: String) {
  */
 enum class CinematicDashboardQuickAction {
     ONE_CLICK_MOVIE,
+    DRAMA_MAKER,
     TEMPLATE_GALLERY,
     PROJECT_GALLERY,
     ENGINE_TELEMETRY,
@@ -307,6 +309,8 @@ fun CinematicDashboard(
             when (action) {
                 CinematicDashboardQuickAction.ONE_CLICK_MOVIE ->
                     viewModel.navigateTo(AppScreen.ONE_CLICK_STUDIO)
+                CinematicDashboardQuickAction.DRAMA_MAKER ->
+                    viewModel.navigateTo(AppScreen.DRAMA_MAKER_STUDIO)
                 CinematicDashboardQuickAction.TEMPLATE_GALLERY ->
                     viewModel.navigateTo(AppScreen.TEMPLATE_GALLERY)
                 CinematicDashboardQuickAction.PROJECT_GALLERY ->
@@ -901,6 +905,13 @@ private fun CinematicHeroHeader(
                         accent = colorScheme.primary,
                         testTag = "cinematic_quick_one_click_btn",
                         onClick = { onQuickAction(CinematicDashboardQuickAction.ONE_CLICK_MOVIE) }
+                    )
+                    QuickStudioActionChip(
+                        label = stringResource(R.string.cinematic_dashboard_quick_drama_maker),
+                        icon = Icons.Default.TheaterComedy,
+                        accent = AdyaElectricRed,
+                        testTag = "cinematic_quick_drama_maker_btn",
+                        onClick = { onQuickAction(CinematicDashboardQuickAction.DRAMA_MAKER) }
                     )
                     QuickStudioActionChip(
                         label = stringResource(R.string.cinematic_dashboard_quick_templates),

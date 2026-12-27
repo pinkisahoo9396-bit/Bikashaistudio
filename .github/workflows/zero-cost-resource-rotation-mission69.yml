@@ -156,14 +156,18 @@ jobs:
       - name: Build Fresh Debug APK & Instrumentation Test APK
         run: |
           ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest \
-            -Pandroid.builder.sdkDownload=true --stacktrace --no-daemon
+            -Pandroid.builder.sdkDownload=true \
+            -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            --no-configuration-cache --max-workers=2 --stacktrace --no-daemon
 
       - name: Run Targeted Mission 69 Unit Tests
         run: |
           ./gradlew :app:testDebugUnitTest \
             --tests "com.example.supremeceo42.Mission69RealMp4AndroidAcceptanceTest" \
             --tests "com.example.supremeceo42.Mission69VideoPlaybackAndGalleryExportTest" \
-            -Pandroid.builder.sdkDownload=true -PskipJacoco=true --no-daemon
+            -Pandroid.builder.sdkDownload=true -PskipJacoco=true \
+            -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            --no-configuration-cache --max-workers=2 --no-daemon
 
       - name: Verify Both APKs, Embedded MP4 SHA-256 & Build Zero-Cost CEO Ledger
         id: resource_router

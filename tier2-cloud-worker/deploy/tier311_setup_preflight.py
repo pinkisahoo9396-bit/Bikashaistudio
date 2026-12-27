@@ -23,6 +23,7 @@ if str(WORKER_ROOT) not in sys.path:
 from deploy.startup_check import run_preflight_audit  # noqa: E402
 
 SECRET_LEAK_REGEX = re.compile(r"(AIza[0-9A-Za-z_-]{35}|sk-[0-9A-Za-z]{32,}|hf_[0-9A-Za-z]{24,})")
+EXPECTED_FIREBASE_PROJECT_ID = "gen-lang-client-0423243904"
 
 REQUIRED_REPO_FILES = [
     "tier2-cloud-worker/deploy/HF_SPACE_README.md",
@@ -78,18 +79,26 @@ def audit_tier311_setup_readiness(repo_root: Path | None = None, state_dir: Path
     workflow_file = root / ".github/workflows/phase57-supreme-cloud-android-lab.yml"
     wf_text = workflow_file.read_text(encoding="utf-8", errors="ignore") if workflow_file.exists() else ""
     google_services_file = root / "app/google-services.json"
+    google_services_present = google_services_file.exists()
     gs_project_id = ""
-    if google_services_file.exists():
+    if google_services_present:
         try:
             gs_data = json.loads(google_services_file.read_text(encoding="utf-8"))
             gs_project_id = str(gs_data.get("project_info", {}).get("project_id", ""))
         except Exception:
             gs_project_id = ""
 
+    if google_services_present:
+        ftl_project_parity = bool(gs_project_id) and (gs_project_id in wf_text)
+        ftl_project_source = "google_services_json"
+    else:
+        ftl_project_parity = EXPECTED_FIREBASE_PROJECT_ID in wf_text
+        ftl_project_source = "expected_project_id_google_services_absent"
+
     ci_checks = {
         "kvm_emulator_matrix_configured": "reactivecircus/android-emulator-runner@v2" in wf_text,
         "firebase_test_lab_physical_configured": "gcloud firebase test android run" in wf_text,
-        "firebase_test_lab_project_id_matches_google_services": bool(gs_project_id) and (gs_project_id in wf_text),
+        "firebase_test_lab_project_id_matches_google_services": ftl_project_parity,
         "tier3_tests_included": "com.example.tier3.*" in wf_text,
         "mediacodec_and_mediastore_checks": ("dumpsys media.codec" in wf_text and "content://media/external/video/media" in wf_text),
         "redacts_secrets_from_logcat": "[REDACTED_TOKEN]" in wf_text,
@@ -177,6 +186,8 @@ def audit_tier311_setup_readiness(repo_root: Path | None = None, state_dir: Path
         "hf_zerogpu_runtime_requirements_ready": ("gradio" in hf_reqs_text and "spaces" in hf_reqs_text and "diffusers" in hf_reqs_text),
         "port_env_handling_valid": port_env_handling_valid,
         "bearer_auth_guard_valid": bearer_auth_guard_valid,
+        "google_services_present": google_services_present,
+        "firebase_test_lab_project_id_source": ftl_project_source,
         "firebase_test_lab_project_parity": ci_checks["firebase_test_lab_project_id_matches_google_services"],
         "android_cloud_lab_workflow_checks": ci_checks,
         "free_gpu_options": free_gpu_options,

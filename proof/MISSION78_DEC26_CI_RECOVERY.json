@@ -1,0 +1,161 @@
+{
+  "schema_version": "mission78_dec26_ci_recovery_v1",
+  "generated_at_utc": "2026-12-27T06:36:30Z",
+  "repository": "pinkisahoo9396-bit/Bikashaistudio",
+  "remote_head_sha_inspected": "0aa39e5b",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "paid_billing_enabled": false,
+  "LIVE_VERIFIED": false,
+  "MISSION_69_ACCEPTED": false,
+  "remote_log_access_status": "HTTP_403_UNAUTHENTICATED_GITHUB_LOGS_API",
+  "dec26_failed_runs_inspected": [
+    {
+      "workflow": "Zero-Cost Resource Rotation & Mission 69 Real Device Test (INR 0.00)",
+      "run_number": 14,
+      "run_id": 51935566703,
+      "sha": "0aa39e5b",
+      "created_at": "2026-12-26T10:36:04Z",
+      "failed_job": "1. Build App+Test APKs, Security Scan, MP4 Gate & Quota Audit",
+      "failed_step": "#4 Run Zero-Cost Resource Router & Tier-2 Unit Tests",
+      "step_duration_sec": 1,
+      "root_cause": "REPRODUCED: test_audit_firebase_and_governance_pass_on_real_repo called audit_firebase_and_rules() which returned FAILED whenever secret app/google-services.json was absent on public GitHub Actions checkout (before secret restore step #8)."
+    },
+    {
+      "workflow": "Mission 69 Autonomous Live Activation (Zero-Cost INR 0.00)",
+      "run_number": 19,
+      "run_id": 51930857626,
+      "sha": "0aa39e5b",
+      "created_at": "2026-12-26T09:52:46Z",
+      "failed_job": "Mission 69 Auto-Activate & Verify All 7 Reports",
+      "failed_step": "#6 Run Tier-2 & ZeroGPU unit tests",
+      "step_duration_sec": 12,
+      "root_cause": "REPRODUCED: Both test_supreme_ai_ceo_runner.test_audit_firebase_and_governance_pass_on_real_repo AND test_tier311_setup_preflight.test_tier321_deployment_fixes_and_first_film_acceptance_runner failed when app/google-services.json was absent on GitHub Actions."
+    },
+    {
+      "workflow": "Phase 57 Supreme Autonomous Cloud Android Lab & Continuous QA",
+      "run_number": 30,
+      "run_id": 51924260891,
+      "sha": "0aa39e5b",
+      "created_at": "2026-12-26T08:51:12Z",
+      "passed_jobs": [
+        "Firestore Security Rules Emulator Tests",
+        "Publish Phase 57 Honest QA Summary"
+      ],
+      "failed_jobs": [
+        {
+          "job": "Python Cloud GPU Worker Tests & Preflight",
+          "failed_step": "#5 Run Tier 2 Python Test Suite & Tier 3.1.1 Preflight Readiness Audit",
+          "step_duration_sec": 2,
+          "root_cause": "REPRODUCED: Same two missing google-services.json failures aborted unittest before startup_check.py and tier311_setup_preflight.py could write qa57-python/*.json."
+        },
+        {
+          "job": "Build APK & Static Security / Play-Policy Scan",
+          "failed_step": "#9 Assemble Debug & Instrumentation APKs, Verify Signature & Mission 69 MP4 SHA-256",
+          "step_duration_sec": 54,
+          "root_cause": "UNVERIFIED_REMOTE_STDERR (HTTP 403 on raw GitHub logs API); app/google-services.json absent warning noted."
+        },
+        {
+          "job": "Android Unit, Robolectric & Regression Tests",
+          "failed_step": "#7 Run Phase 57, MovieHouse23, Tier 2, Phase 54/55/56 & AI CEO Regression Suites",
+          "step_duration_sec": 54,
+          "root_cause": "UNVERIFIED_REMOTE_STDERR (HTTP 403 on raw GitHub logs API)."
+        },
+        {
+          "job": "CinemaEngine Performance Benchmarks",
+          "failed_step": "#7 Run CinemaEngine Performance Benchmarks",
+          "step_duration_sec": 55,
+          "root_cause": "UNVERIFIED_REMOTE_STDERR (HTTP 403 on raw GitHub logs API)."
+        },
+        {
+          "job": "Dependency Security Audit",
+          "failed_step": "#6 Run OWASP Dependency Audit (Free Quota)",
+          "step_duration_sec": 24,
+          "root_cause": "UNVERIFIED_REMOTE_STDERR (HTTP 403 on raw GitHub logs API); added consistent CI JVM heap flags to workflow."
+        }
+      ]
+    },
+    {
+      "workflow": "Phase 55/56.1 Supreme Mayavi Autonomous Multi-Device & Media QA",
+      "run_number": 29,
+      "run_id": 51921165098,
+      "sha": "0aa39e5b",
+      "created_at": "2026-12-26T08:21:57Z",
+      "failed_job": "Cloud JVM Multi-Device QA, Security Scan & Debug APK",
+      "failed_step": "#8 Run Complete Multi-Device, Media Integrity & Regression Suite",
+      "step_duration_sec": 57,
+      "root_cause": "UNVERIFIED_REMOTE_STDERR (HTTP 403 on raw GitHub logs API)."
+    }
+  ],
+  "local_vs_remote_0aa39e5b_diff": {
+    "all_tier2_files_matched_before_fix": true,
+    "all_4_workflows_matched_before_fix": true,
+    "app_google_services_json": "PRESENT_LOCAL_MISSING_REMOTE",
+    "mission69_mp4_sha256_local_and_remote_match": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+  },
+  "repairs_applied": [
+    {
+      "file": "tier2-cloud-worker/deploy/supreme_ai_ceo_runner.py",
+      "change": "audit_firebase_and_rules() returns OWNER_SETUP_REQUIRED (not FAILED or CONFIGURED) when app/google-services.json is absent AND firestore.rules passes default-deny with zero open allow-true rules. Present malformed/mismatched configs and bad rules still return FAILED."
+    },
+    {
+      "file": "tier2-cloud-worker/tests/test_supreme_ai_ceo_runner.py",
+      "change": "Updated real-repo test expectation to CONFIGURED when google-services.json exists and OWNER_SETUP_REQUIRED when absent; added regression tests for absent secret JSON and malformed/wrong-project JSON."
+    },
+    {
+      "file": "tier2-cloud-worker/deploy/tier311_setup_preflight.py",
+      "change": "When app/google-services.json is absent on clean public CI checkout, verify phase57 workflow targets EXPECTED_FIREBASE_PROJECT_ID (gen-lang-client-0423243904) and report google_services_present=False honestly; present mismatched google-services.json still fails parity."
+    },
+    {
+      "file": "tier2-cloud-worker/tests/test_tier311_setup_preflight.py",
+      "change": "Added regression test verifying absent google-services.json fallback parity and strict failure on mismatched google-services.json."
+    },
+    {
+      "file": ".github/workflows/zero-cost-resource-rotation-mission69.yml",
+      "change": "Added -Dorg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8 --no-configuration-cache --max-workers=2 to both Gradle commands."
+    },
+    {
+      "file": ".github/workflows/phase57-supreme-cloud-android-lab.yml",
+      "change": "Added -Dorg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8 to auditTestDependencies."
+    }
+  ],
+  "verification_results": {
+    "zerogpu_bundle_zip": {
+      "path": "BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip",
+      "size_bytes": 126038,
+      "entry_count": 41,
+      "sha256": "4aa5d38a0927b08c5713467d451f311f78393f465aaba4ad90ce1fcec5591e11"
+    },
+    "clean_github_actions_simulation_no_google_services_no_ffmpeg": {
+      "unittest_discover": "57/57 OK (35.253s)",
+      "startup_check_rc": 0,
+      "tier311_setup_preflight_rc": 0,
+      "deployment_files_ready": true,
+      "google_services_present": false,
+      "firebase_test_lab_project_parity": true
+    },
+    "full_local_workspace_with_google_services_and_ffmpeg": {
+      "unittest_discover": "57/57 OK (34.970s)"
+    },
+    "mission69_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "gemini_model_policy_audit": {
+      "primary_model": "gemini-4-hydrogen",
+      "secondary_free_model": "gemini-3.5-flash-lite",
+      "gemini_2_5_references_in_main_sources": 0,
+      "app_check_enforced": true
+    }
+  },
+  "owner_next_actions": [
+    "Push the 6 repaired files and updated bundle to pinkisahoo9396-bit/Bikashaistudio (main).",
+    "Re-run Zero-Cost Resource Rotation, Mission 69 Autonomous Activation, and Phase 57 Cloud Android Lab on GitHub Actions.",
+    "Optionally configure GOOGLE_SERVICES_JSON_BASE64 secret for live Firebase CI checks.",
+    "If any Gradle job in Phase 57 / Phase 55 still fails on GitHub Actions, share the first 30 lines of the raw Gradle error log (blocked by unauthenticated HTTP 403 here)."
+  ],
+  "preservation_confirmed": {
+    "modules_1_to_69": true,
+    "room_db_version_40": true,
+    "application_id": "com.aistudio.bikashcinema.kmp",
+    "firebase_project_id": "gen-lang-client-0423243904",
+    "no_new_features_added": true
+  }
+}

@@ -255,7 +255,10 @@ enum class AppScreen(val title: String, val iconRes: String) {
     ANDROID_WORKSTATION("AI Workstation", "memory"),
 
     // Supreme AI CEO 24-Engineer Autonomous Coordinator
-    SUPREME_CEO_24_HUB("CEO 24 Agents", "hub")
+    SUPREME_CEO_24_HUB("CEO 24 Agents", "hub"),
+
+    // Drama Maker Studio (Series, Tension Arc, TTS Table Read & Screenplay/SRT Export)
+    DRAMA_MAKER_STUDIO("Drama Maker Studio", "theater_comedy")
 }
 
 @HiltViewModel

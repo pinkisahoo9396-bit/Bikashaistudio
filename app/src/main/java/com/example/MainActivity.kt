@@ -736,6 +736,7 @@ private fun StudioBottomNavigation(
                     AppScreen.MULTILINGUAL_CAPTION_ENGINE -> Icons.Default.Subtitles
                     AppScreen.ANDROID_WORKSTATION -> Icons.Default.Memory
                     AppScreen.SUPREME_CEO_24_HUB -> Icons.Default.Hub
+                    AppScreen.DRAMA_MAKER_STUDIO -> Icons.Default.TheaterComedy
                 }
 
                 Surface(
@@ -851,6 +852,7 @@ private fun StudioBottomNavigation(
                                 AppScreen.MULTILINGUAL_CAPTION_ENGINE -> "Captions AI"
                                 AppScreen.ANDROID_WORKSTATION -> "Workstation"
                                 AppScreen.SUPREME_CEO_24_HUB -> "CEO 24"
+                                AppScreen.DRAMA_MAKER_STUDIO -> "Drama Maker"
                             },
                             color = if (isSelected) TextPrimary else TextSecondary,
                             fontSize = 9.sp,
@@ -1029,5 +1031,6 @@ private fun appScreenToRoute(screen: AppScreen): String = when (screen) {
     AppScreen.MULTILINGUAL_CAPTION_ENGINE -> Screen.MultilingualCaptionEngine.route
     AppScreen.ANDROID_WORKSTATION -> Screen.AndroidWorkstation.route
     AppScreen.SUPREME_CEO_24_HUB -> Screen.SupremeCeo24Hub.route
+    AppScreen.DRAMA_MAKER_STUDIO -> Screen.DramaMakerStudio.route
 }
 

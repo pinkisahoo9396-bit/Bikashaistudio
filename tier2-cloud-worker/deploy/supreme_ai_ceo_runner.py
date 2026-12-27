@@ -244,11 +244,12 @@ def audit_firebase_and_rules(
     expected_apk_sha1: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Audit Firebase configuration (no secret output) and Firestore zero-trust security rules."""
+    gs_present = google_services_path.exists()
     gs_ok = False
     project_id = None
     android_sha1s: List[str] = []
     web_client_present = False
-    if google_services_path.exists():
+    if gs_present:
         try:
             gs = json.loads(google_services_path.read_text(encoding="utf-8"))
             project_id = gs.get("project_info", {}).get("project_id")
@@ -275,22 +276,39 @@ def audit_firebase_and_rules(
             if _OPEN_ALLOW_TRUE_RE.search(line):
                 open_allow_true_lines.append(idx)
 
+    rules_ok = rules_default_deny and not open_allow_true_lines
     sha1_matches = (
         expected_apk_sha1.lower() in android_sha1s
         if (expected_apk_sha1 and android_sha1s)
         else None
     )
-    all_ok = (
-        gs_ok
+    gs_config_ok = (
+        gs_present
+        and gs_ok
         and project_id == EXPECTED_FIREBASE_PROJECT
         and web_client_present
-        and rules_default_deny
-        and not open_allow_true_lines
         and (sha1_matches is not False)
     )
+    if gs_config_ok and rules_ok:
+        status = "CONFIGURED"
+        detail = (
+            "Firebase project, OAuth SHA-1 match, and default-deny Firestore rules verified (zero open allow-true rules)."
+        )
+    elif (not gs_present) and rules_ok:
+        status = "OWNER_SETUP_REQUIRED"
+        detail = (
+            "OWNER_SETUP_REQUIRED: app/google-services.json is absent on this host "
+            "(inject GOOGLE_SERVICES_JSON_BASE64 secret in CI); Firestore default-deny "
+            "security rules verified with zero open allow-true rules."
+        )
+    else:
+        status = "FAILED"
+        detail = "Firebase config or Firestore security rules check failed."
+
     return {
         "department": "firebase_autonomous_manager",
-        "status": "CONFIGURED" if all_ok else "FAILED",
+        "status": status,
+        "google_services_present": gs_present,
         "project_id": project_id,
         "target_package_present": gs_ok,
         "android_oauth_sha1_count": len(android_sha1s),
@@ -299,11 +317,7 @@ def audit_firebase_and_rules(
         "firestore_default_deny_present": rules_default_deny,
         "firestore_open_allow_true_lines": open_allow_true_lines,
         "secrets_exposed": False,
-        "detail": (
-            "Firebase project, OAuth SHA-1 match, and default-deny Firestore rules verified (zero open allow-true rules)."
-            if all_ok
-            else "Firebase config or Firestore security rules check failed."
-        ),
+        "detail": detail,
     }
 
 
