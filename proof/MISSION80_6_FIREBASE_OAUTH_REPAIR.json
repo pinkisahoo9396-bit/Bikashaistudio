@@ -1,0 +1,44 @@
+{
+  "mission": "MISSION_80_6_FIREBASE_OAUTH_RESOURCE_REPAIR",
+  "repository": "pinkisahoo9396-bit/Bikashaistudio",
+  "firebase_project_id": "gen-lang-client-0423243904",
+  "application_id": "com.aistudio.bikashcinema.kmp",
+  "zero_cost_cap_inr": 0.0,
+  "actual_cost_inr": 0.0,
+  "FIREBASE_JSON_STATUS": "PRESENT_AND_VALID_LOCAL_MISSING_ON_GITHUB_PUBLIC_REPO",
+  "WEB_OAUTH_CLIENT_STATUS": "PRESENT_CLIENT_TYPE_3_AND_ANDROID_SHA1_MATCHES_DEBUG_KEYSTORE",
+  "GOOGLE_SERVICES_RESOURCE_STATUS": "GENERATED_LOCALLY_IN_PROCESS_DEBUG_GOOGLE_SERVICES",
+  "AUTHMANAGER_STATUS": "REPAIRED_DYNAMIC_LOOKUP_NO_FAKE_ID_FAIL_CLOSED",
+  "KOTLIN_COMPILATION": "PASS",
+  "ANDROID_BUILD": "PASS",
+  "ANDROID_TEST_BUILD": "PASS",
+  "details": {
+    "local_google_services_size_bytes": 2500,
+    "project_number": "147740048561",
+    "android_oauth_sha1_matches_debug_keystore": true,
+    "debug_keystore_sha1": "17:78:49:4F:45:AE:8E:93:F9:7B:CA:1C:CE:FB:6C:11:84:B5:E0:C2",
+    "web_oauth_client_type_3_present": true,
+    "default_web_client_id_generated_in_values_xml": true,
+    "compile_time_r_string_default_web_client_id_refs_remaining": 0,
+    "r8_keep_xml_added": "app/src/main/res/raw/keep.xml",
+    "hardcoded_or_fake_oauth_ids_added": false,
+    "anonymous_auth_calls": 0,
+    "ci_workflows_updated_with_optional_google_services_secret_restore": [
+      ".github/workflows/phase57-supreme-cloud-android-lab.yml (Jobs 2 & 5B)",
+      ".github/workflows/phase55-supreme-mayavi-qa-ecosystem.yml"
+    ],
+    "app_apk_size_bytes": 57596417,
+    "app_apk_sha256": "b67dff5f7d93b93deae08cf62e5c67dec2d0ab0860f3ffa696f7b7b078e0bd40",
+    "android_test_apk_size_bytes": 961478,
+    "android_test_apk_sha256": "173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740",
+    "signing_certs_match": true,
+    "signing_cert_sha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+    "embedded_mission69_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+  },
+  "REMAINING_BLOCKERS": [
+    "Push AuthManager.kt, keep.xml, and updated workflows to GitHub main and re-run Phase 57 / Phase 55 / Zero-Cost workflows.",
+    "Add GOOGLE_SERVICES_JSON_BASE64 repository secret in GitHub Settings so CI builds embed the real Firebase Google Sign-In config (without committing google-services.json publicly).",
+    "Confirm Google Sign-In provider is enabled in Firebase Console Authentication > Sign-in method (cannot be toggled via local workspace alone).",
+    "Live Android device playback & Gallery export still pending (LIVE_VERIFIED = 0)."
+  ]
+}

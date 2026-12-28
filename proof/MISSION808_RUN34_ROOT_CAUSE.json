@@ -1,0 +1,61 @@
+{
+  "report": "MISSION808_RUN34_ROOT_CAUSE",
+  "generatedAtUtc": "2026-12-27T20:24:00Z",
+  "repository": "pinkisahoo9396-bit/Bikashaistudio",
+  "headSha": "a68ba568",
+  "workflowsInvestigated": {
+    "phase57Run34": {
+      "runId": 52101056028,
+      "jobs": {
+        "buildApkAndStaticSecurityScan": "FAIL (unpushed AuthManager.kt:79/142 R.string.default_web_client_id; app/google-services.json absent on GitHub)",
+        "androidUnitRobolectricAndRegressionTests": "FAIL (same commit a68ba568; no test reports uploaded)",
+        "cinemaEnginePerformanceBenchmarks": "FAIL (same commit a68ba568)",
+        "dependencySecurityAudit": "FAIL (build.gradle.kts:45-47 passed empty string NVD_API_KEY='' causing NvdApiException: Invalid API Key, length of 0 too short + NoDataException)",
+        "firestoreSecurityRulesEmulatorTests": "PASS",
+        "pythonCloudGpuWorkerTestsAndPreflight": "PASS (Mission 78 fix verified live on GitHub Actions!)",
+        "publishPhase57HonestQaSummary": "PASS"
+      }
+    },
+    "cinemaEngineCiRun22": {
+      "runId": 52090650138,
+      "jobs": {
+        "owaspAuditTestDependencies": "FAIL (same NVD_API_KEY='' bug on a68ba568)",
+        "testCinemaEngineJacocoBadgeBenchmarksPitest": "FAIL (same unpushed AuthManager.kt:79/142 on a68ba568; no test reports uploaded)"
+      }
+    },
+    "phase55Run33": {
+      "runId": 52097578578,
+      "jobs": {
+        "cloudJvmMultiDeviceQaSecurityScanDebugApk": "FAIL (same commit a68ba568; Step #8 failed before JUnit XML generation; raw log HTTP 403 unauthenticated)"
+      }
+    }
+  },
+  "localVerificationSummary": {
+    "googleServicesProcessDebug": "PASS",
+    "compileDebugKotlin": "PASS",
+    "assembleDebug": "PASS (58064249 bytes, SHA-256 f935fb259d6d661c0e5a32f0224228f1fe0c0fcbe9b6775fff7159f7a642112c)",
+    "assembleDebugAndroidTest": "PASS (961478 bytes, SHA-256 173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740)",
+    "embeddedMission69Mp4Sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "phase55And57CombinedRegressionTests": "PASS (33 suites, 200/200 passed, 0 failed, 0 errors, 0 skipped)",
+    "testCinemaEngine": "PASS (18 suites, 131/131 passed, 0 failed, 0 errors, 0 skipped)",
+    "jacocoCinemaEngineReport": {
+      "status": "PASS",
+      "instructionPct": 76.81,
+      "branchPct": 60.69,
+      "linePct": 83.51,
+      "complexityPct": 54.93,
+      "methodPct": 63.86,
+      "classPct": 82.42
+    },
+    "benchmarkCinemaEngine": "PASS (9/9 benchmarks passed, totalMeasuredDurationMs=894.76)",
+    "pitestCinemaEngine": "NOT_RUN_LOCALLY",
+    "owaspAuditTestDependencies": "OWNER_SETUP_REQUIRED (empty-key crash fixed; proceeded into dependencyCheckAggregate without NvdApiException, timed out at 90s anonymously with NVD_API_KEY unset)",
+    "pythonWorkerTests": "57/57 PASS",
+    "tier2WorkerAuthTokensSet": false,
+    "gpuAvailable": false,
+    "mission69Accepted": false,
+    "liveVerified": 0,
+    "zeroCostCapInr": 0.0,
+    "actualSpentInr": 0.0
+  }
+}

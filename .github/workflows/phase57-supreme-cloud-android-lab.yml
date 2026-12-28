@@ -256,6 +256,14 @@ jobs:
             keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Restore Optional google-services.json from Secret (When Configured)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
+          fi
+
       - name: Run Phase 57, MovieHouse23, Tier 2, Phase 54/55/56 & AI CEO Regression Suites
         run: |
           ./gradlew :app:testDebugUnitTest \
@@ -389,7 +397,12 @@ jobs:
       - name: Run OWASP Dependency Audit (Free Quota)
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: ./gradlew auditTestDependencies -Pandroid.builder.sdkDownload=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --no-configuration-cache --no-parallel --stacktrace
+        run: |
+          if [ -z "${NVD_API_KEY:-}" ]; then
+            unset NVD_API_KEY
+            echo "::warning::OWNER_SETUP_REQUIRED — NVD_API_KEY secret is unset; running anonymous free-tier NVD update (delay=8000ms)."
+          fi
+          ./gradlew auditTestDependencies -Pandroid.builder.sdkDownload=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --no-configuration-cache --no-parallel --stacktrace
 
   # ---------------------------------------------------------------------------
   # JOB 5B: Performance Benchmarks (CinemaEngine Throughput & Latency Gate)
@@ -427,6 +440,14 @@ jobs:
             base64 --decode debug.keystore.base64 > debug.keystore
           elif [ ! -f debug.keystore ]; then
             keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Restore Optional google-services.json from Secret (When Configured)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
           fi
 
       - name: Run CinemaEngine Performance Benchmarks

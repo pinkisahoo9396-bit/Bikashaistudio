@@ -1,0 +1,48 @@
+{
+  "report": "PHASE55_RUN33_ROOT_CAUSE",
+  "generatedAtUtc": "2026-12-27T20:24:00Z",
+  "repository": "pinkisahoo9396-bit/Bikashaistudio",
+  "workflow": "Phase 55/56.1 Supreme Mayavi Autonomous Multi-Device & Media QA",
+  "runNumber": 33,
+  "runId": 52097578578,
+  "headSha": "a68ba568",
+  "failedJob": "Cloud JVM Multi-Device QA, Security Scan & Debug APK",
+  "failedJobId": 161090718996,
+  "failedStep": {
+    "number": 8,
+    "name": "Run Complete Multi-Device, Media Integrity & Regression Suite"
+  },
+  "rawJobLogAccess": "HTTP 403 Forbidden (GitHub Actions job logs require authentication; exact raw stdout line could not be fetched unauthenticated)",
+  "evidenceConfirmedViaApiAndRemoteFiles": {
+    "sameCommitAsPhase57Run34AndCinemaEngineRun22": true,
+    "headSha": "a68ba568",
+    "testReportArtifactsUploaded": false,
+    "googleServicesJsonOnRemoteCommit": false,
+    "remoteAuthManagerLinesWithCompileTimeResource": [
+      "app/src/main/java/com/example/auth/AuthManager.kt:79 -> context.getString(R.string.default_web_client_id)",
+      "app/src/main/java/com/example/auth/AuthManager.kt:142 -> activity.getString(R.string.default_web_client_id)"
+    ],
+    "comparisonWithPhase57Run34": "Identical commit a68ba568; Phase 57 Run #34 explicitly confirmed AuthManager.kt:79:40 and 142:41 Unresolved reference 'default_web_client_id'. Phase 55 Run #33 failed in Step #8 before emitting any JUnit XML reports, consistent with the same unpushed AuthManager.kt compile-time dependency when app/google-services.json is absent on GitHub."
+  },
+  "localFixApplied": {
+    "authManager": "Replaced compile-time R.string.default_web_client_id references with resolveDefaultWebClientId(context) using resources.getIdentifier('default_web_client_id', 'string', context.packageName); fail-closed null handling preserved, zero fake/hardcoded OAuth IDs.",
+    "keepXml": "Added app/src/main/res/raw/keep.xml with tools:keep='@string/default_web_client_id' to prevent R8 resource shrinking.",
+    "remainingCompileTimeDefaultWebClientIdRefs": 0
+  },
+  "localVerification": {
+    "staticSecretScan": "PASS (0 hardcoded AIza/sk- keys in app/src/main/java)",
+    "googleServicesResource": "PASS (app/google-services.json present locally, default_web_client_id generated in app/build/generated/res/processDebugGoogleServices/values/values.xml)",
+    "compileDebugKotlin": "PASS",
+    "assembleDebug": "PASS (58064249 bytes, SHA-256 f935fb259d6d661c0e5a32f0224228f1fe0c0fcbe9b6775fff7159f7a642112c)",
+    "assembleDebugAndroidTest": "PASS (961478 bytes, SHA-256 173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740)",
+    "embeddedMission69Mp4Sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "phase55RegressionSuite": "PASS (21 suites, 124/124 passed, 0 failed, 0 errors, 0 skipped)"
+  },
+  "zeroCostStatus": "INR 0.00",
+  "remainingBlockers": [
+    "Owner must push local repaired files (AuthManager.kt, keep.xml, build.gradle.kts, workflows) to GitHub main so remote commit advances past a68ba568.",
+    "Owner should add GOOGLE_SERVICES_JSON_BASE64 secret to GitHub Actions for live Firebase configuration in CI.",
+    "Raw unauthenticated Run #33 log download returned HTTP 403; re-run Phase 55/56.1 on GitHub after pushing to confirm remote green status.",
+    "LIVE_VERIFIED remains 0 (no physical Android device playback/Gallery export evidence executed here)."
+  ]
+}

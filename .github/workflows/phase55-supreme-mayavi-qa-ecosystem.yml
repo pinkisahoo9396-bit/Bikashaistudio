@@ -92,6 +92,14 @@ jobs:
             keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Restore Optional google-services.json from Secret (When Configured)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
+          fi
+
       - name: Defensive Static Secret Exposure Scan (Zero Secrets in Code)
         run: |
           set -euo pipefail
@@ -105,6 +113,8 @@ jobs:
         run: |
           ./gradlew :app:testDebugUnitTest \
             -Pandroid.builder.sdkDownload=true \
+            -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            --no-configuration-cache \
             --tests "com.example.qa55.*" \
             --tests "com.example.qa54.Phase54MultiDeviceAutonomousQaTest" \
             --tests "com.example.orchestrator25.Tier1RealDeviceVerificationTest" \
@@ -118,7 +128,7 @@ jobs:
       - name: Assemble Debug & Instrumentation APKs, Verify Package, Certs, MP4 & SHA-256 Manifests
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.builder.sdkDownload=true --max-workers=2 --stacktrace
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.builder.sdkDownload=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --no-configuration-cache --max-workers=2 --stacktrace
           APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
           META_PATH="app/build/outputs/apk/debug/output-metadata.json"
           TEST_APK_PATH="app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"

@@ -41,13 +41,19 @@ dependencyCheck {
         .get()
     )
   }
+  val resolvedNvdApiKey = System.getenv("NVD_API_KEY")
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+    ?: providers.gradleProperty("nvdApiKey").orNull
+      ?.trim()
+      ?.takeIf { it.isNotEmpty() }
   nvd {
-    apiKey = System.getenv("NVD_API_KEY")
-      ?: providers.gradleProperty("nvdApiKey").orNull
-      ?: ""
+    if (resolvedNvdApiKey != null) {
+      apiKey = resolvedNvdApiKey
+    }
     delay = providers.gradleProperty("owaspNvdDelayMs")
       .map { it.toInt() }
-      .orElse(if (System.getenv("NVD_API_KEY").isNullOrBlank()) 8000 else 1500)
+      .orElse(if (resolvedNvdApiKey == null) 8000 else 1500)
       .get()
     maxRetryCount = providers.gradleProperty("owaspNvdMaxRetryCount")
       .map { it.toInt() }

@@ -12,7 +12,6 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -75,10 +74,9 @@ class AuthManager(private val context: Context) {
             return
         }
 
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (e: Exception) {
-            Log.w(TAG, "default_web_client_id not available for silent sign-in: ${e.message}")
+        val clientId = resolveDefaultWebClientId(context)
+        if (clientId == null) {
+            Log.w(TAG, "default_web_client_id not available for silent sign-in")
             onUnauthenticated()
             return
         }
@@ -138,9 +136,8 @@ class AuthManager(private val context: Context) {
         onError: (String) -> Unit,
         onCancelled: () -> Unit = {}
     ) {
-        val clientId = try {
-            activity.getString(R.string.default_web_client_id)
-        } catch (e: Exception) {
+        val clientId = resolveDefaultWebClientId(activity)
+        if (clientId == null) {
             onError("Google Sign-In configuration missing: default_web_client_id not found")
             return
         }
@@ -277,5 +274,22 @@ class AuthManager(private val context: Context) {
             "director@bikashcinema.com"
         )
         return adminEmails.contains(email) || email.endsWith("@bikashcinema.com")
+    }
+
+    /**
+     * Resolves the Google Services plugin-generated `default_web_client_id` string resource
+     * without introducing a hard compile-time `R.string` dependency when CI builds run without
+     * the secret `app/google-services.json`. Never fabricates or hardcodes an OAuth client ID.
+     */
+    private fun resolveDefaultWebClientId(context: Context): String? {
+        val resId = context.resources.getIdentifier(
+            "default_web_client_id",
+            "string",
+            context.packageName
+        )
+        if (resId == 0) return null
+        return runCatching { context.getString(resId).trim() }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() }
     }
 }

@@ -828,6 +828,7 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           if [ -z "$NVD_API_KEY" ]; then
+            unset NVD_API_KEY
             echo "::warning::OWNER_SETUP_REQUIRED — NVD_API_KEY secret is unset; using configured retry (maxRetryCount=10, delay=8000ms). Anonymous NVD updates may still hit HTTP 403/429 rate limits."
           fi
           ./gradlew auditTestDependencies \

@@ -18,7 +18,7 @@ android {
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
   compilerOptions {
-    freeCompilerArgs.add("-Xbackend-threads=2")
+    freeCompilerArgs.add("-Xbackend-threads=4")
   }
 }
 
