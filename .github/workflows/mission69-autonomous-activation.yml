@@ -61,10 +61,11 @@ jobs:
           TIER2_WORKER_URL: ${{ secrets.TIER2_WORKER_URL }}
           TIER2_WORKER_AUTH_TOKENS: ${{ secrets.TIER2_WORKER_AUTH_TOKENS }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          INPUT_VIDEO_MODEL: ${{ github.event.inputs.video_model || 'wan_2_1_1_3b' }}
         run: |
           set +e
           python3 tier2-cloud-worker/deploy/mission69_auto_activator.py \
-            --video-model "${{ github.event.inputs.video_model || 'wan_2_1_1_3b' }}" \
+            --video-model "$INPUT_VIDEO_MODEL" \
             --output-dir acceptance_evidence/mission69
           RC=$?
           echo "activator_exit_code=$RC" >> "$GITHUB_OUTPUT"

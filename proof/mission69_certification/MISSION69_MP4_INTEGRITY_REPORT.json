@@ -1,0 +1,59 @@
+{
+  "report": "MISSION69_MP4_INTEGRITY_REPORT",
+  "generatedAtUtc": "2026-12-28T04:44:00Z",
+  "filePath": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+  "fileExists": true,
+  "fileSizeBytes": 3107654,
+  "expectedSha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "actualSha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "sha256Match": true,
+  "embeddedInDebugApkMatches": true,
+  "container": {
+    "majorBrand": "isom",
+    "compatibleBrands": "isomiso2avc1mp41",
+    "probeScore": 100,
+    "durationSeconds": 24.522,
+    "bitRateBps": 1013833,
+    "streamCount": 3
+  },
+  "videoStream": {
+    "codec": "h264",
+    "profile": "High",
+    "level": 31,
+    "pixFmt": "yuv420p",
+    "width": 1280,
+    "height": 720,
+    "frameRate": "24/1",
+    "startTimeSeconds": 0.02002,
+    "durationSeconds": 24.5,
+    "bitRateBps": 934523,
+    "nbFrames": 588,
+    "nbReadFrames": 588,
+    "encoder": "Lavc60.31.102 libx264"
+  },
+  "audioStream": {
+    "codec": "aac",
+    "profile": "LC",
+    "sampleRateHz": 48000,
+    "channels": 2,
+    "channelLayout": "stereo",
+    "startTimeSeconds": 0.0,
+    "durationSeconds": 24.521333,
+    "bitRateBps": 73608,
+    "nbFrames": 1156,
+    "nbReadFrames": 1156
+  },
+  "subtitleStream": {
+    "codec": "mov_text",
+    "codecTag": "tx3g",
+    "durationSeconds": 24.35
+  },
+  "avSyncCheck": {
+    "durationDeltaMs": 21.333,
+    "startTimeDeltaMs": 20.02,
+    "withinAcceptableTolerance": true
+  },
+  "ffmpegFullDecodeCheck": "PASS (0 decode errors)",
+  "status": "AUTOMATED_TEST_PASSED",
+  "originalFileModified": false
+}

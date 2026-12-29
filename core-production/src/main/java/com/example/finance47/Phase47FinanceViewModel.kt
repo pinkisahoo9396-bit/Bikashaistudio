@@ -245,6 +245,41 @@ class Phase47FinanceViewModel @JvmOverloads constructor(
         }
     }
 
+    fun requestOwnerPayoutApproval(amountInr: Double, destinationAccountLabel: String, reason: String) {
+        viewModelScope.launch {
+            isBusy.value = true
+            val res = treasuryEngine.requestOwnerBankPayout(
+                amountInr = amountInr,
+                destinationAccountLabel = destinationAccountLabel,
+                reason = reason
+            )
+            statusBanner.value = res.fold(
+                onSuccess = { gateId ->
+                    "OWNER APPROVAL QUEUED ($gateId): Payout INR ${"%.2f".format(amountInr)} awaiting Owner authorization. No live bank transfer executed."
+                },
+                onFailure = { "Payout request blocked: ${it.message}" }
+            )
+            isBusy.value = false
+        }
+    }
+
+    fun requestBankAccountChangeApproval(newAccountLabel: String, reason: String) {
+        viewModelScope.launch {
+            isBusy.value = true
+            val res = treasuryEngine.requestFinancialAccountChange(
+                newAccountLabel = newAccountLabel,
+                reason = reason
+            )
+            statusBanner.value = res.fold(
+                onSuccess = { gateId ->
+                    "OWNER APPROVAL QUEUED ($gateId): Financial account change awaiting Owner authorization. Current settings unchanged."
+                },
+                onFailure = { "Account change blocked: ${it.message}" }
+            )
+            isBusy.value = false
+        }
+    }
+
     fun submitProcurementEvaluation(
         title: String,
         category: M68ProcurementCategory,

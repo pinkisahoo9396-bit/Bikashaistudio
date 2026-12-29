@@ -65,9 +65,10 @@ fun VfxCompositorAndTimelineTab(
                         Text("COMPOSITING WORKSPACE PREVIEW", color = CinemaGold, fontSize = 11.sp, fontWeight = FontWeight.Black)
                         Text("t=${snapshot.previewTimeMs}ms", color = CyberCyan, fontSize = 10.sp)
                     }
-                    if (!snapshot.compositorPreviewPath.isNullOrBlank() && File(snapshot.compositorPreviewPath).exists()) {
+                    val compositorPreviewPath = snapshot.compositorPreviewPath
+                    if (!compositorPreviewPath.isNullOrBlank() && File(compositorPreviewPath).exists()) {
                         AsyncImage(
-                            model = File(snapshot.compositorPreviewPath),
+                            model = File(compositorPreviewPath),
                             contentDescription = "Live Composited VFX Frame",
                             contentScale = ContentScale.Fit,
                             modifier = Modifier

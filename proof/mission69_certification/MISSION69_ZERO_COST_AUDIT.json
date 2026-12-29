@@ -1,0 +1,26 @@
+{
+  "report": "MISSION69_ZERO_COST_AUDIT",
+  "generatedAtUtc": "2026-12-28T04:44:00Z",
+  "zeroCostCapInr": 0.0,
+  "actualSpentInr": 0.0,
+  "paidBillingActivated": false,
+  "firebaseProjectId": "gen-lang-client-0423243904",
+  "billingStatus": "UNKNOWN (must be verified billingEnabled == false before any Firebase Test Lab dispatch)",
+  "routerDecision": {
+    "selectedProvider": "local_ffmpeg_media3_room",
+    "selectedMode": "LOCAL_CPU_OPEN_SOURCE_FALLBACK",
+    "ftlDispatchAllowed": false,
+    "ftlAuthMode": "NONE",
+    "bypassOrFakeAccountsUsed": false
+  },
+  "freeServicesInventory": {
+    "githubActionsStandard": "CONFIGURED (public repo standard runners)",
+    "localFfmpegMedia3Room": "CONFIGURED (ffmpeg + ffprobe present, Room v40 preserved)",
+    "hfSpacesZerogpu": "OWNER_SETUP_REQUIRED (TIER2_WORKER_AUTH_TOKENS unset; published 5 min/day free quota)",
+    "kaggleNotebooksGpu": "OWNER_SETUP_REQUIRED (indicative weekly quota, not guaranteed)",
+    "googleColabFreeGpu": "OWNER_SETUP_REQUIRED (best-effort T4, no fixed hours)",
+    "firebaseTestLabSpark": "OWNER_SETUP_REQUIRED (up to 5 physical + 10 virtual runs/day; requires OIDC/WIF secrets + billingEnabled == false check)"
+  },
+  "status": "CONFIGURED",
+  "costVerifiedInr": 0.0
+}

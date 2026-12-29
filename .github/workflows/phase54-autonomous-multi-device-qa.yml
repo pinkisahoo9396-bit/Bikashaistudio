@@ -33,7 +33,6 @@ on:
 permissions:
   contents: read
   actions: read
-  id-token: write
 
 concurrency:
   group: phase54-multi-device-qa-${{ github.ref }}
@@ -78,10 +77,21 @@ jobs:
             keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Restore Optional google-services.json from Secret (When Configured)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
+          fi
+
       - name: Run Phase 54.3 Multi-Device Robolectric, Tier 1 & Mission 69 JVM Suites
         run: |
           ./gradlew :app:testDebugUnitTest \
             -Pandroid.builder.sdkDownload=true \
+            -PskipJacoco=true \
+            -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            --no-configuration-cache \
             --tests "com.example.qa54.Phase54MultiDeviceAutonomousQaTest" \
             --tests "com.example.orchestrator25.Tier1RealDeviceVerificationTest" \
             --tests "com.example.orchestrator25.Tier1FreeOneClickMovieTest" \
@@ -94,7 +104,7 @@ jobs:
       - name: Assemble App + Test APKs, Verify Package ID, Certs, MP4 & SHA-256 Manifests
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.builder.sdkDownload=true --max-workers=2 --stacktrace
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.builder.sdkDownload=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --no-configuration-cache --max-workers=2 --stacktrace
           APP_SRC="app/build/outputs/apk/debug/app-debug.apk"
           META_SRC="app/build/outputs/apk/debug/output-metadata.json"
           TEST_SRC="app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
@@ -297,6 +307,7 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
+            bash <<'__EMU_SCRIPT__'
             set -euo pipefail
             OUT="qa-artifacts/${{ matrix.device_label }}"
             mkdir -p "$OUT"
@@ -332,6 +343,7 @@ jobs:
               echo "::error::Mission69GenuineFilmInstrumentedTest failed on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
               exit 1
             fi
+            __EMU_SCRIPT__
 
       - name: Upload Emulator Screenshots, Instrumentation Logs & MediaCodec Evidence
         if: always()
@@ -446,6 +458,9 @@ jobs:
 
       - name: Enforce ZERO_COST_CAP (Hard-Stop Unless billingEnabled == false) and Run Instrumentation
         if: ${{ steps.check_ftl_secret.outputs.configured == 'true' }}
+        env:
+          INPUT_FTL_DEVICE_MODEL: ${{ inputs.ftl_device_model }}
+          INPUT_FTL_DEVICE_API: ${{ inputs.ftl_device_api }}
         run: |
           set -euo pipefail
           mkdir -p ftl-evidence
@@ -463,8 +478,8 @@ jobs:
             echo "::error::HARD STOP: billingEnabled=$BILLING_INFO (paid billing enabled or cost uncertain) on $PROJECT_ID. Refusing dispatch to guarantee ZERO_COST_CAP = ₹0.00!"
             exit 1
           fi
-          MODEL="${{ inputs.ftl_device_model }}"
-          API="${{ inputs.ftl_device_api }}"
+          MODEL="${INPUT_FTL_DEVICE_MODEL:-}"
+          API="${INPUT_FTL_DEVICE_API:-}"
           if [ -z "$MODEL" ]; then
             MODEL=$(gcloud firebase test android models list --project="$PROJECT_ID" --filter="make=Google AND form=PHYSICAL" --format="value(id)" | head -n 1 || true)
           fi

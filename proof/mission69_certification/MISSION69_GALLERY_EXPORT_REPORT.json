@@ -1,0 +1,26 @@
+{
+  "report": "MISSION69_GALLERY_EXPORT_REPORT",
+  "generatedAtUtc": "2026-12-28T04:44:00Z",
+  "gitCommitSha": "a75671ee",
+  "targetRelativeLocation": "Movies/BikashAIStudio/adya_first_dawn_m69_genuine_ai_film.mp4",
+  "originalMp4Sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+  "exportedMp4Sha256": null,
+  "exportedContentUri": null,
+  "deviceModel": null,
+  "androidVersion": null,
+  "scopedStoragePolicy": {
+    "api29Plus": "Zero broad storage permissions (MediaStore scoped insert)",
+    "api28AndBelow": "Legacy WRITE_EXTERNAL_STORAGE requested only at runtime when needed",
+    "manifestBroadStorageScan": "PASS (no READ_MEDIA_IMAGES/READ_MEDIA_VIDEO/READ_EXTERNAL_STORAGE)"
+  },
+  "checks": {
+    "mediaStoreExporterImplemented": "IMPLEMENTED (AndroidGalleryMediaStoreExporter + Mission69GenuineFilmImporter.exportVerifiedFilmToGallery)",
+    "jvmGalleryExportAndReopenUnitTests": "AUTOMATED_TEST_PASSED (Mission69VideoPlaybackAndGalleryExportTest: 10/10 passed)",
+    "instrumentationGalleryTestCompiled": "PASS (app-debug-androidTest.apk verified with Mission69GenuineFilmInstrumentedTest.test03_mediaStoreGalleryExportReopenAndIndependentPlayback)",
+    "realDeviceMediaStoreExport": "OWNER_SETUP_REQUIRED (requires physical Android device or authorized FTL Spark device)",
+    "realDeviceExportedSha256Comparison": "BLOCKED",
+    "realDeviceIndependentReopenAndPlayback": "BLOCKED"
+  },
+  "status": "OWNER_SETUP_REQUIRED",
+  "liveVerified": false
+}

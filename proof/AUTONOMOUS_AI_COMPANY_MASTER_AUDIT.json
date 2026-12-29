@@ -1,0 +1,111 @@
+{
+  "report": "AUTONOMOUS_AI_COMPANY_MASTER_AUDIT",
+  "generatedAt": "2026-12-28T07:27:18Z",
+  "project": "BIKASH AI STUDIO — ADYA SUPREME CINEMA ENGINE",
+  "packageName": "com.aistudio.bikashcinema.kmp",
+  "firebaseProjectId": "gen-lang-client-0423243904",
+  "owner": "Bikash Kumar Naik",
+  "ownerEmail": "pinkisahoo9396@gmail.com",
+  "partnershipEmail": "partnership.bikashaistudio@gmail.com",
+  "budgetPolicy": {
+    "zeroCostCapInr": 0.0,
+    "actualCostInr": 0.0,
+    "paidServicesActivated": false,
+    "realBankTransferEnabled": false
+  },
+  "preservation": {
+    "modulesPreserved": "1-69",
+    "roomDatabaseVersion": 40,
+    "roomSchemaModified": false,
+    "ottIsolationPreserved": ["PaAbXstreem", "MISS U TOO X"],
+    "mission69Mp4Path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "mission69Mp4Sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "mission69Mp4VerifiedOnDisk": true,
+    "liveVerifiedCount": 0
+  },
+  "buildAndTestVerification": {
+    "debugApk": {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "sizeApprox": "61M",
+      "bytes": 62926081,
+      "sha256": "cabd79569163b6acac6ebed3f1a2c5d2413344aa117ae38a368e5c858d939300",
+      "apksignerV2Verified": true,
+      "zipalignVerified": true,
+      "releaseR8Status": "PASSED (3 dex files, 0 missing rules)",
+      "status": "BUILT_AND_INTEGRITY_VERIFIED_ON_DISK",
+      "liveDevicePlaybackVerified": false
+    },
+    "companyOsUnitTests": {
+      "command": "./gradlew :app:testDebugUnitTest --tests \"com.example.companyos.AutonomousCompanyOrchestratorTest\" -PskipJacoco=true --no-configuration-cache --console=plain",
+      "result": "PASSED (13.965s)",
+      "testsTotal": 5,
+      "testsPassed": 5,
+      "testsFailed": 0,
+      "cases": [
+        "firstLaunchActivationCoversAll18DepartmentsAndAdPolicyGuard",
+        "enforcesAll7OwnerApprovalGatesAndHardBlocksIn6StageAgentLoop",
+        "snapshotReportsExact14AiDepartments8DomainsAndHonestZeroCostBlockers",
+        "communicationAndAgreementWorkflowsEnforceConsentMultilingualDraftsDiffingAndZeroForgery",
+        "autonomousCompanyCommandCardRendersToolsAnd14Departments"
+      ]
+    },
+    "module68TreasuryTests": {
+      "sourceReport": "proof/MODULE68_90_10_TREASURY_REPORT.json",
+      "result": "BUILD SUCCESSFUL in 1m 37s",
+      "testsTotal": 8,
+      "testsPassed": 8,
+      "testsFailed": 0
+    }
+  },
+  "companyOsFiles": [
+    "core-engines/src/main/java/com/example/companyos/AutonomousCompanyModels.kt",
+    "core-engines/src/main/java/com/example/companyos/CommunicationAndAgreementEngine.kt",
+    "core-production/src/main/java/com/example/companyos/AutonomousCompanyOrchestrator.kt",
+    "app/src/main/java/com/example/ui/screens/AutonomousCompanyCommandCard.kt",
+    "app/src/main/java/com/example/ui/screens/Mission69GlobalGrowthTab.kt",
+    "app/src/test/java/com/example/companyos/AutonomousCompanyOrchestratorTest.kt"
+  ],
+  "aiDepartments14": [
+    {"code": "SUPREME_AI_CEO", "status": "OPERATIONAL_LOCAL", "notes": "Coordinates 14 departments, 6-stage agent loop, Room v40 audits, and 7 Owner gates."},
+    {"code": "AI_COMPANY_MANAGER", "status": "OPERATIONAL_LOCAL", "notes": "Task routing, daily checklists, operational reporting."},
+    {"code": "AI_FILM_DIRECTOR", "status": "OPERATIONAL_LOCAL", "notes": "Shot/screenplay planning local; live GPU worker optional/pending."},
+    {"code": "AI_STORY_DEPARTMENT", "status": "OPERATIONAL_LOCAL", "notes": "Story, screenplay, dialogue & Character DNA workflows."},
+    {"code": "AI_PRODUCTION_DEPARTMENT", "status": "BLOCKED_OWNER_SETUP_REQUIRED", "notes": "Remote GPU worker auth tokens & live free GPU endpoint unset."},
+    {"code": "AI_MUSIC_DIRECTOR", "status": "BLOCKED_OWNER_SETUP_REQUIRED", "notes": "Live vocal/music GPU backend unconfigured under INR 0.00 cap."},
+    {"code": "AI_EDITOR", "status": "OPERATIONAL_LOCAL", "notes": "FFmpeg/Media3 pipelines built; physical device ExoPlayer playback verification pending."},
+    {"code": "OTT_MANAGER", "status": "OPERATIONAL_LOCAL", "notes": "PaAbXstreem & MISS U TOO X isolated; public releases gated."},
+    {"code": "MARKETING_DIRECTOR", "status": "BLOCKED_EXTERNAL_INTEGRATION_REQUIRED", "notes": "Campaign plans/captions ready; social publishing OAuth tokens not configured."},
+    {"code": "FINANCE_MANAGER", "status": "OPERATIONAL_LOCAL", "notes": "Module 68 90% Owner / 10% Studio Wallet verified 8/8; realBankTransferEnabled=false."},
+    {"code": "HR_MANAGER", "status": "OPERATIONAL_LOCAL", "notes": "Checklists & approval gates ready; payroll/job-board APIs absent."},
+    {"code": "LEGAL_ASSISTANT", "status": "BLOCKED_EXTERNAL_INTEGRATION_REQUIRED", "notes": "Drafting, clause risk scan, diffing, renewal tracking & zero-forgery guard ready; e-Signature provider not connected."},
+    {"code": "CUSTOMER_SUPPORT", "status": "BLOCKED_OWNER_SETUP_REQUIRED", "notes": "Dual-account Gmail OAuth implemented in code; on-device consent pending."},
+    {"code": "SECURITY_MANAGER", "status": "OPERATIONAL_LOCAL", "notes": "Blocks OTP/PIN/CVV leaks, forged signatures, unconsented recording, and unauthorized spend."}
+  ],
+  "coreOperatingDomains8": [
+    {"number": 1, "code": "FILM_INDUSTRY", "status": "BLOCKED_OWNER_SETUP_REQUIRED", "missing": ["TIER2_WORKER_AUTH_TOKENS", "Physical device ExoPlayer playback verification"]},
+    {"number": 2, "code": "MUSIC_INDUSTRY", "status": "BLOCKED_OWNER_SETUP_REQUIRED", "missing": ["Live open-source vocal/music GPU worker"]},
+    {"number": 3, "code": "BUSINESS_COMMUNICATION", "status": "BLOCKED_EXTERNAL_INTEGRATION_REQUIRED", "missing": ["Telephony / VoIP / Voice AI provider", "Video conferencing API (WebRTC / Meet / Zoom)"]},
+    {"number": 4, "code": "EMAIL_AND_MESSAGING", "status": "BLOCKED_OWNER_SETUP_REQUIRED", "missing": ["On-device Google OAuth consent for Owner/Partnership Gmail"]},
+    {"number": 5, "code": "DIGITAL_AGREEMENTS", "status": "BLOCKED_EXTERNAL_INTEGRATION_REQUIRED", "missing": ["Authorized e-Signature provider (DocuSign / Adobe Sign / Aadhaar eSign)"]},
+    {"number": 6, "code": "AUTONOMOUS_BUSINESS_MANAGEMENT", "status": "OPERATIONAL_LOCAL", "missing": []},
+    {"number": 7, "code": "AUTONOMOUS_TREASURY", "status": "OPERATIONAL_LOCAL", "missing": ["Live business banking / payout API (realBankTransferEnabled=false)"]},
+    {"number": 8, "code": "AUTONOMOUS_MARKETING", "status": "BLOCKED_EXTERNAL_INTEGRATION_REQUIRED", "missing": ["Social/YouTube/Meta OAuth publishing integration"]}
+  ],
+  "ownerApprovalGates7": [
+    "1. BANK_TRANSFER_OR_PAYMENT",
+    "2. LOAN_OR_FINANCIAL_COMMITMENT",
+    "3. BINDING_CONTRACT_SIGNATURE",
+    "4. CRITICAL_RIGHTS_OR_OWNERSHIP_TRANSFER",
+    "5. MAJOR_FINANCIAL_EXPENSE",
+    "6. SENSITIVE_PRIVATE_DATA_DISCLOSURE",
+    "7. HIGH_IMPACT_PUBLIC_OR_LEGAL_ACTION"
+  ],
+  "hardBlocksEnforced": [
+    "SIGNATURE_FORGERY_PROHIBITED",
+    "UNCONSENTED_RECORDING_PROHIBITED",
+    "CREDENTIAL_OR_OTP_EXPOSURE",
+    "ZERO_COST_CAP_EXCEEDED"
+  ],
+  "autonomousLoopStages": ["PLAN", "ASSIGN", "EXECUTE", "VERIFY", "REPAIR", "REPORT"],
+  "honestSummary": "Autonomous AI Company OS governance, 14-department routing, 6-stage loop, 7 Owner approval gates, hard safety blocks, HI/EN/OR communication helpers, digital agreement drafting/diffing/risk scanning, and the Module 68 90/10 treasury split are implemented and verified by unit/Compose tests on disk. Full real-world autonomous company operation is NOT yet live (LIVE_VERIFIED = 0): telephony/VoIP, video conferencing, e-Signature, live banking, social auto-publishing, live GPU workers, on-device Gmail OAuth consent, and physical-device Mission 69 playback remain blocked or pending Owner setup."
+}

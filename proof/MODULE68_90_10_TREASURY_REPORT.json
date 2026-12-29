@@ -1,0 +1,108 @@
+{
+  "report": "MODULE68_90_10_TREASURY_REPORT",
+  "project": "BIKASH AI STUDIO — ADYA SUPREME CINEMA ENGINE",
+  "packageName": "com.aistudio.bikashcinema.kmp",
+  "firebaseProjectId": "gen-lang-client-0423243904",
+  "owner": "Bikash Kumar Naik",
+  "zeroCostCapInr": 0.0,
+  "roomSchemaVersionPreserved": 40,
+  "databaseSchemaModified": false,
+  "modulesPreserved": "1-69",
+  "revenuePolicy": {
+    "ownerSharePercent": 90,
+    "studioOperatingWalletPercent": 10,
+    "splitBasis": "SETTLED_VERIFIED_NET_DISTRIBUTABLE_REVENUE",
+    "preSplitDeductions": [
+      "payment_gateway_fees",
+      "verified_refunds",
+      "tax_reserve",
+      "refund_reserve",
+      "verified_liabilities"
+    ],
+    "excludedFromSplitAndSpending": [
+      "PENDING_SETTLEMENT",
+      "UNVERIFIED_INCOME",
+      "SANDBOX_OR_SIMULATED_INCOME"
+    ],
+    "studioCanSpendOwner90Share": false,
+    "eightStudioWalletPurposes": [
+      "AI_GPU_CLOUD",
+      "AI_MODELS_API",
+      "FILM_RENDERING_VIDEO",
+      "SONGS_MUSIC_PRODUCTION",
+      "SERVER_STORAGE",
+      "APP_MAINTENANCE_SECURITY",
+      "OTT_OPERATIONS",
+      "NEW_AI_ENGINE_RND"
+    ]
+  },
+  "bankingIntegration": {
+    "status": "NOT_CONFIGURED_OWNER_SETUP_REQUIRED",
+    "statusWhenLabelSaved": "LOCAL_LABEL_ONLY_NO_LIVE_BANK_API",
+    "realBankTransferEnabled": false,
+    "liveVerified": 0
+  },
+  "securityFixesApplied": [
+    "Tightened Phase47PaymentSecurityGuard.PROHIBITED_BANKING_PATTERNS to block generic numeric pin=XXXX leaks alongside otp= and cvv=.",
+    "Capped Module68BudgetCalculator.availableSpendableBalanceInr strictly to the 10% Studio Operating Wallet.",
+    "Required settled verified net revenue (> INR 0.00) before activating REVENUE_BASED_ACTIVE mode.",
+    "Gated Owner bank payouts (OWNER_PAYOUT) and financial account changes (BANK_ACCOUNT_CHANGE) behind Phase47 OWNER_APPROVAL_REQUIRED gates."
+  ],
+  "filesModified": [
+    "core-engines/src/main/java/com/example/finance47/Module68TreasuryModels.kt",
+    "core-engines/src/main/java/com/example/finance47/Phase47PaymentSandboxVerifier.kt",
+    "core-production/src/main/java/com/example/finance47/Module68TreasuryEngine.kt",
+    "core-production/src/main/java/com/example/finance47/Phase47FinanceViewModel.kt",
+    "feature-enterprise/src/main/res/values/strings.xml",
+    "feature-enterprise/src/main/java/com/example/ui/screens/Module68TreasuryTab.kt",
+    "app/src/test/java/com/example/finance47/Module68TreasuryEngineTest.kt"
+  ],
+  "verification": {
+    "command": "./gradlew :app:testDebugUnitTest --tests \"com.example.finance47.Module68TreasuryEngineTest\" -PskipJacoco=true --no-configuration-cache --console=plain",
+    "result": "BUILD SUCCESSFUL in 1m 37s",
+    "testsTotal": 8,
+    "testsPassed": 8,
+    "testsFailed": 0,
+    "testCases": [
+      "migration39To40CreatesAllFourTreasuryTablesAndIndexesCleanly",
+      "zeroCostCapBlocksSpendAndRefusesActivationUntilVerifiedAccountAndVerifiedRevenueExist",
+      "enforcesHardProhibitionsAndOwnerApprovalGatesEvenWithPositiveBalance",
+      "executesAutonomousProcurementProtectsReservesDetectsDuplicatesSpikesTracksRefundsAndSupportsRevocation",
+      "enforcesExact90_10SplitOnOneLakhNetDistributableAndExcludesPendingRevenue",
+      "enforcesOwnerApprovalForPayoutsAccountChangesBlocksCredentialsAndCovers8StudioPurposes",
+      "evaluatesAll10ExpansionAreasEnforces18PlusComplianceAndReportsHonestMeasuredRoi",
+      "treasuryM68UiTabRendersAdaptiveLayoutsAndDispatchesActions"
+    ]
+  },
+  "transactionAuditResults": {
+    "oneLakhExample": {
+      "grossSettledInr": 120000.0,
+      "gatewayFeeInr": 2000.0,
+      "netSettledInr": 118000.0,
+      "taxReserveInr": 11800.0,
+      "verifiedLiabilityInr": 6200.0,
+      "pendingSettlementExcludedInr": 50000.0,
+      "netDistributableInr": 100000.0,
+      "ownerShare90Inr": 90000.0,
+      "studioWallet10Inr": 10000.0
+    },
+    "baselineProcurementAudit": {
+      "grossSettledInr": 15000.0,
+      "gatewayFeeInr": 300.0,
+      "netSettledInr": 14700.0,
+      "taxReserveInr": 2646.0,
+      "refundReserveInr": 750.0,
+      "netDistributableInr": 11304.0,
+      "ownerShare90Inr": 10173.6,
+      "studioWallet10Inr": 1130.4,
+      "studioEmergencyBufferInr": 169.56,
+      "studioSpendableCapInr": 960.84,
+      "overspendIntoOwnerShareBlocked": true
+    }
+  },
+  "remainingOwnerSetupRequirements": [
+    "No real bank account or live payout API is connected yet (realBankTransferEnabled = false).",
+    "Do not enable paid cloud subscriptions, billing, or live gateway payouts until Owner approves and configures authorized business banking/payment gateway credentials outside the app.",
+    "Configure server-side webhook verification secrets and live merchant onboarding only when moving from INR 0.00 development to verified production revenue."
+  ]
+}

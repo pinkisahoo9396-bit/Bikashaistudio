@@ -84,6 +84,49 @@ enum class M68ReportPeriod(val code: String, val windowMillis: Long, val label: 
     MONTHLY("MONTHLY", 30L * 86_400_000L, "Monthly (30d)")
 }
 
+/**
+ * Exact 8 approved operating purposes funded strictly by the 10% BIKASH AI STUDIO Operating Wallet.
+ */
+enum class M68StudioWalletPurpose(
+    val code: String,
+    val displayName: String,
+    val procurementCategory: M68ProcurementCategory
+) {
+    AI_GPU_CLOUD("AI_GPU_CLOUD", "AI GPU & Cloud Computing", M68ProcurementCategory.GPU_COMPUTING),
+    AI_MODELS_API("AI_MODELS_API", "AI Models & APIs", M68ProcurementCategory.AI_MODEL_APIS),
+    FILM_RENDERING_VIDEO("FILM_RENDERING_VIDEO", "Film Rendering & Video Processing", M68ProcurementCategory.VIDEO_TRANSCODING),
+    SONGS_MUSIC_PRODUCTION("SONGS_MUSIC_PRODUCTION", "Songs & Music Production", M68ProcurementCategory.PRODUCTION_EQUIPMENT),
+    SERVER_STORAGE("SERVER_STORAGE", "Server & Storage", M68ProcurementCategory.STORAGE_BACKUP),
+    APP_MAINTENANCE_SECURITY("APP_MAINTENANCE_SECURITY", "App Maintenance & Security", M68ProcurementCategory.SECURITY_SERVICES),
+    OTT_OPERATIONS("OTT_OPERATIONS", "OTT Platform Operations", M68ProcurementCategory.CDN_SERVICES),
+    NEW_AI_ENGINE_RND("NEW_AI_ENGINE_RND", "New AI Production Engines", M68ProcurementCategory.DEVELOPMENT_TOOLS)
+}
+
+/**
+ * Transparent 90% Owner / 10% AI Studio Operating Fund split on settled net distributable revenue.
+ */
+data class M68RevenueAllocation90_10(
+    val grossSettledRevenueInr: Double,
+    val gatewayFeesInr: Double,
+    val netSettledRevenueInr: Double,
+    val refundsDeductedInr: Double,
+    val taxReserveDeductedInr: Double,
+    val refundReserveDeductedInr: Double,
+    val liabilitiesDeductedInr: Double,
+    val netDistributableRevenueInr: Double,
+    val ownerShare90PercentInr: Double,
+    val studioWallet10PercentInr: Double
+)
+
+data class M68StudioWalletBudgetRecommendation(
+    val purpose: M68StudioWalletPurpose,
+    val proposedAmountInr: Double,
+    val studioWalletAvailableInr: Double,
+    val status: String,
+    val reason: String,
+    val justification: String
+)
+
 data class VendorQuoteOption(
     val vendorId: String,
     val vendorName: String,
@@ -471,8 +514,21 @@ data class Module68TreasurySnapshot(
     val mandateActive: Boolean,
     val emergencySuspended: Boolean,
     val verifiedPaymentAccountConfigured: Boolean,
+    val bankingIntegrationStatus: String = "NOT_CONFIGURED_OWNER_SETUP_REQUIRED",
+    val realBankTransferEnabled: Boolean = false,
     val verifiedTotalRevenueInr: Double,
     val verifiedNetRevenueInr: Double,
+    val settledNetRevenueInr: Double = 0.0,
+    val pendingSettlementExcludedInr: Double = 0.0,
+    val gatewayFeesInr: Double = 0.0,
+    val liabilitiesInr: Double = 0.0,
+    val netDistributableRevenueInr: Double = 0.0,
+    val ownerShare90PercentInr: Double = 0.0,
+    val ownerPaidOutInr: Double = 0.0,
+    val ownerAvailableBalanceInr: Double = 0.0,
+    val studioWallet10PercentInr: Double = 0.0,
+    val studioWalletAvailableBalanceInr: Double = 0.0,
+    val allocation90_10: M68RevenueAllocation90_10 = M68RevenueAllocation90_10(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
     val sandboxTestRevenueInr: Double,
     val availableSpendableBalanceInr: Double,
     val operatingExpensesInr: Double,
@@ -505,6 +561,9 @@ object Module68BudgetCalculator {
         nowMs: Long
     ): Module68TreasurySnapshot {
         val verifiedIncome = ledgerEntries.filter { it.ledgerType == "INCOME" && it.isVerifiedActual && !it.isSandboxOrSimulated }
+        // ONLY settled, received revenue enters the 90/10 split or becomes spendable.
+        val settledVerifiedIncome = verifiedIncome.filter { it.settlementStatus == "SETTLED_VERIFIED" }
+        val pendingSettlementIncome = verifiedIncome.filter { it.settlementStatus != "SETTLED_VERIFIED" }
         val sandboxIncome = ledgerEntries.filter { it.ledgerType == "INCOME" && it.isSandboxOrSimulated }
         val verifiedLedgerExpenses = ledgerEntries.filter {
             it.ledgerType == "EXPENSE" &&
@@ -513,28 +572,46 @@ object Module68BudgetCalculator {
                 !it.idempotencyKey.startsWith("m68_proc_")
         }
         val verifiedLedgerRefunds = ledgerEntries.filter { it.ledgerType == "REFUND" && it.isVerifiedActual && !it.isSandboxOrSimulated }
+        val verifiedLiabilities = ledgerEntries.filter { it.ledgerType == "LIABILITY" && it.isVerifiedActual && !it.isSandboxOrSimulated }
+        val verifiedOwnerPayouts = ledgerEntries.filter { it.ledgerType == "OWNER_PAYOUT" && it.isVerifiedActual && !it.isSandboxOrSimulated }
 
         val executedProcurements = procurements.filter { it.executionStatus == "EXECUTED_AUTONOMOUSLY" }
         val procSpend = executedProcurements.sumOf { (it.totalAmountInr - it.refundAmountInr).coerceAtLeast(0.0) }
 
-        val totalGrossRev = round2(verifiedIncome.sumOf { it.grossAmountInr })
-        val totalNetRev = round2(verifiedIncome.sumOf { it.netAmountInr })
+        val totalGrossRev = round2(settledVerifiedIncome.sumOf { it.grossAmountInr })
+        val totalGatewayFees = round2(settledVerifiedIncome.sumOf { it.gatewayFeeInr })
+        val totalNetRev = round2(settledVerifiedIncome.sumOf { it.netAmountInr })
+        val pendingSettlementExcluded = round2(pendingSettlementIncome.sumOf { it.netAmountInr })
         val totalSandboxRev = round2(sandboxIncome.sumOf { it.grossAmountInr })
         val totalOpEx = round2(verifiedLedgerExpenses.sumOf { it.grossAmountInr } + procSpend)
         val totalRefunds = round2(verifiedLedgerRefunds.sumOf { it.grossAmountInr })
+        val totalLiabilities = round2(verifiedLiabilities.sumOf { it.grossAmountInr })
+        val ownerPaidOut = round2(verifiedOwnerPayouts.sumOf { it.grossAmountInr })
 
-        // Reserves funded from verified revenue
+        // Step 1: Deduct refunds, liabilities, tax reserve, and refund reserve BEFORE splitting 90% / 10%.
         val taxReserve = round2(totalNetRev * (mandate.taxReservePercent.coerceIn(0.0, 60.0) / 100.0))
         val refundReserve = round2((totalGrossRev * (mandate.refundReservePercent.coerceIn(0.0, 30.0) / 100.0) - totalRefunds).coerceAtLeast(0.0))
-        val computedEmergency = round2(totalNetRev * (mandate.emergencyReservePercent.coerceIn(0.0, 50.0) / 100.0))
+        val netDistributable = round2((totalNetRev - totalRefunds - totalLiabilities - taxReserve - refundReserve).coerceAtLeast(0.0))
+
+        // Step 2: Exact 90% Owner / 10% Studio Operating Wallet split (exact remainder prevents rounding drift).
+        val ownerShare90 = round2(netDistributable * 0.90)
+        val studioWallet10 = round2((netDistributable - ownerShare90).coerceAtLeast(0.0))
+        val ownerAvailable = round2((ownerShare90 - ownerPaidOut).coerceAtLeast(0.0))
+
+        // Step 3: Studio emergency reserve sits strictly inside the 10% Studio Operating Wallet (never touches Owner's 90%).
+        val computedEmergency = round2(studioWallet10 * (mandate.emergencyReservePercent.coerceIn(0.0, 50.0) / 100.0))
         val emergencyReserve = round2(
-            if (totalNetRev > 0.0) maxOf(mandate.minEmergencyReserveFloorInr.coerceAtLeast(0.0), computedEmergency)
-            else 0.0
+            if (studioWallet10 > 0.0) {
+                minOf(studioWallet10, maxOf(mandate.minEmergencyReserveFloorInr.coerceAtLeast(0.0), computedEmergency))
+            } else {
+                0.0
+            }
         )
         val totalReserves = round2(taxReserve + refundReserve + emergencyReserve)
+        val studioWalletAvailable = round2((studioWallet10 - totalOpEx - emergencyReserve).coerceAtLeast(0.0))
 
-        val netProfit = round2(totalNetRev - totalOpEx - totalRefunds)
-        val cashAfterObligations = (totalNetRev - totalOpEx - totalRefunds - totalReserves).coerceAtLeast(0.0)
+        val netProfit = round2(totalNetRev - totalOpEx - totalRefunds - totalLiabilities)
+        // Autonomous/Studio spendable balance is STRICTLY capped to the 10% Studio Operating Wallet.
         val spendable = if (
             mandate.budgetMode == "REVENUE_BASED_ACTIVE" &&
             mandate.mandateActive &&
@@ -542,18 +619,34 @@ object Module68BudgetCalculator {
             mandate.ownerVerifiedPaymentAccountConfigured &&
             totalNetRev > 0.0
         ) {
-            round2(cashAfterObligations)
+            studioWalletAvailable
         } else {
             0.0
         }
 
+        val bankingStatus = if (mandate.ownerVerifiedPaymentAccountConfigured) {
+            "LOCAL_LABEL_ONLY_NO_LIVE_BANK_API"
+        } else {
+            "NOT_CONFIGURED_OWNER_SETUP_REQUIRED"
+        }
+
+        val allocation = M68RevenueAllocation90_10(
+            grossSettledRevenueInr = totalGrossRev,
+            gatewayFeesInr = totalGatewayFees,
+            netSettledRevenueInr = totalNetRev,
+            refundsDeductedInr = totalRefunds,
+            taxReserveDeductedInr = taxReserve,
+            refundReserveDeductedInr = refundReserve,
+            liabilitiesDeductedInr = totalLiabilities,
+            netDistributableRevenueInr = netDistributable,
+            ownerShare90PercentInr = ownerShare90,
+            studioWallet10PercentInr = studioWallet10
+        )
+
         val pendingApprovalPayments = procurements
             .filter { it.executionStatus == "OWNER_APPROVAL_REQUIRED" }
             .sumOf { it.totalAmountInr }
-        val pendingSettlements = verifiedIncome
-            .filter { it.settlementStatus == "PENDING_SETTLEMENT" }
-            .sumOf { it.netAmountInr }
-        val pendingTotal = round2(pendingApprovalPayments + pendingSettlements)
+        val pendingTotal = round2(pendingApprovalPayments + pendingSettlementExcluded)
 
         val monthStart = nowMs - M68ReportPeriod.MONTHLY.windowMillis
         val monthlyUsed = round2(
@@ -567,23 +660,25 @@ object Module68BudgetCalculator {
 
         fun buildPeriod(period: M68ReportPeriod): PeriodFinancialBreakdown {
             val cutoff = nowMs - period.windowMillis
-            val pInc = verifiedIncome.filter { it.createdAt >= cutoff }
+            val pInc = settledVerifiedIncome.filter { it.createdAt >= cutoff }
             val pExp = verifiedLedgerExpenses.filter { it.createdAt >= cutoff }
             val pProc = executedProcurements.filter { (it.executedAt ?: it.createdAt) >= cutoff }
             val pRef = verifiedLedgerRefunds.filter { it.createdAt >= cutoff }
+            val pLiab = verifiedLiabilities.filter { it.createdAt >= cutoff }
             val pSbx = sandboxIncome.filter { it.createdAt >= cutoff }
 
             val gross = round2(pInc.sumOf { it.grossAmountInr })
             val net = round2(pInc.sumOf { it.netAmountInr })
             val exp = round2(pExp.sumOf { it.grossAmountInr } + pProc.sumOf { (it.totalAmountInr - it.refundAmountInr).coerceAtLeast(0.0) })
             val ref = round2(pRef.sumOf { it.grossAmountInr })
+            val liab = round2(pLiab.sumOf { it.grossAmountInr })
             return PeriodFinancialBreakdown(
                 period = period,
                 grossVerifiedRevenueInr = gross,
                 netVerifiedRevenueInr = net,
                 operatingExpensesInr = exp,
                 refundsInr = ref,
-                profitInr = round2(net - exp - ref),
+                profitInr = round2(net - exp - ref - liab),
                 sandboxExcludedRevenueInr = round2(pSbx.sumOf { it.grossAmountInr })
             )
         }
@@ -593,8 +688,21 @@ object Module68BudgetCalculator {
             mandateActive = mandate.mandateActive,
             emergencySuspended = mandate.emergencySpendingSuspended,
             verifiedPaymentAccountConfigured = mandate.ownerVerifiedPaymentAccountConfigured,
+            bankingIntegrationStatus = bankingStatus,
+            realBankTransferEnabled = false,
             verifiedTotalRevenueInr = totalGrossRev,
             verifiedNetRevenueInr = totalNetRev,
+            settledNetRevenueInr = totalNetRev,
+            pendingSettlementExcludedInr = pendingSettlementExcluded,
+            gatewayFeesInr = totalGatewayFees,
+            liabilitiesInr = totalLiabilities,
+            netDistributableRevenueInr = netDistributable,
+            ownerShare90PercentInr = ownerShare90,
+            ownerPaidOutInr = ownerPaidOut,
+            ownerAvailableBalanceInr = ownerAvailable,
+            studioWallet10PercentInr = studioWallet10,
+            studioWalletAvailableBalanceInr = studioWalletAvailable,
+            allocation90_10 = allocation,
             sandboxTestRevenueInr = totalSandboxRev,
             availableSpendableBalanceInr = spendable,
             operatingExpensesInr = totalOpEx,

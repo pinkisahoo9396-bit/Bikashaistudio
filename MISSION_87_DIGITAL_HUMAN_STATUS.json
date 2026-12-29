@@ -1,0 +1,91 @@
+{
+  "MISSION": "MISSION_87_DIGITAL_HUMAN_FULL_BODY_CINEMA_GLASSES_FREE_3D_RND",
+  "PROJECT": "BIKASH AI STUDIO — ADYA SUPREME CINEMA ENGINE",
+  "APPLICATION_ID": "com.aistudio.bikashcinema.kmp",
+  "FIREBASE_PROJECT_ID": "gen-lang-client-0423243904",
+  "ROOM_DATABASE_VERSION": 40,
+  "MODULES_PRESERVED": "1-69",
+  "DIGITAL_HUMAN_STATUS": "IMPLEMENTED",
+  "FACE_RECONSTRUCTION_STATUS": "OWNER_SETUP_REQUIRED",
+  "FULL_BODY_GENERATION_STATUS": "OWNER_SETUP_REQUIRED",
+  "VOICE_CLONING_STATUS": "OWNER_SETUP_REQUIRED",
+  "MULTILINGUAL_LIP_SYNC_STATUS": "OWNER_SETUP_REQUIRED",
+  "CHARACTER_CONSISTENCY_STATUS": "AUTOMATED_TEST_PASSED",
+  "CINEMA_INTEGRATION_STATUS": "IMPLEMENTED",
+  "GLASSES_FREE_3D_RND_STATUS": "AUTOMATED_TEST_PASSED",
+  "HARDWARE_REQUIREMENT_STATUS": "BLOCKED",
+  "AUTOMATED_TEST_STATUS": "AUTOMATED_TEST_PASSED",
+  "ACTUAL_OUTPUT_FILE_HASHES": {
+    "debug_apk_path": "app/build/outputs/apk/debug/app-debug.apk",
+    "debug_apk_bytes": 57910333,
+    "debug_apk_sha256": "9ab992632e7fa049a501f3748c7e6543008b1dc739bdf834fc3c9a8610949791",
+    "previous_debug_apk_bytes": 62926081,
+    "previous_debug_apk_sha256": "cabd79569163b6acac6ebed3f1a2c5d2413344aa117ae38a368e5c858d939300",
+    "previous_debug_apk_note": "Recorded before container restart at 17:53 UTC; transient app/build/ was cleared on restart.",
+    "preserved_boot_apk_path": ".build-outputs/app-debug.apk",
+    "preserved_boot_apk_sha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58",
+    "mission69_mp4_path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+    "mission69_mp4_sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "mission70_mp4_sha256": "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54",
+    "quilt_prototype_test_note": "Unit test verified real 480x360 PNG creation, SHA-256 round-trip, and empty 0-byte URI rejection in Robolectric cacheDir on Dispatchers.IO (SOFTWARE_PROTOTYPE_NOT_TRUE_HOLOGRAM)."
+  },
+  "ACTUAL_COST_INR": 0.0,
+  "ZERO_COST_CAP_INR": 0.0,
+  "BUG_FIXES_APPLIED": [
+    "Mission87DigitalHumanCard.kt: Replaced deprecated Icons.Default.FactCheck with Icons.AutoMirrored.Filled.FactCheck.",
+    "Mission87DigitalHumanCard.kt: Moved Photo Picker SHA-256 hashing and Quilt PNG compression off the main thread onto Dispatchers.IO with loading state.",
+    "Mission87DigitalHumanCard.kt: Fixed consent hash semantics bug so photo SHA-256 is no longer reused as consentDocumentSha256; added real zero-permission SAF OpenDocument signed consent document picker (PDF/image/text) + explicit unchecked-by-default Owner attestation Checkbox.",
+    "Mission87QuiltAndPrototypeEngine.kt: Rejected 0-byte empty streams in computeUriSha256Hex.",
+    "VfxCompositorTimelineTab.kt: Captured snapshot.compositorPreviewPath in a local val to fix nullable Java type mismatch hazard.",
+    "Mission87DigitalHumanAnd3dModels.kt: Expanded NON_CONSENSUAL_DEEPFAKE_TERMS and split OpenVoice v2 (MIT, commercialUseAllowed=true) from XTTS-v2 (CPML Non-Commercial, commercialUseAllowed=false).",
+    "Mission87DigitalHumanTest.kt: Added waitUntil(10s) for async Dispatchers.IO PNG, empty-file URI rejection test, and OpenDocument/Checkbox UI checks.",
+    "proof/MISSION_87_DIGITAL_HUMAN_STATUS.json synced byte-for-byte with root MISSION_87_DIGITAL_HUMAN_STATUS.json."
+  ],
+  "FILESYSTEM_RECOVERY_STATUS": {
+    "status": "RECOVERED_HEALTHY",
+    "disk_available": "756G (1% used)",
+    "memory_available": "9.2Gi / 12Gi",
+    "root_cause": "Previous container filesystem timeout occurred during heavy R8 + concurrent Gradle daemon/test load; container restarted cleanly at 17:53 UTC with all 4 saved source changes intact."
+  },
+  "OWNER_SETUP_REQUIRED": [
+    "Provide written consent attestation + authorized owner photo/video/voice samples using zero-permission Android Photo Picker / OpenDocument before running any digital human replica.",
+    "Configure authorized remote CUDA GPU inference endpoint and commercial-licensed model weights for Face Reenactment, Lip-Sync, Full-Body Rig, Voice Cloning (OpenVoice v2 MIT / commercial TTS; note XTTS-v2 is CPML non-commercial), and 3D reconstruction (gsplat Apache-2.0).",
+    "Attach compatible autostereoscopic / light-field / volumetric 3D display hardware to move beyond the software depth-parallax Quilt prototype.",
+    "Connect physical Android device/emulator to verify Mission 69 ExoPlayer playback, Gallery export, and Photo Picker / OpenDocument ingestion."
+  ],
+  "BLOCKERS": [
+    "No CUDA GPU server or commercial-licensed photorealistic digital human model weights configured under ZERO_COST_CAP = INR 0.00.",
+    "No Play release upload keystore (my-upload-key.jks) or STORE_PASSWORD/KEY_PASSWORD configured in sandbox.",
+    "Ordinary 2D Android phone screens CANNOT display true naked-eye holographic or volumetric 3D without certified light-field/autostereoscopic hardware.",
+    "Physical Android device/emulator unavailable in this cloud container for live ExoPlayer/hardware testing."
+  ],
+  "LIVE_VERIFICATION_EVIDENCE": {
+    "status": "BLOCKED",
+    "live_verified_count": 0,
+    "honesty_note": "No photorealistic AI human video, cloned voice audio, live ExoPlayer playback, or true holographic hardware display has been live-verified yet. Automated Robolectric suites passed 15/15 in this recovery run (+ Module68 8/8 previously verified = 23/23)."
+  },
+  "CONSENT_AND_SAFETY_VERIFIED": {
+    "written_face_body_voice_consent_gate": "AUTOMATED_TEST_PASSED",
+    "empty_file_uri_rejection": "AUTOMATED_TEST_PASSED",
+    "minor_sexual_content_hard_block": "AUTOMATED_TEST_PASSED",
+    "non_consensual_deepfake_hard_block": "AUTOMATED_TEST_PASSED",
+    "explicit_pornography_hard_block": "AUTOMATED_TEST_PASSED",
+    "mature_non_explicit_drama_allowed": "AUTOMATED_TEST_PASSED",
+    "zero_broad_storage_permissions": true
+  },
+  "TEST_SUITE_DETAILS": {
+    "Mission87DigitalHumanTest": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0, "time_sec": 0.821},
+    "MayaviNextGenEngineTest": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0, "time_sec": 0.97},
+    "AutonomousCompanyOrchestratorTest": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0, "time_sec": 1.172},
+    "Phase18VfxControlRoomE2ETest": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0, "time_sec": 17.784},
+    "debug_apk_build": "BUILD SUCCESSFUL in 1m 10s (56M, 57,910,333 bytes)"
+  },
+  "FILES_ADDED_OR_UPDATED": [
+    "core-engines/src/main/java/com/example/mission87/Mission87DigitalHumanAnd3dModels.kt",
+    "core-production/src/main/java/com/example/mission87/Mission87QuiltAndPrototypeEngine.kt",
+    "app/src/main/java/com/example/ui/screens/mission87/Mission87DigitalHumanCard.kt",
+    "app/src/main/java/com/example/ui/screens/VfxCompositorTimelineTab.kt",
+    "app/src/main/java/com/example/ui/screens/Mission69GlobalGrowthTab.kt",
+    "app/src/test/java/com/example/mission87/Mission87DigitalHumanTest.kt"
+  ]
+}

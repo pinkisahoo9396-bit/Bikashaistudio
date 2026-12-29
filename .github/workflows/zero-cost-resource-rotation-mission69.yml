@@ -46,6 +46,9 @@ on:
       - ".github/workflows/zero-cost-resource-rotation-mission69.yml"
       - "tier2-cloud-worker/deploy/zero_cost_resource_router.py"
       - "tier2-cloud-worker/tier2_worker/cloud_gpu_providers.py"
+      - "app/src/main/java/com/example/auth/**"
+      - "app/src/main/java/com/example/supremeceo42/**"
+      - "app/src/main/java/com/example/ui/screens/Mission69*"
       - "app/src/main/assets/mission69/**"
       - "app/src/androidTest/java/com/example/supremeceo42/**"
       - "robo_scripts/**"
@@ -183,18 +186,18 @@ jobs:
           GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           GITHUB_REPO_VISIBILITY: "public"
+          INPUT_RUN_FTL_FREE_TIER: ${{ github.event.inputs.run_firebase_test_lab_free_tier || 'false' }}
+          INPUT_CONFIRM_SPARK_ZERO_COST: ${{ github.event.inputs.confirm_spark_zero_cost_quota || 'false' }}
+          INPUT_REQUESTED_GPU_SECONDS: ${{ github.event.inputs.requested_gpu_seconds || '60' }}
         run: |
           set -euo pipefail
-          FTL_FLAG=""
-          CONFIRM_FLAG=""
-          if [ "${{ github.event.inputs.run_firebase_test_lab_free_tier || 'false' }}" = "true" ]; then
-            FTL_FLAG="--run-ftl-requested"
-          fi
-          if [ "${{ github.event.inputs.confirm_spark_zero_cost_quota || 'false' }}" = "true" ]; then
-            CONFIRM_FLAG="--confirm-spark-zero-cost"
+          EXTRA_FLAGS=()
+          if [ "$INPUT_RUN_FTL_FREE_TIER" = "true" ]; then
+            EXTRA_FLAGS+=("--run-ftl-requested")
           fi
           BILLING_MODE="UNKNOWN"
-          if [ "${{ github.event.inputs.confirm_spark_zero_cost_quota || 'false' }}" = "true" ]; then
+          if [ "$INPUT_CONFIRM_SPARK_ZERO_COST" = "true" ]; then
+            EXTRA_FLAGS+=("--confirm-spark-zero-cost")
             BILLING_MODE="SPARK_FREE_CONFIRMED"
           fi
           python3 tier2-cloud-worker/deploy/zero_cost_resource_router.py \
@@ -203,10 +206,10 @@ jobs:
             --source-mp4 app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4 \
             --expected-mp4-sha256 "$EXPECTED_MISSION69_MP4_SHA256" \
             --billing-status "$BILLING_MODE" \
-            --requested-gpu-seconds "${{ github.event.inputs.requested_gpu_seconds || 60 }}" \
+            --requested-gpu-seconds "$INPUT_REQUESTED_GPU_SECONDS" \
             --output-json acceptance_evidence/mission69/ZERO_COST_RESOURCE_LEDGER.json \
             --strict-apk-gate \
-            $FTL_FLAG $CONFIRM_FLAG
+            "${EXTRA_FLAGS[@]}"
 
       - name: Verify Matching Signing Certificates & Stage Flat Artifact Directory
         run: |
@@ -270,6 +273,7 @@ jobs:
           TIER2_WORKER_URL: ${{ secrets.TIER2_WORKER_URL }}
           TIER2_WORKER_AUTH_TOKENS: ${{ secrets.TIER2_WORKER_AUTH_TOKENS }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          INPUT_VIDEO_MODEL: ${{ github.event.inputs.video_model || 'wan_2_1_1_3b' }}
         run: |
           set -euo pipefail
           echo "Selected provider: $SELECTED_PROVIDER ($SELECTED_MODE)"
@@ -278,7 +282,7 @@ jobs:
             sudo apt-get update -y && sudo apt-get install -y ffmpeg
             set +e
             python3 tier2-cloud-worker/deploy/mission69_auto_activator.py \
-              --video-model "${{ github.event.inputs.video_model || 'wan_2_1_1_3b' }}" \
+              --video-model "$INPUT_VIDEO_MODEL" \
               --output-dir acceptance_evidence/mission69
             RC=$?
             echo "HF ZeroGPU activator exit code: $RC (0=LIVE_VERIFIED, 2=awaiting quota/device)."
@@ -368,6 +372,9 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Verify APIs, Hard-Stop on Paid/Uncertain Billing & Dispatch Instrumentation Test
+        env:
+          INPUT_FTL_DEVICE_MODEL: ${{ github.event.inputs.ftl_device_model }}
+          INPUT_FTL_DEVICE_API: ${{ github.event.inputs.ftl_device_api }}
         run: |
           set -euo pipefail
           mkdir -p ftl-evidence
@@ -385,12 +392,12 @@ jobs:
               exit 1
             fi
           done
-          MODEL="${{ github.event.inputs.ftl_device_model }}"
-          API="${{ github.event.inputs.ftl_device_api }}"
+          MODEL="${INPUT_FTL_DEVICE_MODEL:-}"
+          API="${INPUT_FTL_DEVICE_API:-}"
           if [ -z "$MODEL" ] || [ -z "$API" ]; then
             SELECTED=$(gcloud firebase test android models list --format="value(id,supportedVersionIds)" --filter="form=PHYSICAL AND brand=Google" 2>/dev/null | head -n 1 || true)
             MODEL=$(echo "$SELECTED" | awk '{print $1}')
-            API=$(echo "$SELECTED" | awk '{print $2}' | tr ',' '\n' | sort -n | tail -n 1)
+            API=$(echo "$SELECTED" | awk '{print $2}' | tr ';,' '\n' | sort -n | tail -n 1)
           fi
           if [ -z "$MODEL" ] || [ -z "$API" ]; then
             echo "::error::No available authorized FTL physical device model resolved."

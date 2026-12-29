@@ -1,0 +1,89 @@
+{
+  "report": "DEPARTMENT_ACTIVATION_MASTER_REPORT",
+  "generatedAtUtc": "2026-12-28T18:40:29Z",
+  "project": "BIKASH AI STUDIO — ADYA SUPREME CINEMA ENGINE",
+  "applicationId": "com.aistudio.bikashcinema.kmp",
+  "firebaseProjectId": "gen-lang-client-0423243904",
+  "versionCode": 1,
+  "versionName": "1.0",
+  "roomDatabaseVersion": 40,
+  "modulesPreserved": "1-69",
+  "operatingCostInr": 0.0,
+  "zeroCostCapInr": 0.0,
+  "liveVerifiedCount": 0,
+  "noNewFeaturesAdded": false,
+  "statusLegend": {
+    "AUTOMATED_TEST_PASSED": "Verified via Robolectric/JVM automated tests in this container",
+    "IMPLEMENTED": "Code present and compiled into APK & R8 release dex; not live-verified",
+    "OWNER_SETUP_REQUIRED": "Requires Owner credentials, OAuth consent, keystore, or external GPU/API endpoint",
+    "BLOCKED": "Cannot be executed in this cloud sandbox (no emulator/ADB device, no release keystore, no CUDA GPU, or no 3D display hardware)",
+    "LIVE_VERIFIED": "0 — strictly reserved for real physical device / live external backend proof"
+  },
+  "releaseAndParityGate": {
+    "debugApkSha256": "9ab992632e7fa049a501f3748c7e6543008b1dc739bdf834fc3c9a8610949791",
+    "previousVerifiedDebugApkSha256": "cabd79569163b6acac6ebed3f1a2c5d2413344aa117ae38a368e5c858d939300",
+    "preservedBootApkSha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58",
+    "debugApkIntegrity": "PASS (57,910,333 bytes, 962 entries, apksigner v2, zipalign 4-byte, M69 & M70 embedded)",
+    "debugVsReleaseParity": "PASS (applicationId=com.aistudio.bikashcinema.kmp, versionCode=1, versionName=1.0, sdk=24/36)",
+    "releaseR8Optimization": "PASS_PRIOR_TO_RESTART (3 dex files, 29,202,920 bytes, 0 missing ProGuard rules)",
+    "signedReleaseApkAab": "BLOCKED (my-upload-key.jks, STORE_PASSWORD, KEY_PASSWORD absent)",
+    "ownerSigningGuide": "proof/OWNER_RELEASE_SIGNING_SETUP.md"
+  },
+  "mission69LivePlaybackAndExportAudit": {
+    "assetIntegrity": "PASS",
+    "mission69Mp4Sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+    "mission69Mp4EmbeddedInApk": true,
+    "mission70Mp4Sha256": "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54",
+    "mission70Mp4EmbeddedInApk": true,
+    "robolectricImportAndMediaStoreTests": "AUTOMATED_TEST_PASSED (ref proof/MISSION_70_VIDEO_VERIFICATION.json)",
+    "emulatorInstalledInSandbox": false,
+    "liveExoPlayerPlayback": "BLOCKED",
+    "liveAudioVideoSync": "BLOCKED",
+    "livePauseResumeSeek": "BLOCKED",
+    "liveGalleryExport": "BLOCKED",
+    "liveIndependentReopen": "BLOCKED",
+    "pendingProofFiles": [
+      "proof/playback/PENDING_PLAYBACK_EVIDENCE.json",
+      "proof/gallery_exports/PENDING_GALLERY_EXPORT_EVIDENCE.json"
+    ]
+  },
+  "mission87GpuInferenceAudit": {
+    "configuredRemoteGpuUrls": 0,
+    "commercialModelWeightsConfigured": false,
+    "faceReenactmentGpuStatus": "OWNER_SETUP_REQUIRED",
+    "fullBodyRigGpuStatus": "OWNER_SETUP_REQUIRED",
+    "voiceCloningGpuStatus": "OWNER_SETUP_REQUIRED",
+    "multilingualLipSyncGpuStatus": "OWNER_SETUP_REQUIRED",
+    "licenseAccuracyVerified": "PASS (OpenVoice v2 MIT commercialUseAllowed=true vs XTTS-v2 CPML commercialUseAllowed=false)",
+    "consentAndSafetyGuards": "AUTOMATED_TEST_PASSED (4/4 Mission87DigitalHumanTest)",
+    "quiltSoftwarePrototype": "AUTOMATED_TEST_PASSED (SOFTWARE_PROTOTYPE_NOT_TRUE_HOLOGRAM)",
+    "trueHolographic3dHardware": "BLOCKED"
+  },
+  "departments18Activation": [
+    {"number": 1, "code": "AI_FILM_PRODUCTION", "status": "OWNER_SETUP_REQUIRED", "liveVerified": false, "evidence": "Local pipeline + M69/M70 MP4 intact; remote GPU worker & real device playback pending."},
+    {"number": 2, "code": "TV_SERIAL_PRODUCTION", "status": "IMPLEMENTED", "liveVerified": false, "evidence": "serialtv43 compiled into APK & R8 dex; remote video GPU absent."},
+    {"number": 3, "code": "WEB_SERIES_PRODUCTION", "status": "IMPLEMENTED", "liveVerified": false, "evidence": "serialtv43 + drama80 compiled into APK & R8 dex."},
+    {"number": 4, "code": "MICRO_DRAMA_PRODUCTION", "status": "IMPLEMENTED", "liveVerified": false, "evidence": "drama80 + GeminiDramaIntelligenceService wired."},
+    {"number": 5, "code": "OTT_CONTENT_PRODUCTION", "status": "AUTOMATED_TEST_PASSED", "liveVerified": false, "evidence": "PaAbXstreem & MISS U TOO X isolated; public release gated."},
+    {"number": 6, "code": "AI_SONGS_AND_MUSIC", "status": "OWNER_SETUP_REQUIRED", "liveVerified": false, "evidence": "songs78/music17 local audio ready; vocal/music GPU backend unconfigured."},
+    {"number": 7, "code": "VIDEO_EDITING_AND_VFX", "status": "IMPLEMENTED", "liveVerified": false, "evidence": "editor19/vfx18/movietransform73/Media3 compiled; external Blender worker absent."},
+    {"number": 8, "code": "VOICE_AND_DUBBING", "status": "IMPLEMENTED", "liveVerified": false, "evidence": "voice16 + captions77 compiled; live neural voice cloning GPU absent."},
+    {"number": 9, "code": "AUDIO_VIDEO_SYNC", "status": "BLOCKED", "liveVerified": false, "evidence": "Physical Android device/emulator absent in sandbox for ExoPlayer A/V sync proof."},
+    {"number": 10, "code": "SOCIAL_MEDIA_MARKETING", "status": "OWNER_SETUP_REQUIRED", "liveVerified": false, "evidence": "Organic drafts ready; social publishing OAuth tokens absent."},
+    {"number": 11, "code": "ADVERTISING_MANAGEMENT", "status": "AUTOMATED_TEST_PASSED", "liveVerified": false, "evidence": "AutonomousAdPolicyGuard enforces organic drafts & Owner-gated paid ads."},
+    {"number": 12, "code": "CUSTOMER_COMMUNICATION", "status": "OWNER_SETUP_REQUIRED", "liveVerified": false, "evidence": "HI/EN/OR categorization & dialer handoff ready; live Telephony/VoIP absent."},
+    {"number": 13, "code": "EMAIL_AND_MESSAGING", "status": "OWNER_SETUP_REQUIRED", "liveVerified": false, "evidence": "AuthorizedGmailService dual-account OAuth implemented; on-device consent pending."},
+    {"number": 14, "code": "VIDEO_MEETING_MANAGEMENT", "status": "OWNER_SETUP_REQUIRED", "liveVerified": false, "evidence": "HI/EN/OR agendas & consent-gated minutes ready; live WebRTC/Meet/Zoom API absent."},
+    {"number": 15, "code": "DIGITAL_AGREEMENT_MANAGEMENT", "status": "AUTOMATED_TEST_PASSED", "liveVerified": false, "evidence": "Drafting, risk scan, diffing, renewal tracking & zero-forgery guard tested; e-Signature provider absent."},
+    {"number": 16, "code": "REVENUE_MANAGEMENT", "status": "AUTOMATED_TEST_PASSED", "liveVerified": false, "evidence": "Settled net verified revenue logic excludes pending/simulated earnings."},
+    {"number": 17, "code": "AUTONOMOUS_TREASURY", "status": "AUTOMATED_TEST_PASSED", "liveVerified": false, "evidence": "Module 68 exact 90/10 split (8/8 passed); realBankTransferEnabled=false."},
+    {"number": 18, "code": "SECURITY_AND_QA", "status": "AUTOMATED_TEST_PASSED", "liveVerified": false, "evidence": "7 Owner gates, OTP/PIN/CVV guard, consent/deepfake blocklist, .gitignore keystore protection, 20/20 tests."}
+  ],
+  "summaryCounts": {
+    "AUTOMATED_TEST_PASSED": 6,
+    "IMPLEMENTED": 5,
+    "OWNER_SETUP_REQUIRED": 6,
+    "BLOCKED": 1,
+    "LIVE_VERIFIED": 0
+  }
+}

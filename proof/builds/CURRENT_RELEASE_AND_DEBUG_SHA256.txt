@@ -1,0 +1,23 @@
+# BIKASH AI STUDIO — Current Verified Debug APK, Historical Comparison & MP4 Assets SHA-256 Manifest
+# Updated: 2026-12-28T18:40:29Z
+# Package: com.aistudio.bikashcinema.kmp | versionCode: 1 | versionName: 1.0 | compileSdk/targetSdk: 36 | minSdk: 24
+# Note: Production-signed release APK/AAB is BLOCKED (upload keystore & passwords not present in sandbox).
+
+# === CURRENT FRESH VERIFIED DEBUG APK (with Mission 87 OpenDocument consent + VFX nullability fixes) ===
+9ab992632e7fa049a501f3748c7e6543008b1dc739bdf834fc3c9a8610949791  app/build/outputs/apk/debug/app-debug.apk  (57,910,333 bytes)
+
+# === PRESERVED BOOT APK (untouched) ===
+abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58  .build-outputs/app-debug.apk  (45,544,200 bytes)
+
+# === HISTORICAL PRE-RESTART VERIFIED DEBUG APK (transient app/build cleared on 17:53 UTC restart) ===
+cabd79569163b6acac6ebed3f1a2c5d2413344aa117ae38a368e5c858d939300  [HISTORICAL] app/build/outputs/apk/debug/app-debug.apk  (62,926,081 bytes)
+
+# === INTACT EMBEDDED FILM ASSETS ===
+2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4  app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4  (3,107,654 bytes)
+dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54  app/src/main/assets/mission70/adya_dawn_over_odisha_m70_ai_film.mp4  (4,639,663 bytes)
+
+# === HISTORICAL PRE-RESTART RELEASE R8 ARTIFACTS (3 DEX, 0 missing rules) ===
+fc12ee1a5e83c27f13291b23bc9e08187023e998c34bfe5a74fedc27e5bbf015  [HISTORICAL] minifyReleaseWithR8/classes.dex
+57cf0de94e0b62eaf33758ea43bd388ecdd86599380ca507beb9dfbf8d52464f  [HISTORICAL] minifyReleaseWithR8/classes2.dex
+a749fc51f70c5de294c16025dfb93ec2c2c8c705f9fdad293c179b4b7643369a  [HISTORICAL] minifyReleaseWithR8/classes3.dex
+7df9a9a3f99c78118d94fa502c73b91c6356cc97bd89ce366b5d026b000588f6  [HISTORICAL] mapping/release/mapping.txt

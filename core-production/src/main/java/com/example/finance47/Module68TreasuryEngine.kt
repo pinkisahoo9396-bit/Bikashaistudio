@@ -200,15 +200,197 @@ class Module68TreasuryEngine(
             actor = "OWNER_BIKASH_NAIK",
             category = "MANDATE_CHANGE",
             amountInr = 0.0,
-            summary = "Configured verified business payment account '${updated.verifiedPaymentAccountLabel}' (Auto-Auth supported=$providerAutoAuthSupported).",
+            summary = "Saved payment account label '${updated.verifiedPaymentAccountLabel}' (Auto-Auth supported=$providerAutoAuthSupported; live bank API NOT connected, realBankTransferEnabled=false).",
             severity = "INFO"
         )
         return Result.success(updated)
     }
 
     /**
+     * Records a verified company liability (e.g. accrued tax payable, vendor invoice obligation)
+     * deducted BEFORE the 90% Owner / 10% Studio Wallet split. Reuses Phase47FinancialLedgerEntity (no DB schema change).
+     */
+    suspend fun recordVerifiedLiability(
+        idempotencyKey: String,
+        liabilityLabel: String,
+        amountInr: Double,
+        referenceDoc: String
+    ): Result<Phase47FinancialLedgerEntity> {
+        ensureInitialized()
+        if (idempotencyKey.isBlank() || liabilityLabel.isBlank() || referenceDoc.isBlank()) {
+            return Result.failure(IllegalArgumentException("Idempotency key, liability label, and reference doc are required."))
+        }
+        if (amountInr <= 0.0) {
+            return Result.failure(IllegalArgumentException("Liability amount must be strictly positive."))
+        }
+        Phase47PaymentSecurityGuard.requireNoBankingCredentials(liabilityLabel, referenceDoc)
+            .onFailure { err ->
+                audit("TREASURY_GUARD", "GOVERNANCE_BLOCK", amountInr, "Blocked credential leak in liability record: ${err.message}", "CRITICAL")
+                return Result.failure(err)
+            }
+        if (ledgerDao.getByIdempotencyKey(idempotencyKey) != null) {
+            return Result.failure(IllegalStateException("Duplicate liability idempotencyKey=$idempotencyKey blocked."))
+        }
+        val now = clockMs()
+        val entry = Phase47FinancialLedgerEntity(
+            entryId = "liab68_${UUID.randomUUID().toString().take(8)}",
+            idempotencyKey = idempotencyKey,
+            ledgerType = "LIABILITY",
+            revenueOrExpenseChannel = "VERIFIED_LIABILITY",
+            gatewayId = "internal_ledger",
+            grossAmountInr = ((amountInr * 100.0).roundToLong()) / 100.0,
+            gatewayFeeInr = 0.0,
+            netAmountInr = ((amountInr * 100.0).roundToLong()) / 100.0,
+            currencyCode = "INR",
+            invoiceNumber = referenceDoc.take(40),
+            settlementStatus = "SETTLED_VERIFIED",
+            isSandboxOrSimulated = false,
+            isVerifiedActual = true,
+            fraudFlagged = false,
+            taxComplianceNote = "Pre-split liability deducted before 90/10 Owner/Studio allocation.",
+            description = liabilityLabel.trim().take(200),
+            createdAt = now
+        )
+        ledgerDao.insertStrict(entry)
+        firestoreSync.syncLedgerEntry(entry)
+        syncPhase47ControlMetrics(now)
+        audit(
+            actor = "SUPREME_AI_TREASURY",
+            category = "LIABILITY_RECORDED",
+            amountInr = entry.grossAmountInr,
+            summary = "Recorded verified liability '${entry.description}' INR ${fmt(entry.grossAmountInr)} (deducted before 90/10 split).",
+            severity = "INFO"
+        )
+        return Result.success(entry)
+    }
+
+    /**
+     * Queues an Owner-authorized bank payout request against ONLY the Owner's 90% available balance.
+     * NEVER executes a real bank transfer automatically (live banking integration is NOT configured).
+     */
+    suspend fun requestOwnerBankPayout(
+        amountInr: Double,
+        destinationAccountLabel: String,
+        reason: String
+    ): Result<String> {
+        ensureInitialized()
+        if (amountInr <= 0.0) {
+            return Result.failure(IllegalArgumentException("Payout amount must be strictly positive."))
+        }
+        if (destinationAccountLabel.isBlank() || reason.isBlank()) {
+            return Result.failure(IllegalArgumentException("Destination account label and reason are required."))
+        }
+        Phase47PaymentSecurityGuard.requireNoBankingCredentials(destinationAccountLabel, reason)
+            .onFailure { err ->
+                audit("TREASURY_GUARD", "GOVERNANCE_BLOCK", amountInr, "Blocked credential/OTP leak in Owner payout request.", "CRITICAL")
+                return Result.failure(err)
+            }
+        val snap = computeTreasurySnapshot()
+        if (amountInr > snap.ownerAvailableBalanceInr) {
+            audit(
+                actor = "TREASURY_GUARD",
+                category = "GOVERNANCE_BLOCK",
+                amountInr = amountInr,
+                summary = "Blocked Owner payout request INR ${fmt(amountInr)}: exceeds verified Owner 90% available balance INR ${fmt(snap.ownerAvailableBalanceInr)} (pending/sandbox excluded).",
+                severity = "WARNING"
+            )
+            return Result.failure(IllegalStateException("Requested payout INR ${fmt(amountInr)} exceeds verified Owner 90% available balance INR ${fmt(snap.ownerAvailableBalanceInr)}."))
+        }
+        val gate = phase47Engine.requestOwnerFinancialApproval(
+            actionCategory = "OWNER_PAYOUT",
+            title = "Owner 90% Bank Payout Request: INR ${fmt(amountInr)}",
+            hindiExplanation = "मालिक का 90% बैंक पेआउट अनुरोध (${destinationAccountLabel.take(40)}): INR ${fmt(amountInr)} | कारण: ${reason.take(120)} | नोट: लाइव बैंक API अभी कनेक्ट नहीं है — वास्तविक ट्रांसफ़र केवल Owner की अनुमति व अधिकृत बैंकिंग सेटअप के बाद ही संभव होगा।",
+            amountInr = amountInr,
+            requestedBy = "SUPREME_AI_TREASURY"
+        )
+        audit(
+            actor = "TREASURY_GUARD",
+            category = "OWNER_PAYOUT_REQUESTED",
+            amountInr = amountInr,
+            summary = "Queued OWNER_APPROVAL_REQUIRED gate ${gate.gateId} for Owner 90% payout INR ${fmt(amountInr)} -> '${destinationAccountLabel.take(40)}'. NO real bank transfer executed (status=${snap.bankingIntegrationStatus}).",
+            severity = "WARNING"
+        )
+        return Result.success(gate.gateId)
+    }
+
+    /**
+     * Queues an Owner-authorization gate for any financial/bank account modification.
+     * Prevents AI or unauthorized actors from altering payout destinations.
+     */
+    suspend fun requestFinancialAccountChange(
+        newAccountLabel: String,
+        reason: String
+    ): Result<String> {
+        ensureInitialized()
+        if (newAccountLabel.isBlank() || reason.isBlank()) {
+            return Result.failure(IllegalArgumentException("New account label and reason are required."))
+        }
+        Phase47PaymentSecurityGuard.requireNoBankingCredentials(newAccountLabel, reason)
+            .onFailure { err ->
+                audit("TREASURY_GUARD", "GOVERNANCE_BLOCK", 0.0, "Blocked credential/OTP leak in account change request.", "CRITICAL")
+                return Result.failure(err)
+            }
+        val gate = phase47Engine.requestOwnerFinancialApproval(
+            actionCategory = "BANK_ACCOUNT_CHANGE",
+            title = "Financial Account Change Request: ${newAccountLabel.take(40)}",
+            hindiExplanation = "बैंक/पेआउट खाता बदलने के लिए Owner Bikash Kumar Naik की स्पष्ट अनुमति अनिवार्य है। नया लेबल: ${newAccountLabel.take(40)} | कारण: ${reason.take(120)} (OTP/PIN/Password संग्रहीत नहीं किया जाता)।",
+            amountInr = 0.0,
+            requestedBy = "SUPREME_AI_TREASURY"
+        )
+        audit(
+            actor = "TREASURY_GUARD",
+            category = "ACCOUNT_CHANGE_REQUESTED",
+            amountInr = 0.0,
+            summary = "Queued OWNER_APPROVAL_REQUIRED gate ${gate.gateId} for financial account change to '${newAccountLabel.take(40)}'. Current account unchanged until Owner approves.",
+            severity = "CRITICAL"
+        )
+        return Result.success(gate.gateId)
+    }
+
+    /**
+     * Prepares an honest budget recommendation for one of the 8 approved Studio Wallet purposes,
+     * strictly bounded by the 10% Studio Operating Wallet (never borrows from Owner's 90% share).
+     */
+    suspend fun buildStudioWalletBudgetRecommendation(
+        purpose: M68StudioWalletPurpose,
+        proposedAmountInr: Double,
+        justification: String
+    ): M68StudioWalletBudgetRecommendation {
+        val snap = computeTreasurySnapshot()
+        val available = snap.studioWalletAvailableBalanceInr
+        val status: String
+        val reason: String
+        when {
+            proposedAmountInr <= 0.0 -> {
+                status = "REJECTED_INVALID_AMOUNT"
+                reason = "Proposed budget must be strictly positive."
+            }
+            available <= 0.0 || proposedAmountInr > available -> {
+                status = "DEFERRED_INSUFFICIENT_STUDIO_WALLET"
+                reason = "Studio 10% Operating Wallet available INR ${fmt(available)} is insufficient for INR ${fmt(proposedAmountInr)}. Owner 90% share cannot be spent by Studio."
+            }
+            !snap.mandateActive || snap.emergencySuspended -> {
+                status = "OWNER_APPROVAL_REQUIRED"
+                reason = "Within 10% Studio Wallet (INR ${fmt(available)}), but mandate is inactive or suspended. Requires Owner approval."
+            }
+            else -> {
+                status = "RECOMMENDED_WITHIN_STUDIO_WALLET"
+                reason = "Eligible within 10% Studio Operating Wallet (INR ${fmt(available)} available; Owner 90% share remains untouched)."
+            }
+        }
+        return M68StudioWalletBudgetRecommendation(
+            purpose = purpose,
+            proposedAmountInr = proposedAmountInr.coerceAtLeast(0.0),
+            studioWalletAvailableInr = available,
+            status = status,
+            reason = reason,
+            justification = justification.trim().take(240)
+        )
+    }
+
+    /**
      * Transitions from ZERO_COST_CAP -> REVENUE_BASED_ACTIVE ONLY when verified payment account
-     * and positive verified settled revenue exist. Never invents cash from sandbox tests.
+     * and positive verified settled revenue exist. Never invents cash from sandbox or pending tests.
      */
     suspend fun activateRevenueBasedBudget(
         maxSingleTransactionInr: Double,
@@ -227,9 +409,9 @@ class Module68TreasuryEngine(
             return Result.failure(IllegalStateException("Configure Owner verified business payment account before activating Revenue-Based Budget."))
         }
         val snapshot = computeTreasurySnapshot()
-        if (snapshot.verifiedTotalRevenueInr <= 0.0 || snapshot.verifiedNetRevenueInr <= 0.0) {
-            audit("TREASURY_GUARD", "GOVERNANCE_BLOCK", 0.0, "Blocked Revenue-Based Budget activation: verified revenue is INR 0.00 (sandbox receipts do not qualify).", "WARNING")
-            return Result.failure(IllegalStateException("Zero verified revenue: Revenue-Based Budget activates only after genuine verified revenue exists."))
+        if (snapshot.settledNetRevenueInr <= 0.0 || snapshot.studioWallet10PercentInr <= 0.0) {
+            audit("TREASURY_GUARD", "GOVERNANCE_BLOCK", 0.0, "Blocked Revenue-Based Budget activation: settled verified net revenue is INR 0.00 (pending/sandbox receipts do not qualify).", "WARNING")
+            return Result.failure(IllegalStateException("Zero settled verified revenue: Revenue-Based Budget activates only after settled real revenue funds the 10% Studio Wallet."))
         }
         if (maxSingleTransactionInr <= 0.0 || dailySpendingLimitInr < maxSingleTransactionInr || monthlySpendingLimitInr < dailySpendingLimitInr) {
             return Result.failure(IllegalArgumentException("Mandate limits must satisfy 0 < single <= daily <= monthly."))
@@ -607,17 +789,20 @@ class Module68TreasuryEngine(
         val now = clockMs()
         val report = buildString {
             appendLine("BIKASH AI STUDIO — ${period.label} Treasury Report (${snap.budgetMode})")
-            appendLine("Gross Verified Revenue: INR ${fmt(breakdown.grossVerifiedRevenueInr)} | Net Verified Revenue: INR ${fmt(breakdown.netVerifiedRevenueInr)}")
-            appendLine("Operating Expenses: INR ${fmt(breakdown.operatingExpensesInr)} | Refunds: INR ${fmt(breakdown.refundsInr)} | Period Profit: INR ${fmt(breakdown.profitInr)}")
-            appendLine("Protected Reserves -> Tax: INR ${fmt(snap.taxReserveInr)} | Refund: INR ${fmt(snap.refundReserveInr)} | Emergency: INR ${fmt(snap.emergencyReserveInr)}")
-            appendLine("Available Spendable Balance: INR ${fmt(snap.availableSpendableBalanceInr)} | Eligible Growth Surplus: INR ${fmt(snap.eligibleReinvestmentSurplusInr)}")
-            append("Sandbox Test Excluded: INR ${fmt(breakdown.sandboxExcludedRevenueInr)} | Suspicious Alerts: ${snap.suspiciousFlaggedCount}")
+            appendLine("Gross Verified Revenue: INR ${fmt(breakdown.grossVerifiedRevenueInr)} | Gateway Fees: INR ${fmt(snap.gatewayFeesInr)} | Net Verified Revenue: INR ${fmt(breakdown.netVerifiedRevenueInr)}")
+            appendLine("Pre-Split Deductions -> Refunds: INR ${fmt(snap.refundsIssuedInr)} | Liabilities: INR ${fmt(snap.liabilitiesInr)} | Tax Reserve: INR ${fmt(snap.taxReserveInr)} | Refund Reserve: INR ${fmt(snap.refundReserveInr)}")
+            appendLine("Net Distributable Revenue: INR ${fmt(snap.netDistributableRevenueInr)}")
+            appendLine("90% Owner Share: INR ${fmt(snap.ownerShare90PercentInr)} | Owner Paid Out: INR ${fmt(snap.ownerPaidOutInr)} | Owner Available Balance: INR ${fmt(snap.ownerAvailableBalanceInr)}")
+            appendLine("10% Studio Operating Wallet: INR ${fmt(snap.studioWallet10PercentInr)} | Operating Expenses: INR ${fmt(breakdown.operatingExpensesInr)} | Studio Emergency Buffer: INR ${fmt(snap.emergencyReserveInr)} | Studio Wallet Available: INR ${fmt(snap.studioWalletAvailableBalanceInr)}")
+            appendLine("Available Spendable Balance (Capped to 10% Studio Wallet): INR ${fmt(snap.availableSpendableBalanceInr)} | Eligible Growth Surplus: INR ${fmt(snap.eligibleReinvestmentSurplusInr)}")
+            appendLine("Period Profit: INR ${fmt(breakdown.profitInr)} | Pending/Unsettled Excluded: INR ${fmt(snap.pendingSettlementExcludedInr)} | Sandbox Test Excluded: INR ${fmt(breakdown.sandboxExcludedRevenueInr)} | Suspicious Alerts: ${snap.suspiciousFlaggedCount}")
+            append("Real Banking Integration: ${snap.bankingIntegrationStatus} (realBankTransferEnabled=${snap.realBankTransferEnabled})")
         }
         audit(
             actor = "SUPREME_AI_TREASURY",
             category = "FINANCIAL_REPORT",
             amountInr = breakdown.netVerifiedRevenueInr,
-            summary = "${period.label} report generated. Net Profit INR ${fmt(snap.netProfitInr)}, Spendable INR ${fmt(snap.availableSpendableBalanceInr)}.",
+            summary = "${period.label} 90/10 report generated. Net Distributable INR ${fmt(snap.netDistributableRevenueInr)}, Owner 90% INR ${fmt(snap.ownerShare90PercentInr)}, Studio 10% INR ${fmt(snap.studioWallet10PercentInr)}.",
             severity = "INFO"
         )
         centralCeoAuditDao.insert(

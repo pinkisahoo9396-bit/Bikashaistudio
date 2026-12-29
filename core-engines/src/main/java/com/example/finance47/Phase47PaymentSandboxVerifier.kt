@@ -19,7 +19,7 @@ object Phase47PaymentSecurityGuard {
     private val PROHIBITED_BANKING_PATTERNS = listOf(
         Regex("\\b(?:upi[\\s_-]*pin|atm[\\s_-]*pin|debit[\\s_-]*pin|card[\\s_-]*pin|mpin)\\b", RegexOption.IGNORE_CASE),
         Regex("\\b(?:netbanking[\\s_-]*password|bank[\\s_-]*password|login[\\s_-]*password|transaction[\\s_-]*password)\\b", RegexOption.IGNORE_CASE),
-        Regex("\\b(?:otp[\\s:=]+[0-9]{4,8}|cvv[\\s:=]+[0-9]{3,4})\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:otp[\\s:=]+[0-9]{4,8}|cvv[\\s:=]+[0-9]{3,4}|pin[\\s:=]+[0-9]{4,8})\\b", RegexOption.IGNORE_CASE),
         Regex("cfsk_(?:ma|test|prod)_[0-9A-Za-z_]{10,}")
     )
 

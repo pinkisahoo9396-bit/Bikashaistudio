@@ -606,6 +606,7 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
+            bash <<'__EMU_SCRIPT__'
             set -euo pipefail
             OUT="qa57-lab/${{ matrix.label }}"
             mkdir -p "$OUT"
@@ -662,6 +663,7 @@ jobs:
               echo "::error::Fatal exception detected on ${{ matrix.label }}"
               exit 1
             fi
+            __EMU_SCRIPT__
 
       - name: Upload Emulator Evidence & Screenshots
         if: always()
@@ -705,6 +707,8 @@ jobs:
           path: test-apk-artifact
 
       - name: Verify Embedded Mission 69 Genuine MP4 SHA-256 & Test APK Before Cloud Dispatch
+        env:
+          INPUT_FTL_TEST_MODE: ${{ inputs.ftl_test_mode || 'instrumentation' }}
         run: |
           set -euo pipefail
           mkdir -p qa57-ftl
@@ -713,7 +717,7 @@ jobs:
           test -f apk-artifact/app-debug-androidTest.apk
           test -f apk-artifact/apk-metadata.json
           test -f test-apk-artifact/app-debug-androidTest.apk
-          MODE="${{ inputs.ftl_test_mode || 'instrumentation' }}"
+          MODE="$INPUT_FTL_TEST_MODE"
           if [ "$MODE" = "robo" ] || [ "$MODE" = "both" ]; then
             test -f robo_scripts/mission69_cloud_acceptance_robo_script.json
           fi
@@ -801,9 +805,13 @@ jobs:
       - name: Preflight API Enablement, Zero-Cost Billing Guard & Physical Device Catalog
         if: ${{ steps.auth_check.outputs.configured == 'true' }}
         id: ftl_device
+        env:
+          PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}
+          INPUT_FTL_DEVICE_MODEL: ${{ inputs.ftl_device_model }}
+          INPUT_FTL_DEVICE_API: ${{ inputs.ftl_device_api }}
+          INPUT_FTL_TEST_MODE: ${{ inputs.ftl_test_mode || 'instrumentation' }}
         run: |
           set -euo pipefail
-          PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}"
           mkdir -p qa57-ftl
           # Minimal least-privilege IAM required for keyless WIF GCP Service Account:
           #   1. roles/cloudtestservice.testAdmin (Firebase Test Lab execution)
@@ -828,8 +836,8 @@ jobs:
           fi
           gcloud firebase test android models list --project="$PROJECT_ID" --filter="make=Google AND form=PHYSICAL" > qa57-ftl/available-physical-models.txt
           cat qa57-ftl/available-physical-models.txt
-          MODEL="${{ inputs.ftl_device_model }}"
-          API="${{ inputs.ftl_device_api }}"
+          MODEL="${INPUT_FTL_DEVICE_MODEL:-}"
+          API="${INPUT_FTL_DEVICE_API:-}"
           if [ -z "$MODEL" ]; then
             MODEL=$(gcloud firebase test android models list --project="$PROJECT_ID" --filter="make=Google AND form=PHYSICAL" --format="value(id)" | head -n 1)
           fi
@@ -842,13 +850,14 @@ jobs:
           fi
           echo "model=$MODEL" >> "$GITHUB_OUTPUT"
           echo "api=$API" >> "$GITHUB_OUTPUT"
-          echo "Selected authorized physical device: model=$MODEL api=$API (mode=${{ inputs.ftl_test_mode || 'instrumentation' }}, Spark free quota 5 physical/day, ₹0.00)"
+          echo "Selected authorized physical device: model=$MODEL api=$API (mode=$INPUT_FTL_TEST_MODE, Spark free quota 5 physical/day, ₹0.00)"
 
       - name: Dispatch Spark Free Physical Device Mission 69 Instrumentation Run
         if: ${{ steps.auth_check.outputs.configured == 'true' && (inputs.ftl_test_mode == 'instrumentation' || inputs.ftl_test_mode == 'both' || inputs.ftl_test_mode == '') }}
+        env:
+          PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}
         run: |
           set -euo pipefail
-          PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}"
           gcloud firebase test android run \
             --project="$PROJECT_ID" \
             --type=instrumentation \
@@ -864,9 +873,10 @@ jobs:
 
       - name: Dispatch Spark Free Physical Device Mission 69 Robo Run
         if: ${{ steps.auth_check.outputs.configured == 'true' && (inputs.ftl_test_mode == 'robo' || inputs.ftl_test_mode == 'both') }}
+        env:
+          PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}
         run: |
           set -euo pipefail
-          PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID || 'gen-lang-client-0423243904' }}"
           gcloud firebase test android run \
             --project="$PROJECT_ID" \
             --type=robo \

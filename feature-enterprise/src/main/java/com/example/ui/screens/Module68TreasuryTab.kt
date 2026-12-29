@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finance47.M68ProcurementCategory
 import com.example.finance47.M68ReportPeriod
+import com.example.finance47.M68StudioWalletPurpose
 import com.example.finance47.Phase47FinanceUiState
 import com.example.finance47.Phase47FinanceViewModel
 import com.example.finance47.VendorQuoteOption
@@ -88,6 +89,108 @@ fun LazyListScope.module68TreasuryTabItems(
                     color = TextMuted,
                     fontSize = 10.sp
                 )
+            }
+        }
+    }
+
+    // 90% Owner Revenue / 10% AI Studio Operating Fund Allocation Card
+    item {
+        val realBankLive = snap?.realBankTransferEnabled == true
+        Card(
+            colors = CardDefaults.cardColors(containerColor = StudioSurface),
+            border = BorderStroke(1.dp, NeonEmerald.copy(alpha = 0.55f)),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth().testTag("m68_split_90_10_card")
+        ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        stringResource(com.example.feature.enterprise.R.string.m68_split_title),
+                        color = NeonEmerald,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = if (mandate.ownerVerifiedPaymentAccountConfigured && !realBankLive) {
+                            stringResource(com.example.feature.enterprise.R.string.m68_banking_label_only)
+                        } else {
+                            stringResource(com.example.feature.enterprise.R.string.m68_banking_not_configured)
+                        },
+                        color = KineOrange,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.testTag("m68_banking_status_badge")
+                    )
+                }
+
+                KpiRow("Net Settled Revenue (After Fees)", "INR ${"%.2f".format(snap?.settledNetRevenueInr ?: 0.0)}", TextPrimary)
+                KpiRow(
+                    "Pre-Split Deductions (Refund/Tax/Liab)",
+                    "INR ${"%.2f".format((snap?.refundsIssuedInr ?: 0.0) + (snap?.taxReserveInr ?: 0.0) + (snap?.refundReserveInr ?: 0.0) + (snap?.liabilitiesInr ?: 0.0))}",
+                    KineOrange
+                )
+                KpiRow("Net Distributable Revenue", "INR ${"%.2f".format(snap?.netDistributableRevenueInr ?: 0.0)}", CinemaGold)
+                HorizontalDivider(color = StudioCardBorder, thickness = 1.dp)
+                KpiRow("Owner 90% Share (Protected)", "INR ${"%.2f".format(snap?.ownerShare90PercentInr ?: 0.0)}", NeonEmerald)
+                KpiRow("Owner Paid Out / Available", "INR ${"%.2f".format(snap?.ownerPaidOutInr ?: 0.0)} / INR ${"%.2f".format(snap?.ownerAvailableBalanceInr ?: 0.0)}", NeonEmerald)
+                KpiRow("Studio 10% Operating Wallet", "INR ${"%.2f".format(snap?.studioWallet10PercentInr ?: 0.0)}", CyberCyan)
+                KpiRow("Studio Wallet Available (Spend Cap)", "INR ${"%.2f".format(snap?.studioWalletAvailableBalanceInr ?: 0.0)}", CyberCyan)
+                KpiRow("Pending / Unsettled Excluded", "INR ${"%.2f".format(snap?.pendingSettlementExcludedInr ?: 0.0)}", TextMuted)
+
+                Text(
+                    stringResource(com.example.feature.enterprise.R.string.m68_studio_purposes_title),
+                    color = CinemaGold,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(M68StudioWalletPurpose.entries) { purpose ->
+                        AssistChip(
+                            onClick = { onSelectCategory(purpose.procurementCategory) },
+                            label = { Text(purpose.displayName, fontSize = 10.sp) },
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("m68_purpose_${purpose.code.lowercase()}")
+                        )
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.requestOwnerPayoutApproval(
+                                amountInr = snap?.ownerAvailableBalanceInr ?: 0.0,
+                                destinationAccountLabel = mandate.verifiedPaymentAccountLabel,
+                                reason = "Owner 90% revenue distribution request"
+                            )
+                        },
+                        enabled = (snap?.ownerAvailableBalanceInr ?: 0.0) > 0.0,
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("m68_request_owner_payout_btn")
+                    ) {
+                        Text(stringResource(com.example.feature.enterprise.R.string.m68_request_owner_payout), fontSize = 10.sp)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.requestBankAccountChangeApproval(
+                                newAccountLabel = mandate.verifiedPaymentAccountLabel,
+                                reason = "Owner verification required before changing payout destination"
+                            )
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("m68_request_account_change_btn")
+                    ) {
+                        Text(stringResource(com.example.feature.enterprise.R.string.m68_request_account_change), fontSize = 10.sp)
+                    }
+                }
             }
         }
     }

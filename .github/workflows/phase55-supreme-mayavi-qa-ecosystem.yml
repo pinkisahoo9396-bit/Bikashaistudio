@@ -47,7 +47,6 @@ on:
 permissions:
   contents: read
   actions: read
-  id-token: write
 
 concurrency:
   group: phase55-supreme-mayavi-qa-${{ github.ref }}
@@ -416,6 +415,7 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
+            bash <<'__EMU_SCRIPT__'
             set -euo pipefail
             OUT_DIR="qa55-artifacts/${{ matrix.device_label }}"
             mkdir -p "$OUT_DIR"
@@ -505,6 +505,7 @@ jobs:
               echo "::error::Mission69GenuineFilmInstrumentedTest failed on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
               exit 1
             fi
+            __EMU_SCRIPT__
 
       - name: Upload Emulator Screenshots, Media Evidence, Config & Redacted Logs
         if: always()
@@ -662,6 +663,9 @@ jobs:
       - name: Enforce ZERO_COST_CAP, Verify APIs & Resolve Physical Device
         id: ftl_device
         if: ${{ steps.ftl_secret.outputs.configured == 'true' }}
+        env:
+          INPUT_FTL_DEVICE_MODEL: ${{ inputs.ftl_device_model }}
+          INPUT_FTL_DEVICE_API: ${{ inputs.ftl_device_api }}
         run: |
           set -euo pipefail
           mkdir -p ftl-evidence
@@ -679,8 +683,8 @@ jobs:
             echo "::error::HARD STOP: billingEnabled=$BILLING_INFO (paid billing enabled or cost uncertain) on $PROJECT_ID. Refusing dispatch to guarantee ZERO_COST_CAP = ₹0.00!"
             exit 1
           fi
-          MODEL="${{ inputs.ftl_device_model }}"
-          API="${{ inputs.ftl_device_api }}"
+          MODEL="${INPUT_FTL_DEVICE_MODEL:-}"
+          API="${INPUT_FTL_DEVICE_API:-}"
           if [ -z "$MODEL" ]; then
             MODEL=$(gcloud firebase test android models list --project="$PROJECT_ID" --filter="make=Google AND form=PHYSICAL" --format="value(id)" | head -n 1 || true)
           fi

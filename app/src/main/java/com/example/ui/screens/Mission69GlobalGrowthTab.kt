@@ -57,6 +57,8 @@ import com.example.supremeceo42.Mission69AcceptanceSnapshot
 import com.example.supremeceo42.Mission69CanonicalStatus
 import com.example.supremeceo42.Mission69GenuineFilmState
 import com.example.supremeceo42.Mission69PhaseRow
+import com.example.ui.screens.mayavinextgen.MayaviAllRounderCommandCard
+import com.example.ui.screens.mission87.Mission87DigitalHumanCard
 import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -192,6 +194,22 @@ fun Mission69GlobalGrowthTab(
                 onDisconnectGmail = onDisconnectGmail,
                 onDisconnectGmailRole = onDisconnectGmailRole
             )
+        }
+
+        item(key = "autonomous_ai_company_command") {
+            AutonomousCompanyCommandCard(
+                gmailOAuthConnected = gmailOAuthStatus.isAuthorizedOnDevice
+            )
+        }
+
+        item(key = "mayavi_all_rounder_command") {
+            MayaviAllRounderCommandCard(
+                onOpenRoute = onOpenRoute
+            )
+        }
+
+        item(key = "mission87_digital_human") {
+            Mission87DigitalHumanCard()
         }
 
         item(key = "m69_acceptance_header") {

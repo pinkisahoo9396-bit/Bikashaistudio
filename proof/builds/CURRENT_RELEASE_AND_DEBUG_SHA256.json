@@ -1,0 +1,119 @@
+{
+  "manifest": "CURRENT_RELEASE_AND_DEBUG_SHA256",
+  "recordedAtUtc": "2026-12-28T18:40:29Z",
+  "project": "BIKASH AI STUDIO — ADYA SUPREME CINEMA ENGINE",
+  "firebaseProjectId": "gen-lang-client-0423243904",
+  "actualCostInr": 0.0,
+  "zeroCostCapInr": 0.0,
+  "liveVerifiedCount": 0,
+  "debugVsReleaseParity": {
+    "status": "PASS",
+    "debug": {
+      "applicationId": "com.aistudio.bikashcinema.kmp",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "minSdk": 24,
+      "targetSdk": 36,
+      "compileSdk": 36,
+      "signingConfig": "debugConfig (debug.keystore, v2 verified)",
+      "isMinifyEnabled": false,
+      "isShrinkResources": false,
+      "dexCount": 35
+    },
+    "release": {
+      "applicationId": "com.aistudio.bikashcinema.kmp",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "minSdk": 24,
+      "targetSdk": 36,
+      "compileSdk": 36,
+      "signingConfig": "release (KEYSTORE_PATH / my-upload-key.jks, STORE_PASSWORD, KEY_PASSWORD)",
+      "isMinifyEnabled": true,
+      "isShrinkResources": true,
+      "dexCount": 3,
+      "missingProGuardRules": 0,
+      "signedApkStatus": "BLOCKED_NO_UPLOAD_KEYSTORE_OR_PASSWORDS"
+    },
+    "parityNotes": [
+      "applicationId matches identically in merged debug and release manifests.",
+      "versionCode (1) and versionName (1.0) match identically in merged debug and release manifests.",
+      "Note for future Play Store updates: increment versionCode (2, 3, ...) before each new Play Console upload."
+    ]
+  },
+  "artifacts": {
+    "debugApk": {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 57910333,
+      "sha256": "9ab992632e7fa049a501f3748c7e6543008b1dc739bdf834fc3c9a8610949791",
+      "apksignerV2Verified": true,
+      "zipalign4ByteVerified": true,
+      "zipEntryCount": 962,
+      "mission69Mp4Embedded": true,
+      "mission70Mp4Embedded": true
+    },
+    "historicalPreviousDebugApk": {
+      "bytes": 62926081,
+      "sha256": "cabd79569163b6acac6ebed3f1a2c5d2413344aa117ae38a368e5c858d939300",
+      "note": "Transient app/build/ cleared when container restarted at 17:53 UTC."
+    },
+    "preservedBootApk": {
+      "path": ".build-outputs/app-debug.apk",
+      "bytes": 45544200,
+      "sha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58"
+    },
+    "mission69Mp4": {
+      "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "bytes": 3107654,
+      "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4"
+    },
+    "mission70Mp4": {
+      "path": "app/src/main/assets/mission70/adya_dawn_over_odisha_m70_ai_film.mp4",
+      "bytes": 4639663,
+      "sha256": "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54"
+    },
+    "releaseR8Dex": [
+      {
+        "path": "app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex",
+        "bytes": 10189228,
+        "sha256": "fc12ee1a5e83c27f13291b23bc9e08187023e998c34bfe5a74fedc27e5bbf015"
+      },
+      {
+        "path": "app/build/intermediates/dex/release/minifyReleaseWithR8/classes2.dex",
+        "bytes": 15771952,
+        "sha256": "57cf0de94e0b62eaf33758ea43bd388ecdd86599380ca507beb9dfbf8d52464f"
+      },
+      {
+        "path": "app/build/intermediates/dex/release/minifyReleaseWithR8/classes3.dex",
+        "bytes": 3241740,
+        "sha256": "a749fc51f70c5de294c16025dfb93ec2c2c8c705f9fdad293c179b4b7643369a"
+      }
+    ],
+    "releaseR8MappingFiles": [
+      {
+        "path": "app/build/outputs/mapping/release/mapping.txt",
+        "bytes": 278223208,
+        "sha256": "7df9a9a3f99c78118d94fa502c73b91c6356cc97bd89ce366b5d026b000588f6"
+      },
+      {
+        "path": "app/build/outputs/mapping/release/configuration.txt",
+        "sha256": "b9c239b3637cb6fb6f522529806e9ff719cba508b34bddc1e8e8bd9c7ede232a"
+      },
+      {
+        "path": "app/build/outputs/mapping/release/resources.txt",
+        "sha256": "471499d5bd15dfa536f39c7a3fe9a1a5590fb67d2eaf3dcdb3520635bcbed6e9"
+      },
+      {
+        "path": "app/build/outputs/mapping/release/seeds.txt",
+        "sha256": "a1244c37e5511f537bdd87254a0d8b93f8e5f0bb46c2ac81d610c86ec9b82030"
+      },
+      {
+        "path": "app/build/outputs/mapping/release/usage.txt",
+        "sha256": "f430b8974b8596d61ce595a8fa7ffe3f377e3eb5d16b66e85e7d0d839c246750"
+      }
+    ]
+  },
+  "gitignoreKeystoreHardening": {
+    "addedPatterns": ["*.jks", "*.keystore", "my-upload-key.jks", "keystore.properties"],
+    "status": "APPLIED"
+  }
+}

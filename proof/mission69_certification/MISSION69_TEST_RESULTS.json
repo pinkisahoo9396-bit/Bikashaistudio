@@ -1,0 +1,63 @@
+{
+  "report": "MISSION69_TEST_RESULTS",
+  "generatedAtUtc": "2026-12-28T04:44:00Z",
+  "gitCommitSha": "a75671ee",
+  "localBuildsAndChecks": {
+    "assembleDebug": "PASS (57596417 bytes, SHA-256 b67dff5f7d93b93deae08cf62e5c67dec2d0ab0860f3ffa696f7b7b078e0bd40)",
+    "assembleDebugAndroidTest": "PASS (961478 bytes, SHA-256 173ff29b8f270cf3519798d00ea3d8bd7d20b62525fb3507a1ab789a53cb2740)",
+    "signingCertsMatch": true,
+    "signingCertSha256": "d5e5130c3bfe0fad904dfad73b444321a9c75ae33ca8d4408dbffa82d8ce5b97",
+    "embeddedMp4Sha256Match": true
+  },
+  "localAutomatedTests": {
+    "mission69TargetedSuite": {
+      "status": "AUTOMATED_TEST_PASSED",
+      "mission69RealMp4AndroidAcceptanceTest": "1/1 passed (11.102s)",
+      "mission69VideoPlaybackAndGalleryExportTest": "10/10 passed (7.159s)",
+      "module51To67EcosystemTestInclRoomMigration38To39": "7/7 passed (14.349s)"
+    },
+    "phase55And57CombinedRegression": "AUTOMATED_TEST_PASSED (33 suites, 200/200 passed; Phase 55 subset: 21 suites 124/124; Phase 57 subset: 12 suites 76/76)",
+    "cinemaEngineUnitTests": "AUTOMATED_TEST_PASSED (18 suites, 131/131 passed)",
+    "jacocoCinemaEngineReport": "AUTOMATED_TEST_PASSED (instruction 76.81%, branch 60.69%, line 83.51%)",
+    "benchmarkCinemaEngine": "AUTOMATED_TEST_PASSED (9/9 passed, 894.76ms)",
+    "pythonWorkerUnitTests": "AUTOMATED_TEST_PASSED (57/57 passed in 24.549s after rebuilding BIKASH_TIER2_HF_ZEROGPU_SPACE_BUNDLE.zip)"
+  },
+  "securityScans": {
+    "staticSecretScan": "PASS (0 hardcoded AIza/sk-/hf_ keys across all 5 modules)",
+    "playPolicyBroadStorageScan": "PASS (no READ_MEDIA_IMAGES/READ_MEDIA_VIDEO/READ_EXTERNAL_STORAGE)",
+    "anonymousAuthScan": "PASS (0 signInAnonymously calls)",
+    "owaspDependencyCheck": "OWNER_SETUP_REQUIRED (NVD_API_KEY unset; anonymous NVD update incomplete/rate-limited; no PASS claimed)"
+  },
+  "githubActionsLiveOnA75671ee": {
+    "phase57Run35": {
+      "url": "https://github.com/pinkisahoo9396-bit/Bikashaistudio/actions/runs/52224035730",
+      "buildApkAndStaticSecurity": "PASS",
+      "androidUnitRobolectricRegression": "PASS",
+      "cinemaEngineBenchmarks": "PASS",
+      "firestoreSecurityRules": "PASS",
+      "pythonWorkerTestsAndPreflight": "PASS",
+      "dependencySecurityAudit": "FAILED (OWNER_SETUP_REQUIRED: NVD_API_KEY unset)",
+      "androidLabEmulators": "FAILED on step #6 (small/standard/large-phone failed; not physical device proof)"
+    },
+    "cinemaEngineCiRun23": {
+      "url": "https://github.com/pinkisahoo9396-bit/Bikashaistudio/actions/runs/52224035887",
+      "testCinemaEngineJacocoBadgeBenchmarksPitest": "PASS",
+      "owaspAuditTestDependencies": "FAILED (OWNER_SETUP_REQUIRED: NVD_API_KEY unset)"
+    },
+    "phase55Run34": {
+      "url": "https://github.com/pinkisahoo9396-bit/Bikashaistudio/actions/runs/52224037083",
+      "cloudJvmSecurityAndDebugApk": "PASS",
+      "performanceBenchmarkGate": "PASS",
+      "emulatorMatrix": "FAILED on step #7"
+    },
+    "phase54_3Run22": {
+      "url": "https://github.com/pinkisahoo9396-bit/Bikashaistudio/actions/runs/52224035750",
+      "status": "FAILED (Cloud JVM Multi-Device Matrix & Mission 69 APKs; raw log HTTP 403 unauthenticated)"
+    },
+    "zeroCostRotationRun17": {
+      "url": "https://github.com/pinkisahoo9396-bit/Bikashaistudio/actions/runs/52096516935",
+      "commitSha": "a68ba568",
+      "status": "OUTDATED_COMMIT (needs manual workflow_dispatch on a75671ee)"
+    }
+  }
+}
