@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -49,21 +50,21 @@ fun MasterControlEcosystemScreen(
         viewModel.refreshMasterControlEcosystem()
     }
 
-    val activeProjectId by viewModel.currentProjectId.collectAsState()
-    val snapshot by viewModel.masterControlSnapshot.collectAsState()
-    val engines by viewModel.unified20Engines.collectAsState()
-    val providers by viewModel.unifiedProviders.collectAsState()
-    val jobs by viewModel.unifiedJobs.collectAsState()
-    val assets by viewModel.masterAssets.collectAsState()
-    val projects by viewModel.isolatedProjects.collectAsState()
-    val creditSummary by viewModel.creditUsageSummary.collectAsState()
-    val workflowStages by viewModel.master20StepWorkflow.collectAsState()
-    val diagnostics by viewModel.systemHealthDiagnostics.collectAsState()
-    val notifications by viewModel.studioNotifications.collectAsState()
-    val auditLogs by viewModel.securityAuditLogs.collectAsState()
-    val feedback by viewModel.phase12Feedback.collectAsState()
-    val isBusy by viewModel.isPhase12Busy.collectAsState()
-    val phase1To21Report by viewModel.phase1To21Report.collectAsState()
+    val activeProjectId by viewModel.currentProjectId.collectAsStateWithLifecycle()
+    val snapshot by viewModel.masterControlSnapshot.collectAsStateWithLifecycle()
+    val engines by viewModel.unified20Engines.collectAsStateWithLifecycle()
+    val providers by viewModel.unifiedProviders.collectAsStateWithLifecycle()
+    val jobs by viewModel.unifiedJobs.collectAsStateWithLifecycle()
+    val assets by viewModel.masterAssets.collectAsStateWithLifecycle()
+    val projects by viewModel.isolatedProjects.collectAsStateWithLifecycle()
+    val creditSummary by viewModel.creditUsageSummary.collectAsStateWithLifecycle()
+    val workflowStages by viewModel.master20StepWorkflow.collectAsStateWithLifecycle()
+    val diagnostics by viewModel.systemHealthDiagnostics.collectAsStateWithLifecycle()
+    val notifications by viewModel.studioNotifications.collectAsStateWithLifecycle()
+    val auditLogs by viewModel.securityAuditLogs.collectAsStateWithLifecycle()
+    val feedback by viewModel.phase12Feedback.collectAsStateWithLifecycle()
+    val isBusy by viewModel.isPhase12Busy.collectAsStateWithLifecycle()
+    val phase1To21Report by viewModel.phase1To21Report.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
 

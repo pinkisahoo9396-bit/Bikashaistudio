@@ -226,11 +226,12 @@ fun Phase24AudioTimelineTab(
 ) {
     val sceneClips = state.timelineClips.filter { it.sceneNumber == state.selectedSceneNumber }
     val hasExportableWav = sceneClips.any {
+        val audioPath = it.sourceAudioPath
         !it.isMuted &&
             AudioTrackType.fromStored(it.trackType) != AudioTrackType.LIP_SYNC_TIMING &&
-            !it.sourceAudioPath.isNullOrBlank() &&
-            File(it.sourceAudioPath).exists() &&
-            AudioContainerValidator.inspectFile(File(it.sourceAudioPath)).formatLabel == "WAV"
+            !audioPath.isNullOrBlank() &&
+            File(audioPath).exists() &&
+            AudioContainerValidator.inspectFile(File(audioPath)).formatLabel == "WAV"
     }
 
     LazyColumn(
@@ -309,7 +310,8 @@ fun Phase24AudioTimelineTab(
                             Text("No clips placed on this track for Scene ${state.selectedSceneNumber}.", color = TextSecondary, fontSize = 11.sp)
                         } else {
                             clipsForTrack.forEach { clip ->
-                                val hasRealFile = !clip.sourceAudioPath.isNullOrBlank() && File(clip.sourceAudioPath).exists()
+                                val clipAudioPath = clip.sourceAudioPath
+                                val hasRealFile = !clipAudioPath.isNullOrBlank() && File(clipAudioPath).exists()
                                 Surface(
                                     color = StudioSurfaceVariant,
                                     shape = RoundedCornerShape(8.dp),

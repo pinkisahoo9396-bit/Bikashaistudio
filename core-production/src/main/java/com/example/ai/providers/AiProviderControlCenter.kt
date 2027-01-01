@@ -539,7 +539,7 @@ class AiProviderControlCenter(
                     tts = TextToSpeech(context) { code ->
                         val ok = code == TextToSpeech.SUCCESS
                         val hiOk = if (ok) {
-                            val res = tts?.isLanguageAvailable(Locale("hi", "IN")) ?: TextToSpeech.LANG_NOT_SUPPORTED
+                            val res = tts?.isLanguageAvailable(Locale.forLanguageTag("hi-IN")) ?: TextToSpeech.LANG_NOT_SUPPORTED
                             res >= TextToSpeech.LANG_AVAILABLE
                         } else false
                         runCatching { tts?.shutdown() }

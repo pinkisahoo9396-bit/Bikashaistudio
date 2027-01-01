@@ -1,9 +1,9 @@
 <resources>
     <string name="m68_treasury_title">MODULE 68 • AUTONOMOUS AI TREASURY</string>
-    <string name="m68_split_title">90% OWNER / 10% STUDIO OPERATING FUND</string>
-    <string name="m68_studio_purposes_title">10% STUDIO WALLET — 8 APPROVED PURPOSES</string>
+    <string name="m68_split_title" formatted="false">90% OWNER / 10% STUDIO OPERATING FUND</string>
+    <string name="m68_studio_purposes_title" formatted="false">10% STUDIO WALLET — 8 APPROVED PURPOSES</string>
     <string name="m68_banking_not_configured">BANKING: NOT CONFIGURED (OWNER SETUP REQUIRED)</string>
     <string name="m68_banking_label_only">BANKING: LABEL ONLY • NO LIVE BANK TRANSFER</string>
-    <string name="m68_request_owner_payout">Request Owner 90% Payout</string>
+    <string name="m68_request_owner_payout" formatted="false">Request Owner 90% Payout</string>
     <string name="m68_request_account_change">Request Account Change</string>
 </resources>

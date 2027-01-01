@@ -96,6 +96,7 @@ import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.material.icons.automirrored.filled.Subject
 
 /**
  * Auto-save sync status for the Script-to-Cinema film script editor backed by Cloud Firestore.
@@ -621,7 +622,7 @@ private fun ScreenplayFormattingToolbar(
     val toolbarItems = remember {
         listOf(
             Triple(ScriptFormatAction.SCENE_HEADING, Icons.Default.Movie, CinemaGold),
-            Triple(ScriptFormatAction.ACTION, Icons.Default.Subject, TextPrimary),
+            Triple(ScriptFormatAction.ACTION, Icons.AutoMirrored.Filled.Subject, TextPrimary),
             Triple(ScriptFormatAction.CHARACTER, Icons.Default.Person, NeonEmerald),
             Triple(ScriptFormatAction.PARENTHETICAL, Icons.Default.ShortText, TextSecondary),
             Triple(ScriptFormatAction.DIALOGUE, Icons.Default.RecordVoiceOver, CyberCyan),

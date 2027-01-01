@@ -25,6 +25,9 @@ import com.example.finance47.M68ProcurementCategory
 import com.example.finance47.Phase47FinanceUiState
 import com.example.finance47.Phase47FinanceViewModel
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.automirrored.filled.Send
 
 @Composable
 fun Phase47FinanceScreen(
@@ -52,7 +55,7 @@ fun Phase47FinanceScreen(
                     modifier = Modifier.testTag("phase47_navigation_rail")
                 ) {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("phase47_back_btn")) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = CinemaGold)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = CinemaGold)
                     }
                     tabs.forEachIndexed { idx, label ->
                         NavigationRailItem(
@@ -63,7 +66,7 @@ fun Phase47FinanceScreen(
                                     when (idx) {
                                         0 -> Icons.Default.AccountBalanceWallet
                                         1 -> Icons.Default.AccountBalance
-                                        2 -> Icons.Default.ReceiptLong
+                                        2 -> Icons.AutoMirrored.Filled.ReceiptLong
                                         3 -> Icons.Default.VerifiedUser
                                         else -> Icons.Default.Savings
                                     },
@@ -134,7 +137,7 @@ private fun Phase47FinanceContent(
                                 onClick = onBack,
                                 modifier = Modifier.size(48.dp).testTag("phase47_back_btn")
                             ) {
-                                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = CinemaGold)
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = CinemaGold)
                             }
                         }
                         Column {
@@ -145,7 +148,7 @@ private fun Phase47FinanceContent(
                     AssistChip(
                         onClick = { viewModel.dispatchDailyReportToAiCeo() },
                         label = { Text("Brief AI CEO", fontSize = 11.sp) },
-                        leadingIcon = { Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         modifier = Modifier.testTag("phase47_brief_ceo_btn")
                     )
                 }

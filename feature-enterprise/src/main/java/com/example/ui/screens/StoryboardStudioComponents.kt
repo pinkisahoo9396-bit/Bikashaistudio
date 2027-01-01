@@ -185,7 +185,7 @@ fun StoryboardShotCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("AI IMAGE GENERATION PROMPT", color = CinemaGold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                            IconButton(onClick = { onCopyPrompt(shot.imageGenerationPrompt) }, modifier = Modifier.size(28.dp)) {
+                            IconButton(onClick = { onCopyPrompt(shot.imageGenerationPrompt) }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = "Copy Image Prompt", tint = CinemaGold, modifier = Modifier.size(13.dp))
                             }
                         }
@@ -212,7 +212,7 @@ fun StoryboardShotCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("AI VIDEO MOTION PROMPT (24FPS)", color = CyberCyan, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                            IconButton(onClick = { onCopyPrompt(shot.videoGenerationPrompt) }, modifier = Modifier.size(28.dp)) {
+                            IconButton(onClick = { onCopyPrompt(shot.videoGenerationPrompt) }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = "Copy Video Prompt", tint = CyberCyan, modifier = Modifier.size(13.dp))
                             }
                         }

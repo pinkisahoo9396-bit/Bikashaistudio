@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import java.util.Locale
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -590,7 +591,7 @@ private fun IndividualEngineScreenDispatcher(
     var executionOutput by remember(engineNumber) {
         mutableStateOf(
             persistedState?.outputLog?.takeIf { it.isNotBlank() }
-                ?: "No saved run yet for Engine #${String.format("%02d", engineNumber)}. Save parameters to Room or open its dedicated workspace."
+                ?: "No saved run yet for Engine #${String.format(Locale.US, "%02d", engineNumber)}. Save parameters to Room or open its dedicated workspace."
         )
     }
     var statusBadge by remember(engineNumber) {
@@ -719,7 +720,7 @@ private fun IndividualEngineScreenDispatcher(
                                 val geminiReady = viewModel.isGeminiAiConfigured()
                                 val honestStatus = if (geminiReady) "Saved (Room DB)" else "API NOT CONFIGURED"
                                 val honestLog = buildString {
-                                    appendLine("[ENGINE ${String.format("%02d", engineNumber)}: ${currentEngine.title}]")
+                                    appendLine("[ENGINE ${String.format(Locale.US, "%02d", engineNumber)}: ${currentEngine.title}]")
                                     appendLine("Saved Input: \"${engineInputText.trim().take(120)}\"")
                                     if (geminiReady) {
                                         append("Parameters persisted to Room DB. Open the dedicated studio workspace for live provider execution.")
@@ -864,7 +865,7 @@ private fun DomainSpecificEngineControls(
                     shape = RoundedCornerShape(4.dp)
                 ) {
                     Text(
-                        text = "Engine #${String.format("%02d", engineNumber)}",
+                        text = "Engine #${String.format(Locale.US, "%02d", engineNumber)}",
                         color = TextSecondary,
                         fontSize = 8.sp,
                         fontWeight = FontWeight.SemiBold,

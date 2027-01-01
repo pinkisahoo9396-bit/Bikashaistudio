@@ -1,16 +1,20 @@
 # BIKASH AI STUDIO — Current Verified Debug APK, Historical Comparison & MP4 Assets SHA-256 Manifest
-# Updated: 2026-12-28T18:40:29Z
+# Updated: 2027-01-01T11:02:00Z
 # Package: com.aistudio.bikashcinema.kmp | versionCode: 1 | versionName: 1.0 | compileSdk/targetSdk: 36 | minSdk: 24
 # Note: Production-signed release APK/AAB is BLOCKED (upload keystore & passwords not present in sandbox).
 
-# === CURRENT FRESH VERIFIED DEBUG APK (with Mission 87 OpenDocument consent + VFX nullability fixes) ===
-9ab992632e7fa049a501f3748c7e6543008b1dc739bdf834fc3c9a8610949791  app/build/outputs/apk/debug/app-debug.apk  (57,910,333 bytes)
+# === CURRENT FRESH VERIFIED DEBUG APK (Security boundary + OOM fixes, 116 lifecycle-safe upgrades, 30 Locale.US fixes, 88/88 tests) ===
+6798c0749dce347d705f3e5c01da450f5cbbe0a14e8d0e570832e3123bdb311a  app/build/outputs/apk/debug/app-debug.apk  (57,910,333 bytes)
+6798c0749dce347d705f3e5c01da450f5cbbe0a14e8d0e570832e3123bdb311a  .build-outputs/app-debug.apk  (57,910,333 bytes)
 
-# === PRESERVED BOOT APK (untouched) ===
-abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58  .build-outputs/app-debug.apk  (45,544,200 bytes)
-
-# === HISTORICAL PRE-RESTART VERIFIED DEBUG APK (transient app/build cleared on 17:53 UTC restart) ===
-cabd79569163b6acac6ebed3f1a2c5d2413344aa117ae38a368e5c858d939300  [HISTORICAL] app/build/outputs/apk/debug/app-debug.apk  (62,926,081 bytes)
+# === HISTORICAL PREVIOUS VERIFIED APKS (preserved for audit trail) ===
+1f077bdf1377365335ce76ffd8519c322c0e3a495c94c5c919f6962ce9b881d2  [HISTORICAL] prior Dec 31 Engine 19/20/Sentinel Debug APK  (63,145,095 bytes)
+d0992a8eaac33a1420b7830e85dc16eca60ee9de2ceab89bfd4aa0a51d011fcf  [HISTORICAL] prior Dec 31 Videos upgrade Debug APK  (63,144,255 bytes)
+0abfd5ee3fa195efdd34d5edfe8717360ac85f913dc6f3a276a90d1143c648b7  [HISTORICAL] prior Dec 30 Pro-level Debug APK  (57,910,333 bytes)
+6cc11d197af349350faee5c336832b000ccdbeb99d958d2f9f27148c2a73d403  [HISTORICAL] prior Pro-upgrade Debug APK  (57,910,333 bytes)
+9ab992632e7fa049a501f3748c7e6543008b1dc739bdf834fc3c9a8610949791  [HISTORICAL] prior Mission 87 OpenDocument Debug APK  (57,910,333 bytes)
+abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58  [HISTORICAL] prior boot APK  (45,544,200 bytes)
+cabd79569163b6acac6ebed3f1a2c5d2413344aa117ae38a368e5c858d939300  [HISTORICAL] pre-restart Debug APK  (62,926,081 bytes)
 
 # === INTACT EMBEDDED FILM ASSETS ===
 2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4  app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4  (3,107,654 bytes)

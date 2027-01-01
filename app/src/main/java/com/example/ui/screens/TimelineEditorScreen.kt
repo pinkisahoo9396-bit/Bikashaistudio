@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import java.util.Locale
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
@@ -43,6 +44,10 @@ import com.example.ui.theme.*
 import kotlinx.coroutines.delay
 import java.util.UUID
 import kotlin.math.roundToInt
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.LastPage
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 
 /**
  * TimelineEditorScreen
@@ -188,7 +193,7 @@ fun TimelineEditorScreen(
                         onClick = { viewModel.navigateTo(AppScreen.DASHBOARD) },
                         modifier = Modifier.testTag("timeline_back_button")
                     ) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
                     }
                 },
                 actions = {
@@ -390,7 +395,7 @@ fun TimelineEditorScreen(
                         // Rewind to 0
                         IconButton(
                             onClick = { currentPlayheadMs = 0L },
-                            modifier = Modifier.size(34.dp).testTag("timeline_rewind_button")
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("timeline_rewind_button")
                         ) {
                             Icon(Icons.Default.FirstPage, contentDescription = "To Start", tint = TextPrimary)
                         }
@@ -398,7 +403,7 @@ fun TimelineEditorScreen(
                         // Step -1 frame (41ms)
                         IconButton(
                             onClick = { currentPlayheadMs = (currentPlayheadMs - 41L).coerceAtLeast(0L) },
-                            modifier = Modifier.size(34.dp).testTag("timeline_step_back_button")
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("timeline_step_back_button")
                         ) {
                             Icon(Icons.Default.ChevronLeft, contentDescription = "-1 Frame", tint = TextSecondary)
                         }
@@ -410,7 +415,7 @@ fun TimelineEditorScreen(
                                 containerColor = if (isPlaying) CrimsonRed else NeonGold,
                                 contentColor = Color.Black
                             ),
-                            modifier = Modifier.size(38.dp).testTag("timeline_play_pause_button")
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("timeline_play_pause_button")
                         ) {
                             Icon(
                                 if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -422,7 +427,7 @@ fun TimelineEditorScreen(
                         // Step +1 frame (41ms)
                         IconButton(
                             onClick = { currentPlayheadMs = (currentPlayheadMs + 41L).coerceAtMost(maxTimelineMs) },
-                            modifier = Modifier.size(34.dp).testTag("timeline_step_forward_button")
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("timeline_step_forward_button")
                         ) {
                             Icon(Icons.Default.ChevronRight, contentDescription = "+1 Frame", tint = TextSecondary)
                         }
@@ -430,9 +435,9 @@ fun TimelineEditorScreen(
                         // Forward to End
                         IconButton(
                             onClick = { currentPlayheadMs = maxTimelineMs },
-                            modifier = Modifier.size(34.dp).testTag("timeline_forward_button")
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("timeline_forward_button")
                         ) {
-                            Icon(Icons.Default.LastPage, contentDescription = "To End", tint = TextPrimary)
+                            Icon(Icons.AutoMirrored.Filled.LastPage, contentDescription = "To End", tint = TextPrimary)
                         }
                     }
 
@@ -444,7 +449,7 @@ fun TimelineEditorScreen(
                                 Toast.makeText(context, "Clip split at ${formatTimecode(currentPlayheadMs)}", Toast.LENGTH_SHORT).show()
                             } ?: Toast.makeText(context, "Select a clip to split first", Toast.LENGTH_SHORT).show()
                         },
-                        modifier = Modifier.size(34.dp).testTag("timeline_split_button")
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("timeline_split_button")
                     ) {
                         Icon(Icons.Default.ContentCut, contentDescription = "Split Clip", tint = CyberCyan)
                     }
@@ -452,7 +457,7 @@ fun TimelineEditorScreen(
                     // Add Clip Button
                     IconButton(
                         onClick = { showAddClipDialog = true },
-                        modifier = Modifier.size(34.dp).testTag("timeline_add_clip_button")
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("timeline_add_clip_button")
                     ) {
                         Icon(Icons.Default.Add, contentDescription = "Add Clip", tint = NeonGold)
                     }
@@ -461,7 +466,7 @@ fun TimelineEditorScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(
                             onClick = { zoomLevelPxPerSec = (zoomLevelPxPerSec * 0.8f).coerceAtLeast(25f) },
-                            modifier = Modifier.size(30.dp)
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(Icons.Default.ZoomOut, contentDescription = "Zoom Out", tint = TextSecondary, modifier = Modifier.size(16.dp))
                         }
@@ -473,7 +478,7 @@ fun TimelineEditorScreen(
                         )
                         IconButton(
                             onClick = { zoomLevelPxPerSec = (zoomLevelPxPerSec * 1.25f).coerceAtMost(160f) },
-                            modifier = Modifier.size(30.dp)
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(Icons.Default.ZoomIn, contentDescription = "Zoom In", tint = TextSecondary, modifier = Modifier.size(16.dp))
                         }
@@ -931,10 +936,10 @@ private fun TimelineTrackHeader(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     onClick = onToggleMute,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
                     Icon(
-                        if (track.isMuted) Icons.Default.VolumeOff else Icons.Default.VolumeUp,
+                        if (track.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                         contentDescription = "Mute",
                         tint = if (track.isMuted) CrimsonRed else TextSecondary,
                         modifier = Modifier.size(13.dp)
@@ -943,7 +948,7 @@ private fun TimelineTrackHeader(
 
                 IconButton(
                     onClick = onToggleLock,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
                     Icon(
                         if (track.isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
@@ -982,7 +987,7 @@ private fun TimelineTrackLane(
             .padding(vertical = 2.dp)
     ) {
         // Track divider line
-        Divider(color = CharcoalBorder.copy(alpha = 0.5f), modifier = Modifier.align(Alignment.BottomCenter))
+        HorizontalDivider(color = CharcoalBorder.copy(alpha = 0.5f), modifier = Modifier.align(Alignment.BottomCenter))
 
         // Clips in this lane
         track.clips.forEach { clip ->
@@ -1069,7 +1074,7 @@ private fun TimelineTrackLane(
                             }
                         }
                         Text(
-                            "${String.format("%.1f", clip.durationMs / 1000f)}s • ${clip.transition.displayName}",
+                            "${String.format(Locale.US, "%.1f", clip.durationMs / 1000f)}s • ${clip.transition.displayName}",
                             color = Color.White.copy(alpha = 0.8f),
                             fontSize = 8.sp,
                             fontFamily = FontFamily.Monospace,
@@ -1150,10 +1155,10 @@ private fun SelectedClipInspector(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onDelete, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                         Icon(Icons.Default.Delete, contentDescription = "Delete", tint = CrimsonRed)
                     }
-                    IconButton(onClick = onClose, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onClose, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                         Icon(Icons.Default.Close, contentDescription = "Close", tint = TextSecondary)
                     }
                 }
@@ -1334,5 +1339,5 @@ private fun formatTimecode(ms: Long): String {
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     val frames = ((ms % 1000) / (1000 / 24)).toInt() // 24 fps
-    return String.format("%02d:%02d:%02d", minutes, seconds, frames)
+    return String.format(Locale.US, "%02d:%02d:%02d", minutes, seconds, frames)
 }

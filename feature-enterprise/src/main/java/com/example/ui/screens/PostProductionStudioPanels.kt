@@ -583,7 +583,7 @@ fun Phase19DirectorAndContinuityPanel(
                             Text(chk.detail, color = TextSecondary, fontSize = 10.sp)
                         }
                         if (snapshot.continuityFixes.isNotEmpty()) {
-                            Divider(color = CharcoalBorder, modifier = Modifier.padding(vertical = 4.dp))
+                            HorizontalDivider(color = CharcoalBorder, modifier = Modifier.padding(vertical = 4.dp))
                             Text("Suggested Fixes:", color = CyberCyan, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                             snapshot.continuityFixes.forEach { fix ->
                                 OutlinedButton(
@@ -718,7 +718,7 @@ fun Phase19ColorGradingPanel(
                     GradeSliderRow("White Balance (${activeGrade.whiteBalanceKelvin}K)", activeGrade.whiteBalanceKelvin.toFloat(), 2500f..9500f) {
                         onUpdateGrade(activeGrade.copy(whiteBalanceKelvin = it.roundToInt()))
                     }
-                    Divider(color = CharcoalBorder)
+                    HorizontalDivider(color = CharcoalBorder)
                     Text(
                         "LUT Status: ${activeGrade.lutEngineStatus} (Real ColorMatrix & tonal curve applied on Preview + MP4 frames; 3D .cube OpenGL GPU shader requires external renderer).",
                         color = TextSecondary,

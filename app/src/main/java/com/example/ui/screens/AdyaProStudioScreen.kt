@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -58,6 +60,8 @@ import com.example.ui.components.LutPreviewFrameCanvas
 import com.example.ui.components.TransitionMiniGlyphCanvas
 import com.example.ui.components.filterPaletteForClip
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,20 +70,22 @@ fun AdyaProStudioScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val clips by viewModel.timelineClips.collectAsState()
-    val isPlaying by viewModel.isPlaying.collectAsState()
-    val playheadMs by viewModel.playheadMs.collectAsState()
-    val aspectRatio by viewModel.aspectRatio.collectAsState()
-    val selectedClipId by viewModel.selectedClipId.collectAsState()
-    val sensorData by viewModel.sensorData.collectAsState()
-    val exportPresetsUiState by viewModel.exportPresetsUiState.collectAsState()
-    val activeExportPreset by viewModel.activeExportPreset.collectAsState()
-    val isSavingExportPreset by viewModel.isSavingExportPreset.collectAsState()
-    val exportPresetStatusMessage by viewModel.exportPresetStatusMessage.collectAsState()
-    val exportPresetErrorMessage by viewModel.exportPresetErrorMessage.collectAsState()
-    val authStatusMessage by viewModel.googleSignInStatusMessage.collectAsState()
-    val authErrorMessage by viewModel.googleSignInError.collectAsState()
-    val currentUser by viewModel.currentUser.collectAsState()
+    val clips by viewModel.timelineClips.collectAsStateWithLifecycle()
+    val canUndoTimeline by viewModel.canUndoTimeline.collectAsStateWithLifecycle()
+    val canRedoTimeline by viewModel.canRedoTimeline.collectAsStateWithLifecycle()
+    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
+    val playheadMs by viewModel.playheadMs.collectAsStateWithLifecycle()
+    val aspectRatio by viewModel.aspectRatio.collectAsStateWithLifecycle()
+    val selectedClipId by viewModel.selectedClipId.collectAsStateWithLifecycle()
+    val sensorData by viewModel.sensorData.collectAsStateWithLifecycle()
+    val exportPresetsUiState by viewModel.exportPresetsUiState.collectAsStateWithLifecycle()
+    val activeExportPreset by viewModel.activeExportPreset.collectAsStateWithLifecycle()
+    val isSavingExportPreset by viewModel.isSavingExportPreset.collectAsStateWithLifecycle()
+    val exportPresetStatusMessage by viewModel.exportPresetStatusMessage.collectAsStateWithLifecycle()
+    val exportPresetErrorMessage by viewModel.exportPresetErrorMessage.collectAsStateWithLifecycle()
+    val authStatusMessage by viewModel.googleSignInStatusMessage.collectAsStateWithLifecycle()
+    val authErrorMessage by viewModel.googleSignInError.collectAsStateWithLifecycle()
+    val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
 
     val effectiveExportPreset = activeExportPreset ?: KineMasterExportPresetCatalog.defaultFallbackPreset
 
@@ -152,7 +158,8 @@ fun AdyaProStudioScreen(
                 onCommandCenterClick = { viewModel.navigateTo(com.example.ui.AppScreen.COMMAND_CENTER) },
                 onExportClick = { showExportPresetsPanel = true },
                 onSnapshotClick = {
-                    Toast.makeText(context, "Frame Captured & Saved to 4K Gallery!", Toast.LENGTH_SHORT).show()
+                    val msg = "Frame capture requires Export Studio — no fake image was saved to Gallery."
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                 }
             )
 
@@ -276,8 +283,16 @@ fun AdyaProStudioScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AdyaLeftActionStrip(
-                        onUndo = { Toast.makeText(context, "Undo action", Toast.LENGTH_SHORT).show() },
-                        onRedo = { Toast.makeText(context, "Redo action", Toast.LENGTH_SHORT).show() },
+                        canUndo = canUndoTimeline,
+                        canRedo = canRedoTimeline,
+                        onUndo = {
+                            val msg = if (viewModel.undoTimelineEdit()) "Undid last timeline edit" else "Nothing to undo"
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                        },
+                        onRedo = {
+                            val msg = if (viewModel.redoTimelineEdit()) "Redid timeline edit" else "Nothing to redo"
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                        },
                         onTransitions = openTransitionsForSelectedOrFirst,
                         onColorGrading = {
                             val targetId = selectedClip?.takeIf { it.trackType == TrackType.VIDEO }?.id
@@ -289,7 +304,10 @@ fun AdyaProStudioScreen(
                                 colorGradingSheetClipId = targetId
                             }
                         },
-                        onCapture = { Toast.makeText(context, "Frame Captured!", Toast.LENGTH_SHORT).show() },
+                        onCapture = {
+                            val msg = "Frame capture requires Export Studio — no fake image was saved to Gallery."
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                        },
                         onProjectSettings = { showExportPresetsPanel = true }
                     )
 
@@ -434,21 +452,32 @@ fun AdyaProStudioScreen(
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                 IconButton(
-                                    onClick = { Toast.makeText(context, "Undo action", Toast.LENGTH_SHORT).show() },
-                                    modifier = Modifier.size(32.dp).testTag("undo_button")
+                                    onClick = {
+                                        val msg = if (viewModel.undoTimelineEdit()) "Undid last timeline edit" else "Nothing to undo"
+                                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                    },
+                                    enabled = canUndoTimeline,
+                                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("undo_button")
                                 ) {
-                                    Icon(Icons.Default.Undo, contentDescription = "Undo", tint = TextPrimary, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo", tint = if (canUndoTimeline) TextPrimary else TextSecondary, modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
-                                    onClick = { Toast.makeText(context, "Redo action", Toast.LENGTH_SHORT).show() },
-                                    modifier = Modifier.size(32.dp).testTag("redo_button")
+                                    onClick = {
+                                        val msg = if (viewModel.redoTimelineEdit()) "Redid timeline edit" else "Nothing to redo"
+                                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                    },
+                                    enabled = canRedoTimeline,
+                                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("redo_button")
                                 ) {
-                                    Icon(Icons.Default.Redo, contentDescription = "Redo", tint = TextPrimary, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "Redo", tint = if (canRedoTimeline) TextPrimary else TextSecondary, modifier = Modifier.size(18.dp))
                                 }
                             }
                             IconButton(
-                                onClick = { Toast.makeText(context, "Frame Captured!", Toast.LENGTH_SHORT).show() },
-                                modifier = Modifier.size(32.dp).testTag("capture_button")
+                                onClick = {
+                                    val msg = "Frame capture requires Export Studio — no fake image was saved to Gallery."
+                                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                },
+                                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("capture_button")
                             ) {
                                 Icon(Icons.Default.CropFree, contentDescription = "Capture Frame", tint = CinemaGold, modifier = Modifier.size(18.dp))
                             }
@@ -477,14 +506,14 @@ fun AdyaProStudioScreen(
                                         viewModel.splitSelectedClip()
                                         Toast.makeText(context, "Clip Split at Playhead", Toast.LENGTH_SHORT).show()
                                     },
-                                    modifier = Modifier.size(32.dp).testTag("split_clip_button")
+                                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("split_clip_button")
                                 ) {
                                     Icon(Icons.Default.ContentCut, contentDescription = "Split", tint = CinemaGold, modifier = Modifier.size(18.dp))
                                 }
 
                                 IconButton(
                                     onClick = openTransitionsForSelectedOrFirst,
-                                    modifier = Modifier.size(32.dp).testTag("open_transitions_library_button")
+                                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("open_transitions_library_button")
                                 ) {
                                     Icon(
                                         Icons.Default.AutoAwesomeMotion,
@@ -501,14 +530,14 @@ fun AdyaProStudioScreen(
                                         activeInspectorTab = "Chroma"
                                         showInspectorSheet = true
                                     },
-                                    modifier = Modifier.size(32.dp).testTag("chroma_switch")
+                                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("chroma_switch")
                                 ) {
                                     Icon(Icons.Default.FilterVintage, contentDescription = "Chroma Key", tint = NeonEmerald, modifier = Modifier.size(18.dp))
                                 }
 
                                 IconButton(
                                     onClick = openColorGradingForSelectedOrFirst,
-                                    modifier = Modifier.size(32.dp).testTag("open_color_grading_tab_button")
+                                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("open_color_grading_tab_button")
                                 ) {
                                     Icon(
                                         Icons.Default.ColorLens,
@@ -771,7 +800,7 @@ fun AdyaProStudioScreen(
                     val preset = CinematicTransitionLibrary.byId(transitionId)
                     Toast.makeText(
                         context,
-                        "Applied ${preset.name} (${String.format("%.1fs", durationMs / 1000f)})",
+                        "Applied ${preset.name} (${String.format(Locale.US, "%.1fs", durationMs / 1000f)})",
                         Toast.LENGTH_SHORT
                     ).show()
                     activeTransitionJunctionClipId = null
@@ -802,7 +831,7 @@ private fun AdyaMayaaviAutoEditBanner(
     Surface(
         color = StudioSurfaceVariant,
         shape = RoundedCornerShape(8.dp),
-        border = ButtonDefaults.outlinedButtonBorder.copy(
+        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
             brush = Brush.horizontalGradient(listOf(CinemaGold, KineRed, CyberCyan))
         ),
         modifier = Modifier
@@ -895,7 +924,7 @@ private fun AdyaProTopBar(
             // Command Center dashboard shortcut
             IconButton(
                 onClick = onCommandCenterClick,
-                modifier = Modifier.size(30.dp).testTag("command_center_shortcut_button")
+                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("command_center_shortcut_button")
             ) {
                 Icon(
                     imageVector = Icons.Default.Dashboard,
@@ -927,7 +956,7 @@ private fun AdyaProTopBar(
                     onClick = { showRatioMenu = true },
                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(brush = Brush.horizontalGradient(listOf(KineOrange, CinemaGold))),
+                    border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.horizontalGradient(listOf(KineOrange, CinemaGold))),
                     modifier = Modifier.height(30.dp).testTag("aspect_ratio_button")
                 ) {
                     Icon(Icons.Default.AspectRatio, contentDescription = null, modifier = Modifier.size(12.dp))
@@ -953,7 +982,7 @@ private fun AdyaProTopBar(
 
             Spacer(modifier = Modifier.width(4.dp))
 
-            IconButton(onClick = onSnapshotClick, modifier = Modifier.size(28.dp)) {
+            IconButton(onClick = onSnapshotClick, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                 Icon(Icons.Default.CameraAlt, contentDescription = "Capture Snapshot", tint = TextSecondary, modifier = Modifier.size(16.dp))
             }
 
@@ -975,6 +1004,8 @@ private fun AdyaProTopBar(
 
 @Composable
 private fun AdyaLeftActionStrip(
+    canUndo: Boolean,
+    canRedo: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onTransitions: () -> Unit,
@@ -990,13 +1021,31 @@ private fun AdyaLeftActionStrip(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        IconButton(onClick = onUndo, modifier = Modifier.size(36.dp).testTag("undo_button")) {
-            Icon(Icons.Default.Undo, contentDescription = "Undo", tint = TextPrimary, modifier = Modifier.size(20.dp))
+        IconButton(
+            onClick = onUndo,
+            enabled = canUndo,
+            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("undo_button")
+        ) {
+            Icon(
+                Icons.AutoMirrored.Filled.Undo,
+                contentDescription = "Undo",
+                tint = if (canUndo) TextPrimary else TextSecondary.copy(alpha = 0.45f),
+                modifier = Modifier.size(20.dp)
+            )
         }
-        IconButton(onClick = onRedo, modifier = Modifier.size(36.dp).testTag("redo_button")) {
-            Icon(Icons.Default.Redo, contentDescription = "Redo", tint = TextPrimary, modifier = Modifier.size(20.dp))
+        IconButton(
+            onClick = onRedo,
+            enabled = canRedo,
+            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("redo_button")
+        ) {
+            Icon(
+                Icons.AutoMirrored.Filled.Redo,
+                contentDescription = "Redo",
+                tint = if (canRedo) TextPrimary else TextSecondary.copy(alpha = 0.45f),
+                modifier = Modifier.size(20.dp)
+            )
         }
-        IconButton(onClick = onTransitions, modifier = Modifier.size(36.dp).testTag("open_transitions_library_button")) {
+        IconButton(onClick = onTransitions, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("open_transitions_library_button")) {
             Icon(
                 Icons.Default.AutoAwesomeMotion,
                 contentDescription = stringResource(R.string.transitions_library_title),
@@ -1004,7 +1053,7 @@ private fun AdyaLeftActionStrip(
                 modifier = Modifier.size(20.dp)
             )
         }
-        IconButton(onClick = onColorGrading, modifier = Modifier.size(36.dp).testTag("open_color_grading_tab_button")) {
+        IconButton(onClick = onColorGrading, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("open_color_grading_tab_button")) {
             Icon(
                 Icons.Default.ColorLens,
                 contentDescription = stringResource(R.string.color_grading_tab_title),
@@ -1012,10 +1061,10 @@ private fun AdyaLeftActionStrip(
                 modifier = Modifier.size(20.dp)
             )
         }
-        IconButton(onClick = onCapture, modifier = Modifier.size(36.dp).testTag("capture_button")) {
+        IconButton(onClick = onCapture, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("capture_button")) {
             Icon(Icons.Default.CropFree, contentDescription = "Capture Frame", tint = CinemaGold, modifier = Modifier.size(20.dp))
         }
-        IconButton(onClick = onProjectSettings, modifier = Modifier.size(36.dp).testTag("settings_button")) {
+        IconButton(onClick = onProjectSettings, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("settings_button")) {
             Icon(Icons.Default.Settings, contentDescription = "Settings", tint = TextSecondary, modifier = Modifier.size(20.dp))
         }
     }
@@ -1169,7 +1218,7 @@ private fun VideoPreviewMonitor(
                     val outPreset = CinematicTransitionLibrary.byId(selectedClip.transitionOutId)
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Out Transition: ${outPreset.name} (${String.format("%.1fs", selectedClip.transitionOutDurationMs / 1000f)})",
+                        text = "Out Transition: ${outPreset.name} (${String.format(Locale.US, "%.1fs", selectedClip.transitionOutDurationMs / 1000f)})",
                         color = CyberCyan,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Medium
@@ -1226,7 +1275,7 @@ private fun VideoPreviewMonitor(
                     val ms = (playheadMs % 1000) / 10
                     val totSec = totalMs / 1000
                     Text(
-                        text = String.format("%02d:%02d:%02d / %02d:%02d:00", sec / 60, sec % 60, ms, totSec / 60, totSec % 60),
+                        text = String.format(Locale.US, "%02d:%02d:%02d / %02d:%02d:00", sec / 60, sec % 60, ms, totSec / 60, totSec % 60),
                         color = TextPrimary,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold
@@ -1394,7 +1443,7 @@ private fun ClipInspectorPanel(
                         maxLines = 1,
                         modifier = Modifier.weight(1f)
                     )
-                    IconButton(onClick = onDelete, modifier = Modifier.size(26.dp).testTag("delete_clip_button")) {
+                    IconButton(onClick = onDelete, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("delete_clip_button")) {
                         Icon(Icons.Default.Delete, contentDescription = "Delete", tint = KineRed, modifier = Modifier.size(16.dp))
                     }
                 }
@@ -1464,7 +1513,7 @@ private fun ClipInspectorPanel(
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "${String.format("%.1fs", selectedClip.transitionOutDurationMs / 1000f)} • ${TransitionEasing.fromNameOrDefault(selectedClip.transitionOutEasing).label}",
+                                        text = "${String.format(Locale.US, "%.1fs", selectedClip.transitionOutDurationMs / 1000f)} • ${TransitionEasing.fromNameOrDefault(selectedClip.transitionOutEasing).label}",
                                         color = accent,
                                         fontSize = 9.sp
                                     )

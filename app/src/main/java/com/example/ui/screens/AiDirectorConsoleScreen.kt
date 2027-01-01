@@ -449,7 +449,7 @@ private fun DirectorPlanTab(
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("LOGLINE", color = CinemaGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text(plan.logline, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Divider(color = StudioCardBorder, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 4.dp))
+                    HorizontalDivider(color = StudioCardBorder, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 4.dp))
                     Text("SYNOPSIS", color = CinemaGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text(plan.synopsis, color = TextSecondary, fontSize = 11.sp, lineHeight = 16.sp)
                 }

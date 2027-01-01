@@ -1,0 +1,124 @@
+{
+  "report": "SUPREME_ORDER_DELIVERY_REPORT",
+  "generatedAtUtc": "2027-01-01T11:02:00Z",
+  "project": "BIKASH AI STUDIO — ADYA SUPREME CINEMA ENGINE",
+  "applicationId": "com.aistudio.bikashcinema.kmp",
+  "firebaseProjectId": "gen-lang-client-0423243904",
+  "roomDatabaseVersion": 40,
+  "modulesPreserved": "1-69",
+  "zeroCostCapInr": 0.0,
+  "actualCostInr": 0.0,
+  "realBankTransferEnabled": false,
+  "liveVerifiedCount": 0,
+  "overallStatus": "AUTOMATED_TEST_PASSED",
+  "debugApk": {
+    "path": "app/build/outputs/apk/debug/app-debug.apk",
+    "preservedBootPath": ".build-outputs/app-debug.apk",
+    "bytes": 57910333,
+    "sha256": "6798c0749dce347d705f3e5c01da450f5cbbe0a14e8d0e570832e3123bdb311a",
+    "zipBadMember": null,
+    "zipEntries": 962,
+    "dexCount": 35,
+    "bootHashExactMatch": true,
+    "broadStoragePermissions": false
+  },
+  "embeddedAssetsVerified": {
+    "mission69Mp4": {
+      "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",
+      "sha256": "2a0272f04153d5d58d2b759e4d5da48d0d8786066620641957115c9a3d181ea4",
+      "matchesInsideApk": true
+    },
+    "mission70Mp4": {
+      "path": "app/src/main/assets/mission70/adya_dawn_over_odisha_m70_ai_film.mp4",
+      "sha256": "dabd7a331843fc643abcdfe7232bae5721299df20a312ec3070582488e484f54",
+      "matchesInsideApk": true
+    }
+  },
+  "historicalPreservedSha256": [
+    "1f077bdf1377365335ce76ffd8519c322c0e3a495c94c5c919f6962ce9b881d2",
+    "d0992a8eaac33a1420b7830e85dc16eca60ee9de2ceab89bfd4aa0a51d011fcf",
+    "0abfd5ee3fa195efdd34d5edfe8717360ac85f913dc6f3a276a90d1143c648b7",
+    "6cc11d197af349350faee5c336832b000ccdbeb99d958d2f9f27148c2a73d403",
+    "9ab992632e7fa049a501f3748c7e6543008b1dc739bdf834fc3c9a8610949791",
+    "cabd79569163b6acac6ebed3f1a2c5d2413344aa117ae38a368e5c858d939300",
+    "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58"
+  ],
+  "automatedTestsThisRun": {
+    "suites": 16,
+    "total": 88,
+    "passed": 88,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "results": {
+      "AutonomousCompanyOrchestratorTest": "5/5 PASSED",
+      "DramaMakerEngineTest": "10/10 PASSED",
+      "Module68TreasuryEngineTest": "8/8 PASSED",
+      "MayaviNextGenEngineTest": "3/3 PASSED",
+      "Mission87DigitalHumanTest": "4/4 PASSED",
+      "MissUTooXOttDivisionTest": "6/6 PASSED",
+      "MissUTooX75AndSeriesTest": "7/7 PASSED",
+      "PermissionDeniedAuditRepairTest": "5/5 PASSED",
+      "SecurityEncryptedSecretManagerTest": "5/5 PASSED",
+      "AdyaMusicEngineTest": "3/3 PASSED",
+      "AuthorizedAutonomousOpsTest": "3/3 PASSED",
+      "AuthorizedGmailServiceTest": "7/7 PASSED",
+      "AutonomousSecureSessionManagerTest": "6/6 PASSED",
+      "Mission69RealMp4AndroidAcceptanceTest": "1/1 PASSED",
+      "Mission69VideoPlaybackAndGalleryExportTest": "10/10 PASSED",
+      "Phase42SupremeAiCeoEngineTest": "5/5 PASSED"
+    }
+  },
+  "engineeringAndSecurityChangesThisRun": [
+    "AdultSeriesComplianceGate.kt: Enforced trailing File.separator canonical path boundary check to block sibling-directory prefix bypasses on local private MP4 URLs.",
+    "MissUTooX75AndSeriesTest.kt: Added regression test verifying sibling-directory prefix bypass rejection.",
+    "Phase24SecureAudioGateway.kt: Replaced unbounded input.readBytes() with 8 KB chunked reader enforcing MAX_IMPORT_BYTES before allocation to prevent OOM on oversized imports.",
+    "Upgraded 116 collectAsState() calls to lifecycle-safe collectAsStateWithLifecycle() across 8 core studio, production, and orchestration screens.",
+    "Standardized 30 String.format(...) calls to Locale.US across 11 UI screens (0 remaining locale-unsafe calls in app/src/main/java/com/example/ui/screens/).",
+    "Verified OWASP on-demand plugin configuration via ./gradlew auditTestDependencies --dry-run (BUILD SUCCESSFUL)."
+  ],
+  "securityAuditSummary": {
+    "hardcodedApiKeysOrPrivateKeys": 0,
+    "insecureHttpUrls": 0,
+    "broadStoragePermissionsInManifest": 0,
+    "writeExternalStorageMaxSdk": 28,
+    "pathTraversalBoundaryEnforced": true,
+    "boundedStreamImportEnforced": true,
+    "consentAndAntiDeepfakeGuards": "AUTOMATED_TEST_PASSED",
+    "minorSafetyAndNoExplicitPornographyGuards": "AUTOMATED_TEST_PASSED",
+    "encryptedSecretAndSessionVaults": "AUTOMATED_TEST_PASSED",
+    "owaspDryRun": "BUILD SUCCESSFUL"
+  },
+  "remainingBlockersAndOwnerSetup": [
+    {
+      "item": "Signed Release APK/AAB",
+      "status": "BLOCKED",
+      "action": "Provide my-upload-key.jks, STORE_PASSWORD, and KEY_PASSWORD locally using proof/OWNER_RELEASE_SIGNING_SETUP.md."
+    },
+    {
+      "item": "Physical Android Device Verification (Mission 69/70 ExoPlayer & Gallery Export)",
+      "status": "BLOCKED",
+      "action": "Install debug/release APK on a physical Android device to capture live playback, A/V sync, seek, and Gallery reopen evidence."
+    },
+    {
+      "item": "Remote CUDA GPU Inference (Mission 87 Face/Body/Voice/Lip-Sync, Video/Music Generation)",
+      "status": "OWNER_SETUP_REQUIRED",
+      "action": "Configure authorized GPU endpoints and commercial-licensed model weights (OpenVoice v2 MIT vs XTTS-v2 CPML non-commercial)."
+    },
+    {
+      "item": "True Naked-Eye Holographic / Autostereoscopic 3D Hardware",
+      "status": "BLOCKED",
+      "action": "Attach compatible light-field/autostereoscopic 3D display hardware (software Quilt prototype verified)."
+    },
+    {
+      "item": "External OAuth & API Providers (Gmail, Social Publishing, VoIP, Meet/Zoom, e-Signature, Paid Ads)",
+      "status": "OWNER_SETUP_REQUIRED",
+      "action": "Authorize OAuth consent / official provider credentials; zero paid spend enabled under ZERO_COST_CAP = INR 0.00."
+    },
+    {
+      "item": "GitHub Actions Push & NVD API Key",
+      "status": "OWNER_SETUP_REQUIRED",
+      "action": "Push repaired workflows from local git clone and configure free NVD_API_KEY secret in GitHub repository settings."
+    }
+  ]
+}

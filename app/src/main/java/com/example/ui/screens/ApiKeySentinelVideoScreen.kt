@@ -32,6 +32,7 @@ import com.example.ai.security.KeySecurityReport
 import com.example.ui.AppScreen
 import com.example.ui.CinemaStudioViewModel
 import com.example.ui.components.CinemaVideoPlayerBox
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -53,17 +54,17 @@ fun ApiKeySentinelVideoScreen(
     val coroutineScope = rememberCoroutineScope()
     val engine = viewModel.apiKeySentinelEngine
 
-    val securityReport by engine.securityReportFlow.collectAsState()
-    val latestVideo by engine.latestVideoResult.collectAsState()
-    val isGenerating by engine.isGenerating.collectAsState()
-    val progress by engine.generationProgress.collectAsState()
-    val statusMessage by engine.generationStatusMessage.collectAsState()
-    val engineState by engine.engineStateFlow.collectAsState()
-    val isFreeAiGenerating by viewModel.isGeneratingFreeAiVideo.collectAsState()
-    val freeAiProgress by viewModel.freeAiVideoProgress.collectAsState()
-    val freeAiStatus by viewModel.freeAiVideoStatusMessage.collectAsState()
-    val freeAiError by viewModel.freeAiVideoError.collectAsState()
-    val latestFreeAiVideo by viewModel.latestFreeAiVideoArtifact.collectAsState()
+    val securityReport by engine.securityReportFlow.collectAsStateWithLifecycle()
+    val latestVideo by engine.latestVideoResult.collectAsStateWithLifecycle()
+    val isGenerating by engine.isGenerating.collectAsStateWithLifecycle()
+    val progress by engine.generationProgress.collectAsStateWithLifecycle()
+    val statusMessage by engine.generationStatusMessage.collectAsStateWithLifecycle()
+    val engineState by engine.engineStateFlow.collectAsStateWithLifecycle()
+    val isFreeAiGenerating by viewModel.isGeneratingFreeAiVideo.collectAsStateWithLifecycle()
+    val freeAiProgress by viewModel.freeAiVideoProgress.collectAsStateWithLifecycle()
+    val freeAiStatus by viewModel.freeAiVideoStatusMessage.collectAsStateWithLifecycle()
+    val freeAiError by viewModel.freeAiVideoError.collectAsStateWithLifecycle()
+    val latestFreeAiVideo by viewModel.latestFreeAiVideoArtifact.collectAsStateWithLifecycle()
 
     BackHandler { viewModel.navigateTo(AppScreen.DASHBOARD) }
 
@@ -191,7 +192,7 @@ fun ApiKeySentinelVideoScreen(
                     selectedTabIndex = selectedTabIndex,
                     containerColor = ObsidianBlack,
                     contentColor = NeonGold,
-                    divider = { Divider(color = CharcoalMutedBorder) }
+                    divider = { HorizontalDivider(color = CharcoalMutedBorder) }
                 ) {
                     tabTitles.forEachIndexed { index, title ->
                         Tab(
@@ -439,7 +440,7 @@ private fun DirectVideoGeneratorTab(
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
-                    Divider(color = CharcoalMutedBorder)
+                    HorizontalDivider(color = CharcoalMutedBorder)
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Row(
@@ -591,7 +592,7 @@ private fun DirectVideoGeneratorTab(
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
-                    Divider(color = CharcoalMutedBorder)
+                    HorizontalDivider(color = CharcoalMutedBorder)
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
@@ -1148,7 +1149,7 @@ private fun KeySentinelVaultTab(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    Divider(color = CharcoalMutedBorder)
+                    HorizontalDivider(color = CharcoalMutedBorder)
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(

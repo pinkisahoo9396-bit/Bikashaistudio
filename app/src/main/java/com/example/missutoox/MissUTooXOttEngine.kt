@@ -554,9 +554,10 @@ class MissUTooXOttEngine(
         dao.upsertTakedownReport(resolved)
 
         if (item != null) {
+            val verifiedPath = item.verifiedMp4Path
             val nextContentStatus = if (executeTakedown) {
                 "REMOVED_TAKEDOWN_EXECUTED"
-            } else if (!item.verifiedMp4Path.isNullOrBlank() && File(item.verifiedMp4Path).exists()) {
+            } else if (!verifiedPath.isNullOrBlank() && File(verifiedPath).exists()) {
                 "READY_FOR_OWNER_PUBLISH_APPROVAL"
             } else {
                 "TRANSFERRED_PENDING_MP4_AND_OWNER"
@@ -671,14 +672,17 @@ class MissUTooXOttEngine(
     suspend fun buildSnapshot(): MissUTooXDivisionSnapshot = withContext(Dispatchers.IO) {
         val control = ensureInitialized()
         val library = dao.getAllContentItems()
-        val compliance = dao.getAllContentItems().flatMap { dao.getComplianceForContent(it.contentId) }
+        val compliance = library.flatMap { dao.getComplianceForContent(it.contentId) }
         val subscribers = dao.getAllSubscribers()
         val schedules = library.mapNotNull { dao.getScheduleForContent(it.contentId) }
         val analytics = dao.getAllAnalytics()
         val audits = dao.getRecentAuditLogs()
         val takedowns = dao.getAllTakedownReports()
 
-        val hasVerifiedMp4 = library.any { !it.verifiedMp4Path.isNullOrBlank() && File(it.verifiedMp4Path).exists() }
+        val hasVerifiedMp4 = library.any {
+            val path = it.verifiedMp4Path
+            !path.isNullOrBlank() && File(path).exists()
+        }
         val readiness = MissUTooXComponentReadiness(
             completed = listOf(
                 "Isolated 8-table Room database schema (missutoox_*, v37) separated from PaAbXstreem",

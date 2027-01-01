@@ -326,7 +326,8 @@ class Phase24AudioProductionCoordinator(
             projectId = mapping.projectId,
             lineId = mapping.mappingId
         )
-        if (!outcome.success || outcome.outputFilePath.isNullOrBlank()) {
+        val outcomeFilePath = outcome.outputFilePath
+        if (!outcome.success || outcomeFilePath.isNullOrBlank()) {
             val failed = mapping.copy(
                 audioStatus = "FAILED",
                 updatedAt = System.currentTimeMillis()
@@ -334,12 +335,12 @@ class Phase24AudioProductionCoordinator(
             dialogueDao.upsertMapping(failed)
             return Result.failure(IllegalStateException(outcome.detailMessage))
         }
-        val verified = AudioContainerValidator.inspectFile(File(outcome.outputFilePath))
+        val verified = AudioContainerValidator.inspectFile(File(outcomeFilePath))
         if (!verified.isValidAudioContainer) {
             return Result.failure(IllegalStateException("Local TTS file failed audio header verification: ${verified.detail}"))
         }
         val updated = mapping.copy(
-            audioFilePath = outcome.outputFilePath,
+            audioFilePath = outcomeFilePath,
             audioProviderId = outcome.providerId,
             durationMs = verified.durationMs.coerceAtLeast(outcome.durationMs).coerceAtLeast(500L),
             audioStatus = "LOCAL_TTS_READY",
@@ -808,14 +809,16 @@ class Phase24AudioProductionCoordinator(
             Phase24AudioJobType.LIP_SYNC_PROCESSING -> {
                 val session = lipSyncDao.getSessionById(targetEntityId)
                     ?: return Result.failure(IllegalArgumentException("Lip-sync session not found."))
-                if (session.voiceAudioPath.isNullOrBlank() || session.sceneVideoPath.isNullOrBlank()) {
+                val voicePath = session.voiceAudioPath
+                val videoPath = session.sceneVideoPath
+                if (voicePath.isNullOrBlank() || videoPath.isNullOrBlank()) {
                     return Result.failure(
                         IllegalStateException("Both a real voice audio file and a scene video file are required before submitting Lip-Sync.")
                     )
                 }
                 Quad(
                     "Lip-Sync Render (Scene ${session.sceneNumber} • ${session.characterName})",
-                    "Audio: ${File(session.voiceAudioPath).name} | Video: ${File(session.sceneVideoPath).name} | Offset: ${session.avOffsetMs}ms",
+                    "Audio: ${File(voicePath).name} | Video: ${File(videoPath).name} | Offset: ${session.avOffsetMs}ms",
                     (session.dialogueDurationMs / 1000L).toInt().coerceAtLeast(3),
                     0
                 )
@@ -1235,11 +1238,18 @@ class Phase24AudioProductionCoordinator(
             val bd = breakdowns.firstOrNull { it.sceneNumber == sceneNum }
             val sceneDlgs = dialogueMappings.filter { it.sceneNumber == sceneNum }
             val legacySceneDlgs = legacyDialogues.filter { it.sceneNumber == sceneNum }
-            val realDlgCount = sceneDlgs.count { !it.audioFilePath.isNullOrBlank() && File(it.audioFilePath).exists() }
+            val realDlgCount = sceneDlgs.count {
+                val p = it.audioFilePath
+                !p.isNullOrBlank() && File(p).exists()
+            }
             val sceneMusic = musicPlans.firstOrNull { it.sceneNumber == sceneNum }
-            val musicReady = !sceneMusic?.audioFilePath.isNullOrBlank() && File(sceneMusic!!.audioFilePath!!).exists()
+            val musicPath = sceneMusic?.audioFilePath
+            val musicReady = !musicPath.isNullOrBlank() && File(musicPath).exists()
             val sceneSfx = soundCues.filter { it.sceneNumber == sceneNum }
-            val verifiedSfxCount = sceneSfx.count { !it.importedAudioPath.isNullOrBlank() && File(it.importedAudioPath).exists() }
+            val verifiedSfxCount = sceneSfx.count {
+                val p = it.importedAudioPath
+                !p.isNullOrBlank() && File(p).exists()
+            }
             val sceneVideo = videoAssets.firstOrNull { it.sceneNumber == sceneNum && it.approvalStatus == "APPROVED" }
                 ?: videoAssets.firstOrNull { it.sceneNumber == sceneNum }
             val sceneLipSync = lipSyncSessions.firstOrNull { it.sceneNumber == sceneNum }

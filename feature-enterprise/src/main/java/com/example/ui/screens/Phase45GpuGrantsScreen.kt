@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gpucost45.Phase45GpuGrantsUiState
 import com.example.gpucost45.Phase45GpuGrantsViewModel
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 @Composable
 fun Phase45GpuGrantsScreen(
@@ -50,7 +51,7 @@ fun Phase45GpuGrantsScreen(
                     modifier = Modifier.testTag("phase45_navigation_rail")
                 ) {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("phase45_back_btn")) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = CinemaGold)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = CinemaGold)
                     }
                     tabs.forEachIndexed { idx, label ->
                         NavigationRailItem(
@@ -133,7 +134,7 @@ private fun Phase45ContentBody(
                                 onClick = onBack,
                                 modifier = Modifier.size(48.dp).testTag("phase45_back_btn")
                             ) {
-                                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = CinemaGold)
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = CinemaGold)
                             }
                         }
                         Column {

@@ -124,6 +124,12 @@ class MissUTooX75AndSeriesTest {
             divisionBoundaryId = MissUTooX75Constants.ISOLATED_FROM_DIVISION
         )
         assertTrue(repo.addCatalogItem(crossDivision).isFailure)
+
+        val privateBase = File(testDir, "private_vault").apply { mkdirs() }
+        val validPrivate = File(privateBase, "authorized.mp4")
+        val siblingEscape = File(testDir, "private_vault_evil/escaped.mp4")
+        assertTrue(AdultSeriesComplianceGate.validateStreamUrl(validPrivate.path, privateBase.path).first)
+        assertFalse(AdultSeriesComplianceGate.validateStreamUrl(siblingEscape.path, privateBase.path).first)
     }
 
     @Test

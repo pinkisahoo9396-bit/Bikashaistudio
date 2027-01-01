@@ -404,8 +404,113 @@ jobs:
           }
           EOF
 
+      - name: Stage Single-Line Emulator QA Script (avoids android-emulator-runner@v2 line-splitting bug)
+        if: ${{ steps.kvm_probe.outputs.kvm_available == 'true' }}
+        run: |
+          cat <<'__EMU_SCRIPT__' > /tmp/run_emu_qa.sh
+          #!/usr/bin/env bash
+          set -euo pipefail
+          OUT_DIR="qa55-artifacts/${MATRIX_DEVICE_LABEL}"
+          mkdir -p "$OUT_DIR"
+
+          adb logcat -c
+          adb shell wm size "${MATRIX_WM_SIZE}" || true
+          adb shell wm density "${MATRIX_WM_DENSITY}" || true
+          adb shell settings put system accelerometer_rotation 0 || true
+          adb shell settings put system user_rotation "${MATRIX_ROTATION}" || true
+
+          adb install -r apk-artifact/app-debug.apk
+          adb install -r test-apk-artifact/app-debug-androidTest.apk
+          adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity > "$OUT_DIR/launch-timing.txt"
+          sleep 8
+          adb exec-out screencap -p > "$OUT_DIR/launch-screen.png" || true
+
+          set +e
+          adb shell am instrument -w \
+            -e class com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest \
+            com.aistudio.bikashcinema.kmp.test/androidx.test.runner.AndroidJUnitRunner \
+            2>&1 | tee "$OUT_DIR/mission69-instrumentation.txt"
+          INST_RC=${PIPESTATUS[0]}
+          set -e
+
+          # Rotation stability verification
+          ALT_ROT=$([ "${MATRIX_ROTATION}" = "0" ] && echo "1" || echo "0")
+          adb shell settings put system user_rotation "$ALT_ROT" || true
+          sleep 3
+          adb exec-out screencap -p > "$OUT_DIR/rotated-screen.png" || true
+          adb shell settings put system user_rotation "${MATRIX_ROTATION}" || true
+          sleep 2
+
+          # Split-screen multi-window resize probe on tablet split-screen profile
+          if [ "${MATRIX_SPLIT_SCREEN}" = "true" ]; then
+            adb shell wm size 1280x1600 || true
+            sleep 3
+            adb exec-out screencap -p > "$OUT_DIR/split-screen.png" || true
+            adb shell wm size "${MATRIX_WM_SIZE}" || true
+          fi
+
+          # Real MediaCodec discovery (NOT counted as playback proof)
+          adb shell dumpsys media.codec | grep -E "video/avc|audio/mp4a-latm|c2\.android|OMX\." | head -n 80 > "$OUT_DIR/mediacodec.txt" || true
+          HAS_H264=$(grep -ci "video/avc" "$OUT_DIR/mediacodec.txt" || true)
+          HAS_AAC=$(grep -ci "audio/mp4a-latm" "$OUT_DIR/mediacodec.txt" || true)
+
+          # MediaStore read-only probe (NOT counted as export proof)
+          MEDIASTORE_OK="false"
+          if adb shell content query --uri content://media/external/video/media --projection _id:_display_name > "$OUT_DIR/mediastore-probe.txt" 2>&1; then
+            MEDIASTORE_OK="true"
+          fi
+
+          cat <<EOF > "$OUT_DIR/media-verification-evidence.json"
+          {
+            "deviceLabel": "${MATRIX_DEVICE_LABEL}",
+            "apiLevel": ${MATRIX_API_LEVEL},
+            "mediaCodecH264Matches": $HAS_H264,
+            "mediaCodecAacMatches": $HAS_AAC,
+            "h264Status": "$([ "$HAS_H264" -gt 0 ] && echo "CODEC_LISTED_ONLY_NOT_PLAYBACK_PROOF" || echo "BLOCKED")",
+            "aacStatus": "$([ "$HAS_AAC" -gt 0 ] && echo "CODEC_LISTED_ONLY_NOT_PLAYBACK_PROOF" || echo "BLOCKED")",
+            "mediaStoreReadOnlyQueryAccessible": $MEDIASTORE_OK,
+            "mediaStoreQueryCountsAsExportProof": false,
+            "mission69InstrumentationExitCode": $INST_RC,
+            "dummyMp4Fabricated": false
+          }
+          EOF
+
+          adb shell dumpsys meminfo com.aistudio.bikashcinema.kmp > "$OUT_DIR/meminfo.txt" || true
+          adb logcat -d -t 500 > "$OUT_DIR/logcat-raw.txt" || true
+
+          # Secret redaction filter: guarantee zero API keys or bearer tokens ever reach artifacts
+          sed -E \
+            -e 's/AIza[0-9A-Za-z_-]{35}/[REDACTED_API_KEY]/g' \
+            -e 's/sk-[0-9A-Za-z]{20,}/[REDACTED_SECRET_KEY]/g' \
+            -e 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED_TOKEN]/gi' \
+            "$OUT_DIR/logcat-raw.txt" > "$OUT_DIR/logcat.txt"
+          rm -f "$OUT_DIR/logcat-raw.txt"
+
+          if grep -q "FATAL EXCEPTION" "$OUT_DIR/logcat.txt"; then
+            echo "::error::Fatal crash detected on ${MATRIX_DEVICE_LABEL} API ${MATRIX_API_LEVEL}"
+            exit 1
+          fi
+          if grep -q "ANR in com.aistudio.bikashcinema.kmp" "$OUT_DIR/logcat.txt"; then
+            echo "::error::ANR detected on ${MATRIX_DEVICE_LABEL} API ${MATRIX_API_LEVEL}"
+            exit 1
+          fi
+          if [ "$INST_RC" -ne 0 ] || grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed" "$OUT_DIR/mission69-instrumentation.txt"; then
+            echo "::error::Mission69GenuineFilmInstrumentedTest failed on ${MATRIX_DEVICE_LABEL} API ${MATRIX_API_LEVEL}"
+            exit 1
+          fi
+          __EMU_SCRIPT__
+          chmod +x /tmp/run_emu_qa.sh
+          bash -n /tmp/run_emu_qa.sh
+
       - name: Boot KVM Emulator, Verify Launch, Rotation, MediaCodec, MediaStore & Memory
         if: ${{ steps.kvm_probe.outputs.kvm_available == 'true' }}
+        env:
+          MATRIX_DEVICE_LABEL: ${{ matrix.device_label }}
+          MATRIX_API_LEVEL: ${{ matrix.api_level }}
+          MATRIX_WM_SIZE: ${{ matrix.wm_size }}
+          MATRIX_WM_DENSITY: ${{ matrix.wm_density }}
+          MATRIX_ROTATION: ${{ matrix.rotation }}
+          MATRIX_SPLIT_SCREEN: ${{ matrix.split_screen }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api_level }}
@@ -414,98 +519,7 @@ jobs:
           profile: ${{ matrix.profile }}
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: |
-            bash <<'__EMU_SCRIPT__'
-            set -euo pipefail
-            OUT_DIR="qa55-artifacts/${{ matrix.device_label }}"
-            mkdir -p "$OUT_DIR"
-
-            adb logcat -c
-            adb shell wm size "${{ matrix.wm_size }}" || true
-            adb shell wm density "${{ matrix.wm_density }}" || true
-            adb shell settings put system accelerometer_rotation 0 || true
-            adb shell settings put system user_rotation "${{ matrix.rotation }}" || true
-
-            adb install -r apk-artifact/app-debug.apk
-            adb install -r test-apk-artifact/app-debug-androidTest.apk
-            adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity > "$OUT_DIR/launch-timing.txt"
-            sleep 8
-            adb exec-out screencap -p > "$OUT_DIR/launch-screen.png" || true
-
-            set +e
-            adb shell am instrument -w \
-              -e class com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest \
-              com.aistudio.bikashcinema.kmp.test/androidx.test.runner.AndroidJUnitRunner \
-              2>&1 | tee "$OUT_DIR/mission69-instrumentation.txt"
-            INST_RC=${PIPESTATUS[0]}
-            set -e
-
-            # Rotation stability verification
-            ALT_ROT=$([ "${{ matrix.rotation }}" = "0" ] && echo "1" || echo "0")
-            adb shell settings put system user_rotation "$ALT_ROT" || true
-            sleep 3
-            adb exec-out screencap -p > "$OUT_DIR/rotated-screen.png" || true
-            adb shell settings put system user_rotation "${{ matrix.rotation }}" || true
-            sleep 2
-
-            # Split-screen multi-window resize probe on tablet split-screen profile
-            if [ "${{ matrix.split_screen }}" = "true" ]; then
-              adb shell wm size 1280x1600 || true
-              sleep 3
-              adb exec-out screencap -p > "$OUT_DIR/split-screen.png" || true
-              adb shell wm size "${{ matrix.wm_size }}" || true
-            fi
-
-            # Real MediaCodec discovery (NOT counted as playback proof)
-            adb shell dumpsys media.codec | grep -E "video/avc|audio/mp4a-latm|c2\.android|OMX\." | head -n 80 > "$OUT_DIR/mediacodec.txt" || true
-            HAS_H264=$(grep -ci "video/avc" "$OUT_DIR/mediacodec.txt" || true)
-            HAS_AAC=$(grep -ci "audio/mp4a-latm" "$OUT_DIR/mediacodec.txt" || true)
-
-            # MediaStore read-only probe (NOT counted as export proof)
-            MEDIASTORE_OK="false"
-            if adb shell content query --uri content://media/external/video/media --projection _id:_display_name > "$OUT_DIR/mediastore-probe.txt" 2>&1; then
-              MEDIASTORE_OK="true"
-            fi
-
-            cat <<EOF > "$OUT_DIR/media-verification-evidence.json"
-            {
-              "deviceLabel": "${{ matrix.device_label }}",
-              "apiLevel": ${{ matrix.api_level }},
-              "mediaCodecH264Matches": $HAS_H264,
-              "mediaCodecAacMatches": $HAS_AAC,
-              "h264Status": "$([ "$HAS_H264" -gt 0 ] && echo "CODEC_LISTED_ONLY_NOT_PLAYBACK_PROOF" || echo "BLOCKED")",
-              "aacStatus": "$([ "$HAS_AAC" -gt 0 ] && echo "CODEC_LISTED_ONLY_NOT_PLAYBACK_PROOF" || echo "BLOCKED")",
-              "mediaStoreReadOnlyQueryAccessible": $MEDIASTORE_OK,
-              "mediaStoreQueryCountsAsExportProof": false,
-              "mission69InstrumentationExitCode": $INST_RC,
-              "dummyMp4Fabricated": false
-            }
-            EOF
-
-            adb shell dumpsys meminfo com.aistudio.bikashcinema.kmp > "$OUT_DIR/meminfo.txt" || true
-            adb logcat -d -t 500 > "$OUT_DIR/logcat-raw.txt" || true
-
-            # Secret redaction filter: guarantee zero API keys or bearer tokens ever reach artifacts
-            sed -E \
-              -e 's/AIza[0-9A-Za-z_-]{35}/[REDACTED_API_KEY]/g' \
-              -e 's/sk-[0-9A-Za-z]{20,}/[REDACTED_SECRET_KEY]/g' \
-              -e 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED_TOKEN]/gi' \
-              "$OUT_DIR/logcat-raw.txt" > "$OUT_DIR/logcat.txt"
-            rm -f "$OUT_DIR/logcat-raw.txt"
-
-            if grep -q "FATAL EXCEPTION" "$OUT_DIR/logcat.txt"; then
-              echo "::error::Fatal crash detected on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
-              exit 1
-            fi
-            if grep -q "ANR in com.aistudio.bikashcinema.kmp" "$OUT_DIR/logcat.txt"; then
-              echo "::error::ANR detected on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
-              exit 1
-            fi
-            if [ "$INST_RC" -ne 0 ] || grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed" "$OUT_DIR/mission69-instrumentation.txt"; then
-              echo "::error::Mission69GenuineFilmInstrumentedTest failed on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
-              exit 1
-            fi
-            __EMU_SCRIPT__
+          script: bash /tmp/run_emu_qa.sh
 
       - name: Upload Emulator Screenshots, Media Evidence, Config & Redacted Logs
         if: always()

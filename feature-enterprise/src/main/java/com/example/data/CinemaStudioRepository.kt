@@ -11,6 +11,47 @@ class CinemaStudioRepository {
     private val _timelineClips = MutableStateFlow<List<TimelineClip>>(createDefaultClips())
     val timelineClips: StateFlow<List<TimelineClip>> = _timelineClips.asStateFlow()
 
+    private val timelineUndoStack = ArrayDeque<List<TimelineClip>>()
+    private val timelineRedoStack = ArrayDeque<List<TimelineClip>>()
+    private val maxTimelineHistorySteps = 30
+
+    private val _canUndoTimeline = MutableStateFlow(false)
+    val canUndoTimeline: StateFlow<Boolean> = _canUndoTimeline.asStateFlow()
+
+    private val _canRedoTimeline = MutableStateFlow(false)
+    val canRedoTimeline: StateFlow<Boolean> = _canRedoTimeline.asStateFlow()
+
+    private fun pushTimelineState(nextClips: List<TimelineClip>) {
+        val current = _timelineClips.value
+        if (nextClips == current) return
+        if (timelineUndoStack.size >= maxTimelineHistorySteps) {
+            timelineUndoStack.removeFirst()
+        }
+        timelineUndoStack.addLast(current)
+        timelineRedoStack.clear()
+        _timelineClips.value = nextClips
+        _canUndoTimeline.value = timelineUndoStack.isNotEmpty()
+        _canRedoTimeline.value = false
+    }
+
+    fun undoTimelineEdit(): Boolean {
+        val previous = timelineUndoStack.removeLastOrNull() ?: return false
+        timelineRedoStack.addLast(_timelineClips.value)
+        _timelineClips.value = previous
+        _canUndoTimeline.value = timelineUndoStack.isNotEmpty()
+        _canRedoTimeline.value = timelineRedoStack.isNotEmpty()
+        return true
+    }
+
+    fun redoTimelineEdit(): Boolean {
+        val restored = timelineRedoStack.removeLastOrNull() ?: return false
+        timelineUndoStack.addLast(_timelineClips.value)
+        _timelineClips.value = restored
+        _canUndoTimeline.value = timelineUndoStack.isNotEmpty()
+        _canRedoTimeline.value = timelineRedoStack.isNotEmpty()
+        return true
+    }
+
     private val _characters = MutableStateFlow<List<CharacterProfile>>(createDefaultCharacters())
     val characters: StateFlow<List<CharacterProfile>> = _characters.asStateFlow()
 
@@ -203,7 +244,7 @@ class CinemaStudioRepository {
             startMs = lastEnd,
             durationMs = durationMs
         )
-        _timelineClips.value = current + newClip
+        pushTimelineState(current + newClip)
     }
 
     fun splitClipAtTime(clipId: String, splitTimeMs: Long) {
@@ -222,36 +263,36 @@ class CinemaStudioRepository {
             durationMs = duration2
         )
 
-        _timelineClips.value = current.filterNot { it.id == clipId } + listOf(clip1, clip2)
+        pushTimelineState(current.filterNot { it.id == clipId } + listOf(clip1, clip2))
     }
 
     fun deleteClip(clipId: String) {
-        _timelineClips.value = _timelineClips.value.filterNot { it.id == clipId }
+        pushTimelineState(_timelineClips.value.filterNot { it.id == clipId })
     }
 
     fun updateClipVolume(clipId: String, volume: Float) {
-        _timelineClips.value = _timelineClips.value.map {
+        pushTimelineState(_timelineClips.value.map {
             if (it.id == clipId) it.copy(volume = volume) else it
-        }
+        })
     }
 
     fun updateClipSpeed(clipId: String, speed: Float) {
-        _timelineClips.value = _timelineClips.value.map {
+        pushTimelineState(_timelineClips.value.map {
             if (it.id == clipId) it.copy(speed = speed) else it
-        }
+        })
     }
 
     fun toggleChromaKey(clipId: String) {
-        _timelineClips.value = _timelineClips.value.map {
+        pushTimelineState(_timelineClips.value.map {
             if (it.id == clipId) it.copy(isChromaKeyEnabled = !it.isChromaKeyEnabled) else it
-        }
+        })
     }
 
     fun updateClipFilter(clipId: String, filterName: String) {
         val lut = com.example.editor.CinematicLutLibrary.byIdOrFilterName(filterName)
-        _timelineClips.value = _timelineClips.value.map {
+        pushTimelineState(_timelineClips.value.map {
             if (it.id == clipId) it.copy(filterName = filterName, lutId = lut.id) else it
-        }
+        })
     }
 
     fun updateClipColorGrade(

@@ -212,7 +212,7 @@ fun DistributionPublishScreen(
         // Mode Switcher Banner
         Card(
             colors = CardDefaults.cardColors(containerColor = StudioSurface),
-            border = ButtonDefaults.outlinedButtonBorder.copy(
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                 brush = Brush.horizontalGradient(if (isOwnerMode) listOf(CinemaGold, KineRed) else listOf(CyberCyan, RoyalPurple))
             ),
             modifier = Modifier.fillMaxWidth()

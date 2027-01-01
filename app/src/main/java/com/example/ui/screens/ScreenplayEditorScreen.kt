@@ -307,7 +307,7 @@ fun ScreenplayEditorScreen(
                                 )
                                 IconButton(
                                     onClick = { showAddSceneDialog = false },
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                 ) {
                                     Icon(Icons.Default.Close, contentDescription = "Close", tint = TextSecondary, modifier = Modifier.size(16.dp))
                                 }

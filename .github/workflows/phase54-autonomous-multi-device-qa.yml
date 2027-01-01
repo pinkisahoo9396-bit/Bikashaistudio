@@ -296,8 +296,55 @@ jobs:
             echo "- \`${{ matrix.device_label }}\` (API ${{ matrix.api_level }}): **BLOCKED** (no \`/dev/kvm\` — NOT PASSED)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Stage Single-Line Emulator QA Script (avoids android-emulator-runner@v2 line-splitting bug)
+        if: ${{ steps.kvm_probe.outputs.kvm_available == 'true' }}
+        run: |
+          cat <<'__EMU_SCRIPT__' > /tmp/run_emu_qa.sh
+          #!/usr/bin/env bash
+          set -euo pipefail
+          OUT="qa-artifacts/${MATRIX_DEVICE_LABEL}"
+          mkdir -p "$OUT"
+          adb logcat -c
+          adb install -r apk-artifact/app-debug.apk
+          adb install -r test-apk-artifact/app-debug-androidTest.apk
+          adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity
+          sleep 6
+          adb exec-out screencap -p > "$OUT/launch-screen.png" || true
+
+          set +e
+          adb shell am instrument -w \
+            -e class com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest \
+            com.aistudio.bikashcinema.kmp.test/androidx.test.runner.AndroidJUnitRunner \
+            2>&1 | tee "$OUT/mission69-instrumentation.txt"
+          INST_RC=${PIPESTATUS[0]}
+          set -e
+
+          adb exec-out screencap -p > "$OUT/post-instrumentation-screen.png" || true
+          adb shell dumpsys media.codec | grep -E "video/avc|audio/mp4a-latm|c2\.android|OMX\." | head -n 60 > "$OUT/mediacodec.txt" || true
+          adb shell dumpsys meminfo com.aistudio.bikashcinema.kmp > "$OUT/meminfo.txt" || true
+          adb logcat -d -t 600 | sed -E \
+            -e 's/AIza[0-9A-Za-z_-]{35}/[REDACTED_API_KEY]/g' \
+            -e 's/sk-[0-9A-Za-z]{20,}/[REDACTED_SECRET_KEY]/g' \
+            -e 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED_TOKEN]/gi' \
+            > "$OUT/logcat.txt" || true
+
+          if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then
+            echo "::error::Fatal crash detected on ${MATRIX_DEVICE_LABEL} API ${MATRIX_API_LEVEL}"
+            exit 1
+          fi
+          if [ "$INST_RC" -ne 0 ] || grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed" "$OUT/mission69-instrumentation.txt"; then
+            echo "::error::Mission69GenuineFilmInstrumentedTest failed on ${MATRIX_DEVICE_LABEL} API ${MATRIX_API_LEVEL}"
+            exit 1
+          fi
+          __EMU_SCRIPT__
+          chmod +x /tmp/run_emu_qa.sh
+          bash -n /tmp/run_emu_qa.sh
+
       - name: Boot Android Emulator, Install Both APKs, Run Mission 69 Instrumentation Tests
         if: ${{ steps.kvm_probe.outputs.kvm_available == 'true' }}
+        env:
+          MATRIX_DEVICE_LABEL: ${{ matrix.device_label }}
+          MATRIX_API_LEVEL: ${{ matrix.api_level }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api_level }}
@@ -306,44 +353,7 @@ jobs:
           profile: ${{ matrix.profile }}
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: |
-            bash <<'__EMU_SCRIPT__'
-            set -euo pipefail
-            OUT="qa-artifacts/${{ matrix.device_label }}"
-            mkdir -p "$OUT"
-            adb logcat -c
-            adb install -r apk-artifact/app-debug.apk
-            adb install -r test-apk-artifact/app-debug-androidTest.apk
-            adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity
-            sleep 6
-            adb exec-out screencap -p > "$OUT/launch-screen.png" || true
-
-            set +e
-            adb shell am instrument -w \
-              -e class com.example.supremeceo42.Mission69GenuineFilmInstrumentedTest \
-              com.aistudio.bikashcinema.kmp.test/androidx.test.runner.AndroidJUnitRunner \
-              2>&1 | tee "$OUT/mission69-instrumentation.txt"
-            INST_RC=${PIPESTATUS[0]}
-            set -e
-
-            adb exec-out screencap -p > "$OUT/post-instrumentation-screen.png" || true
-            adb shell dumpsys media.codec | grep -E "video/avc|audio/mp4a-latm|c2\.android|OMX\." | head -n 60 > "$OUT/mediacodec.txt" || true
-            adb shell dumpsys meminfo com.aistudio.bikashcinema.kmp > "$OUT/meminfo.txt" || true
-            adb logcat -d -t 600 | sed -E \
-              -e 's/AIza[0-9A-Za-z_-]{35}/[REDACTED_API_KEY]/g' \
-              -e 's/sk-[0-9A-Za-z]{20,}/[REDACTED_SECRET_KEY]/g' \
-              -e 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED_TOKEN]/gi' \
-              > "$OUT/logcat.txt" || true
-
-            if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then
-              echo "::error::Fatal crash detected on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
-              exit 1
-            fi
-            if [ "$INST_RC" -ne 0 ] || grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed" "$OUT/mission69-instrumentation.txt"; then
-              echo "::error::Mission69GenuineFilmInstrumentedTest failed on ${{ matrix.device_label }} API ${{ matrix.api_level }}"
-              exit 1
-            fi
-            __EMU_SCRIPT__
+          script: bash /tmp/run_emu_qa.sh
 
       - name: Upload Emulator Screenshots, Instrumentation Logs & MediaCodec Evidence
         if: always()

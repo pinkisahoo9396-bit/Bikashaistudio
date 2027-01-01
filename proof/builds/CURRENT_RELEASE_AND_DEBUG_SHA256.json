@@ -1,6 +1,6 @@
 {
   "manifest": "CURRENT_RELEASE_AND_DEBUG_SHA256",
-  "recordedAtUtc": "2026-12-28T18:40:29Z",
+  "recordedAtUtc": "2027-01-01T11:02:00Z",
   "project": "BIKASH AI STUDIO — ADYA SUPREME CINEMA ENGINE",
   "firebaseProjectId": "gen-lang-client-0423243904",
   "actualCostInr": 0.0,
@@ -44,22 +44,45 @@
     "debugApk": {
       "path": "app/build/outputs/apk/debug/app-debug.apk",
       "bytes": 57910333,
-      "sha256": "9ab992632e7fa049a501f3748c7e6543008b1dc739bdf834fc3c9a8610949791",
+      "sha256": "6798c0749dce347d705f3e5c01da450f5cbbe0a14e8d0e570832e3123bdb311a",
       "apksignerV2Verified": true,
       "zipalign4ByteVerified": true,
       "zipEntryCount": 962,
+      "broadStoragePermissions": [],
       "mission69Mp4Embedded": true,
       "mission70Mp4Embedded": true
+    },
+    "priorDec31HardeningDebugApk": {
+      "bytes": 63145095,
+      "sha256": "1f077bdf1377365335ce76ffd8519c322c0e3a495c94c5c919f6962ce9b881d2"
+    },
+    "priorVideosUpgradeDebugApk": {
+      "bytes": 63144255,
+      "sha256": "d0992a8eaac33a1420b7830e85dc16eca60ee9de2ceab89bfd4aa0a51d011fcf"
+    },
+    "priorDec30ProDebugApk": {
+      "bytes": 57910333,
+      "sha256": "0abfd5ee3fa195efdd34d5edfe8717360ac85f913dc6f3a276a90d1143c648b7"
+    },
+    "priorProUpgradeDebugApk": {
+      "bytes": 57910333,
+      "sha256": "6cc11d197af349350faee5c336832b000ccdbeb99d958d2f9f27148c2a73d403"
+    },
+    "priorFreshDebugApk": {
+      "bytes": 57910333,
+      "sha256": "9ab992632e7fa049a501f3748c7e6543008b1dc739bdf834fc3c9a8610949791"
     },
     "historicalPreviousDebugApk": {
       "bytes": 62926081,
       "sha256": "cabd79569163b6acac6ebed3f1a2c5d2413344aa117ae38a368e5c858d939300",
-      "note": "Transient app/build/ cleared when container restarted at 17:53 UTC."
+      "note": "Historical pre-restart verified APK hash preserved for audit trail."
     },
     "preservedBootApk": {
       "path": ".build-outputs/app-debug.apk",
-      "bytes": 45544200,
-      "sha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58"
+      "bytes": 57910333,
+      "sha256": "6798c0749dce347d705f3e5c01da450f5cbbe0a14e8d0e570832e3123bdb311a",
+      "priorHistoricalBootSha256": "abe2fad1f1ce0884ffa4a6dc160d01e4feca9329c395682351ff9fb824284f58",
+      "priorHistoricalBootBytes": 45544200
     },
     "mission69Mp4": {
       "path": "app/src/main/assets/mission69/adya_first_dawn_m69_genuine_ai_film.mp4",

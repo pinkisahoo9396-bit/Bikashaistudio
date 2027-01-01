@@ -171,7 +171,7 @@ fun SubscriptionScreen(viewModel: CinemaStudioViewModel) {
                         }
                     }
 
-                    Divider(color = StudioCardBorder, thickness = 0.5.dp)
+                    HorizontalDivider(color = StudioCardBorder, thickness = 0.5.dp)
 
                     // Features Checklist
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

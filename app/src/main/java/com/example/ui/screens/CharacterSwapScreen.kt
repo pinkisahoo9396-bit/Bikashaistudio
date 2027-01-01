@@ -57,7 +57,7 @@ fun CharacterSwapScreen(
             Surface(
                 color = StudioSurface,
                 shape = RoundedCornerShape(12.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(brush = Brush.horizontalGradient(listOf(RoyalPurple, KineRed, CinemaGold))),
+                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.horizontalGradient(listOf(RoyalPurple, KineRed, CinemaGold))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -100,7 +100,7 @@ fun CharacterSwapScreen(
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = StudioSurface),
-                border = ButtonDefaults.outlinedButtonBorder.copy(brush = Brush.verticalGradient(listOf(CinemaGold, StudioCardBorder))),
+                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.verticalGradient(listOf(CinemaGold, StudioCardBorder))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

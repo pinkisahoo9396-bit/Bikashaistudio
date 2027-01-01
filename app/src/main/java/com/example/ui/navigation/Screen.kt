@@ -3,6 +3,8 @@ package com.example.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 
 /**
  * Screen
@@ -119,7 +121,7 @@ sealed class Screen(
 
     // 20 Independent Supreme Cinema Engine Modules
     object Engine01Director : Screen(route = "engine/01_director", title = "AI Director", engineNumber = 1, defaultIcon = Icons.Default.AutoAwesome)
-    object Engine02Story : Screen(route = "engine/02_story", title = "Story Intelligence", engineNumber = 2, defaultIcon = Icons.Default.MenuBook)
+    object Engine02Story : Screen(route = "engine/02_story", title = "Story Intelligence", engineNumber = 2, defaultIcon = Icons.AutoMirrored.Filled.MenuBook)
     object Engine03Screenplay : Screen(route = "engine/03_screenplay", title = "Screenplay Generator", engineNumber = 3, defaultIcon = Icons.Default.Description)
     object Engine04Dialogue : Screen(route = "engine/04_dialogue", title = "Dialogue Generator", engineNumber = 4, defaultIcon = Icons.Default.Forum)
     object Engine05CharacterDna : Screen(route = "engine/05_character_dna", title = "Character DNA", engineNumber = 5, defaultIcon = Icons.Default.Fingerprint)
@@ -133,7 +135,7 @@ sealed class Screen(
     object Engine13VoiceGenerator : Screen(route = "engine/13_voice_generator", title = "Voice Generator", engineNumber = 13, defaultIcon = Icons.Default.Mic)
     object Engine14LipSync : Screen(route = "engine/14_lip_sync", title = "Lip Sync Engine", engineNumber = 14, defaultIcon = Icons.Default.RecordVoiceOver)
     object Engine15MusicComposer : Screen(route = "engine/15_music_composer", title = "Music Composer", engineNumber = 15, defaultIcon = Icons.Default.MusicNote)
-    object Engine16SoundDesign : Screen(route = "engine/16_sound_design", title = "Sound Design", engineNumber = 16, defaultIcon = Icons.Default.VolumeUp)
+    object Engine16SoundDesign : Screen(route = "engine/16_sound_design", title = "Sound Design", engineNumber = 16, defaultIcon = Icons.AutoMirrored.Filled.VolumeUp)
     object Engine17VfxEngine : Screen(route = "engine/17_vfx_engine", title = "VFX Engine", engineNumber = 17, defaultIcon = Icons.Default.BlurOn)
     object Engine18Continuity : Screen(route = "engine/18_continuity", title = "Continuity Engine", engineNumber = 18, defaultIcon = Icons.Default.VerifiedUser)
     object Engine19FilmEditor : Screen(route = "engine/19_film_editor", title = "Automatic Film Editor", engineNumber = 19, defaultIcon = Icons.Default.MovieFilter)

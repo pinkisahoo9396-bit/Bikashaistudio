@@ -61,7 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -127,21 +127,21 @@ fun CharacterDnaStudioScreen(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
 
-    val uiState by viewModel.characterDnaUiState.collectAsState()
-    val currentUser by viewModel.currentUser.collectAsState()
-    val activeProjectId by viewModel.currentProjectId.collectAsState()
-    val activeProject by viewModel.activeProject.collectAsState()
-    val isGenerating by viewModel.isCharacterDnaGenerating.collectAsState()
-    val isSaving by viewModel.isCharacterDnaSaving.collectAsState()
-    val statusMessage by viewModel.characterDnaStatusMessage.collectAsState()
-    val firestoreError by viewModel.characterDnaFirestoreError.collectAsState()
-    val generationError by viewModel.characterDnaGenerationError.collectAsState()
-    val localProjectCharacters by viewModel.enrichedProjectCharacters.collectAsState()
-    val projectScenes by viewModel.currentScreenplayScenes.collectAsState()
-    val phase22Feedback by viewModel.phase22Feedback.collectAsState()
-    val phase22Error by viewModel.phase22Error.collectAsState()
-    val authStatusMessage by viewModel.googleSignInStatusMessage.collectAsState()
-    val authErrorMessage by viewModel.googleSignInError.collectAsState()
+    val uiState by viewModel.characterDnaUiState.collectAsStateWithLifecycle()
+    val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
+    val activeProjectId by viewModel.currentProjectId.collectAsStateWithLifecycle()
+    val activeProject by viewModel.activeProject.collectAsStateWithLifecycle()
+    val isGenerating by viewModel.isCharacterDnaGenerating.collectAsStateWithLifecycle()
+    val isSaving by viewModel.isCharacterDnaSaving.collectAsStateWithLifecycle()
+    val statusMessage by viewModel.characterDnaStatusMessage.collectAsStateWithLifecycle()
+    val firestoreError by viewModel.characterDnaFirestoreError.collectAsStateWithLifecycle()
+    val generationError by viewModel.characterDnaGenerationError.collectAsStateWithLifecycle()
+    val localProjectCharacters by viewModel.enrichedProjectCharacters.collectAsStateWithLifecycle()
+    val projectScenes by viewModel.currentScreenplayScenes.collectAsStateWithLifecycle()
+    val phase22Feedback by viewModel.phase22Feedback.collectAsStateWithLifecycle()
+    val phase22Error by viewModel.phase22Error.collectAsStateWithLifecycle()
+    val authStatusMessage by viewModel.googleSignInStatusMessage.collectAsStateWithLifecycle()
+    val authErrorMessage by viewModel.googleSignInError.collectAsStateWithLifecycle()
 
     var localCopiedMessage by remember { mutableStateOf<String?>(null) }
 

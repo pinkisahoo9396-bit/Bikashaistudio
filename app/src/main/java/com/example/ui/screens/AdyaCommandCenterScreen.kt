@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
@@ -38,19 +39,19 @@ fun AdyaCommandCenterScreen(
     viewModel: CinemaStudioViewModel,
     modifier: Modifier = Modifier
 ) {
-    val processes by viewModel.automatedProcesses.collectAsState()
-    val telemetry by viewModel.commandTelemetry.collectAsState()
-    val sensorData by viewModel.sensorData.collectAsState()
-    val storyboardShots by viewModel.storyboardShots.collectAsState()
-    val activeStyle by viewModel.activeFilmStyle.collectAsState()
-    val activeLightingStyle by viewModel.activeLightingStyle.collectAsState()
-    val availableLightingStyles by viewModel.availableLightingStyles.collectAsState()
-    val motionBlurState by viewModel.motionBlurState.collectAsState()
-    val audioMixingState by viewModel.audioMixingState.collectAsState()
-    val projectMetadata by viewModel.projectMetadata.collectAsState()
-    val exportTemplates by viewModel.exportTemplates.collectAsState()
-    val activeExportTemplateId by viewModel.activeExportTemplateId.collectAsState()
-    val aiPartnerAgreements by viewModel.aiPartnerAgreements.collectAsState()
+    val processes by viewModel.automatedProcesses.collectAsStateWithLifecycle()
+    val telemetry by viewModel.commandTelemetry.collectAsStateWithLifecycle()
+    val sensorData by viewModel.sensorData.collectAsStateWithLifecycle()
+    val storyboardShots by viewModel.storyboardShots.collectAsStateWithLifecycle()
+    val activeStyle by viewModel.activeFilmStyle.collectAsStateWithLifecycle()
+    val activeLightingStyle by viewModel.activeLightingStyle.collectAsStateWithLifecycle()
+    val availableLightingStyles by viewModel.availableLightingStyles.collectAsStateWithLifecycle()
+    val motionBlurState by viewModel.motionBlurState.collectAsStateWithLifecycle()
+    val audioMixingState by viewModel.audioMixingState.collectAsStateWithLifecycle()
+    val projectMetadata by viewModel.projectMetadata.collectAsStateWithLifecycle()
+    val exportTemplates by viewModel.exportTemplates.collectAsStateWithLifecycle()
+    val activeExportTemplateId by viewModel.activeExportTemplateId.collectAsStateWithLifecycle()
+    val aiPartnerAgreements by viewModel.aiPartnerAgreements.collectAsStateWithLifecycle()
 
     var selectedCategory by remember { mutableStateOf(ProcessCategory.ALL) }
     var searchQuery by remember { mutableStateOf("") }
@@ -867,7 +868,7 @@ private fun AutomatedProcessCard(
                 IconButton(
                     onClick = onToggleStatus,
                     modifier = Modifier
-                        .size(32.dp)
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         .clip(CircleShape)
                         .background(StudioSurfaceVariant)
                         .testTag("process_action_${process.id}")
@@ -960,7 +961,7 @@ private fun NewJobDialog(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Black
                     )
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close",
@@ -1109,7 +1110,7 @@ private fun VisualStoryboardPreviewModule(
     Card(
         colors = CardDefaults.cardColors(containerColor = StudioSurface),
         shape = RoundedCornerShape(12.dp),
-        border = ButtonDefaults.outlinedButtonBorder.copy(
+        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
             brush = Brush.horizontalGradient(listOf(CinemaGold.copy(alpha = 0.8f), AdyaCyberCyan.copy(alpha = 0.8f)))
         ),
         modifier = Modifier
@@ -1177,7 +1178,7 @@ private fun VisualStoryboardPreviewModule(
                     IconButton(
                         onClick = onRegenerate,
                         modifier = Modifier
-                            .size(28.dp)
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .testTag("regenerate_command_center_storyboard_btn")
                     ) {
                         Icon(
@@ -1287,7 +1288,7 @@ private fun StoryboardThumbnailCard(
             .clickable { onClick() }
             .testTag("storyboard_thumb_${shot.id}"),
         shape = RoundedCornerShape(8.dp),
-        border = ButtonDefaults.outlinedButtonBorder.copy(
+        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
             brush = if (isSelected) {
                 Brush.horizontalGradient(listOf(AdyaNeonOrange, CinemaGold))
             } else {
@@ -1445,7 +1446,7 @@ private fun SelectedShotInspectorCard(
     Surface(
         color = StudioSurfaceVariant,
         shape = RoundedCornerShape(8.dp),
-        border = ButtonDefaults.outlinedButtonBorder.copy(
+        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
             brush = Brush.horizontalGradient(listOf(StudioCardBorder, CinemaGold.copy(alpha = 0.4f)))
         ),
         modifier = Modifier
@@ -3692,7 +3693,7 @@ fun CinematicExportTemplatesModule(
 
                             IconButton(
                                 onClick = { showSaveDialog = false },
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -4186,7 +4187,7 @@ fun AiVideoPartnershipModule(
 
                             IconButton(
                                 onClick = { showProposeDialog = false },
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,

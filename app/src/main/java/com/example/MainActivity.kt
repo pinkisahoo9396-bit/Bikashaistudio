@@ -474,7 +474,7 @@ fun SyncAuthDialog(
                     }
                 }
 
-                Divider(color = StudioCardBorder, thickness = 0.5.dp)
+                HorizontalDivider(color = StudioCardBorder, thickness = 0.5.dp)
 
                 // Room Local Persistence Status Card
                 Surface(
@@ -875,7 +875,7 @@ private fun AiGenerationModal(
         Card(
             colors = CardDefaults.cardColors(containerColor = StudioSurface),
             shape = RoundedCornerShape(12.dp),
-            border = ButtonDefaults.outlinedButtonBorder.copy(
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                 brush = Brush.horizontalGradient(listOf(KineOrange, KineRed, CinemaGold))
             ),
             modifier = Modifier

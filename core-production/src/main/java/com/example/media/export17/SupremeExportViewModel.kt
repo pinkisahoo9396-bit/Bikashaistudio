@@ -163,9 +163,10 @@ class SupremeExportViewModel(application: Application) : AndroidViewModel(applic
 
             // Also check for any existing verified completed MP4 in export history to preload Preview
             val latestCompleted = exportHistory.value.firstOrNull { entry ->
+                val outPath = entry.outputFilePath
                 entry.verifiedRealMp4 &&
-                    !entry.outputFilePath.isNullOrBlank() &&
-                    File(entry.outputFilePath).let { it.exists() && it.length() > 0L }
+                    !outPath.isNullOrBlank() &&
+                    File(outPath).let { it.exists() && it.length() > 0L }
             }
             if (latestCompleted != null && _previewMp4Path.value == null) {
                 _previewMp4Path.value = latestCompleted.outputFilePath

@@ -1464,6 +1464,8 @@ class CinemaStudioViewModel @Inject constructor(
 
     // Timeline clips and characters
     val timelineClips: StateFlow<List<TimelineClip>> = repository.timelineClips
+    val canUndoTimeline: StateFlow<Boolean> = repository.canUndoTimeline
+    val canRedoTimeline: StateFlow<Boolean> = repository.canRedoTimeline
     val characters: StateFlow<List<CharacterProfile>> = repository.characters
     val censorCertificate: StateFlow<CensorCertificate> = repository.censorCertificate
     val selfHealingStatus: StateFlow<SelfHealingStatus> = repository.selfHealingStatus
@@ -1715,6 +1717,22 @@ class CinemaStudioViewModel @Inject constructor(
         val selectedId = _selectedClipId.value ?: return
         repository.deleteClip(selectedId)
         _selectedClipId.value = null
+    }
+
+    fun undoTimelineEdit(): Boolean {
+        val undone = repository.undoTimelineEdit()
+        if (undone && _selectedClipId.value != null && timelineClips.value.none { it.id == _selectedClipId.value }) {
+            _selectedClipId.value = null
+        }
+        return undone
+    }
+
+    fun redoTimelineEdit(): Boolean {
+        val redone = repository.redoTimelineEdit()
+        if (redone && _selectedClipId.value != null && timelineClips.value.none { it.id == _selectedClipId.value }) {
+            _selectedClipId.value = null
+        }
+        return redone
     }
 
     fun updateSelectedVolume(volume: Float) {

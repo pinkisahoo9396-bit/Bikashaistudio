@@ -68,6 +68,7 @@ import com.example.studio39.Phase39UiState
 import com.example.studio39.Phase39ViewModel
 import com.example.studio39.StudioOperatingMode
 import com.example.studio39.UnifiedStudioModuleCard
+import androidx.compose.material.icons.automirrored.filled.FactCheck
 
 private data class Phase39TabSpec(val label: String, val icon: ImageVector)
 
@@ -89,7 +90,7 @@ fun Phase39SupremeStudioScreen(
         Phase39TabSpec("15 Studios", Icons.Default.Dashboard),
         Phase39TabSpec("1-Click Film", Icons.Default.MovieCreation),
         Phase39TabSpec("8 Divisions", Icons.Default.Groups),
-        Phase39TabSpec("DNA & QC", Icons.Default.FactCheck),
+        Phase39TabSpec("DNA & QC", Icons.AutoMirrored.Filled.FactCheck),
         Phase39TabSpec("Pipeline & Lab", Icons.Default.AutoAwesome),
         Phase39TabSpec("Owner Gates", Icons.Default.VerifiedUser)
     )

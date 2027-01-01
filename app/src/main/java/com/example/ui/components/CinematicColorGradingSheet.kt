@@ -80,6 +80,7 @@ import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.defaultMinSize
 
 /**
  * Full-width Cinematic LUT Studio ModalBottomSheet launched from the KineMaster Pro
@@ -478,7 +479,7 @@ fun CinematicColorGradingSheet(
                             saturationDelta = 0f
                             warmthDelta = 0f
                         },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
                             Icons.Default.RestartAlt,

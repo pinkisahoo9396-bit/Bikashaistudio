@@ -125,6 +125,7 @@ import com.example.ui.theme.CyberCyan
 import com.example.ui.theme.NeonAmber
 import com.example.ui.theme.NeonEmerald
 import com.example.ui.theme.NeonGold
+import androidx.compose.foundation.layout.defaultMinSize
 
 /**
  * High-level production phases grouping the 20 Supreme Cinema Engines in [CinematicDashboard].
@@ -1328,7 +1329,7 @@ private fun CinematicEngineGridCard(
                     IconButton(
                         onClick = onToggleFavorite,
                         modifier = Modifier
-                            .size(36.dp)
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .minimumInteractiveComponentSize()
                             .testTag("cinematic_engine_favorite_btn_${item.engineNumber}")
                     ) {

@@ -59,7 +59,7 @@ fun SelfHealingScreen(
         // Top Health Summary Card
         Card(
             colors = CardDefaults.cardColors(containerColor = StudioSurface),
-            border = ButtonDefaults.outlinedButtonBorder.copy(
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                 brush = Brush.horizontalGradient(listOf(NeonEmerald, CyberCyan))
             ),
             modifier = Modifier.fillMaxWidth()
@@ -106,7 +106,7 @@ fun SelfHealingScreen(
         // Live Sensor Motion Telemetry
         Card(
             colors = CardDefaults.cardColors(containerColor = StudioSurface),
-            border = ButtonDefaults.outlinedButtonBorder.copy(brush = Brush.verticalGradient(listOf(CyberCyan, StudioCardBorder))),
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.verticalGradient(listOf(CyberCyan, StudioCardBorder))),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -147,7 +147,7 @@ fun SelfHealingScreen(
         val diagnostics by viewModel.systemDiagnostics.collectAsState()
         Card(
             colors = CardDefaults.cardColors(containerColor = StudioSurface),
-            border = ButtonDefaults.outlinedButtonBorder.copy(brush = Brush.horizontalGradient(listOf(NeonEmerald, CinemaGold))),
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.horizontalGradient(listOf(NeonEmerald, CinemaGold))),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -203,7 +203,7 @@ fun SelfHealingScreen(
         // Autonomous Engine Modules Status
         Card(
             colors = CardDefaults.cardColors(containerColor = StudioSurface),
-            border = ButtonDefaults.outlinedButtonBorder.copy(brush = Brush.verticalGradient(listOf(StudioCardBorder, Color.Transparent))),
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.verticalGradient(listOf(StudioCardBorder, Color.Transparent))),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -247,7 +247,7 @@ fun SelfHealingScreen(
         // Offline & Slow Internet Engine
         Card(
             colors = CardDefaults.cardColors(containerColor = StudioSurface),
-            border = ButtonDefaults.outlinedButtonBorder.copy(brush = Brush.verticalGradient(listOf(StudioCardBorder, Color.Transparent))),
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.verticalGradient(listOf(StudioCardBorder, Color.Transparent))),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -3,6 +3,8 @@ package com.example.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 
 /**
  * SupremeCinemaEngineDestination
@@ -34,7 +36,7 @@ sealed class SupremeCinemaEngineDestination(
         title = "Story Intelligence",
         subtitle = "Narrative Architecture & Premise",
         category = "Writing & Narrative",
-        defaultIcon = Icons.Default.MenuBook
+        defaultIcon = Icons.AutoMirrored.Filled.MenuBook
     )
 
     object Engine03Screenplay : SupremeCinemaEngineDestination(
@@ -160,7 +162,7 @@ sealed class SupremeCinemaEngineDestination(
         title = "Sound Design",
         subtitle = "Foley & Cinematic SFX",
         category = "Music & Sound",
-        defaultIcon = Icons.Default.VolumeUp
+        defaultIcon = Icons.AutoMirrored.Filled.VolumeUp
     )
 
     object Engine17VfxEngine : SupremeCinemaEngineDestination(

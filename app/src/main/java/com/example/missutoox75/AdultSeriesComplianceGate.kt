@@ -159,9 +159,11 @@ object AdultSeriesComplianceGate {
         }
 
         if (privateFilesDirPath != null && lower.endsWith(".mp4") && !lower.startsWith("http://")) {
-            val normalizedBase = java.io.File(privateFilesDirPath).canonicalPath
+            val normalizedBase = runCatching {
+                java.io.File(privateFilesDirPath).canonicalPath + java.io.File.separator
+            }.getOrNull()
             val candidate = runCatching { java.io.File(trimmed).canonicalPath }.getOrNull()
-            if (candidate != null && candidate.startsWith(normalizedBase)) {
+            if (normalizedBase != null && candidate != null && candidate.startsWith(normalizedBase)) {
                 return true to OttStreamProtocol.LOCAL_PRIVATE_MP4
             }
         }

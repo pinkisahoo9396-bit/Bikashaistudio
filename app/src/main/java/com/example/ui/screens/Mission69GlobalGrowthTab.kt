@@ -60,6 +60,7 @@ import com.example.supremeceo42.Mission69PhaseRow
 import com.example.ui.screens.mayavinextgen.MayaviAllRounderCommandCard
 import com.example.ui.screens.mission87.Mission87DigitalHumanCard
 import java.util.Locale
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -356,7 +357,7 @@ private fun CompanyGlobalProfileCard(
                         .testTag("m69_run_global_growth_btn")
                 ) {
                     Icon(
-                        imageVector = Icons.Default.TrendingUp,
+                        imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                         contentDescription = "Run global market growth cycle",
                         modifier = Modifier.size(18.dp)
                     )

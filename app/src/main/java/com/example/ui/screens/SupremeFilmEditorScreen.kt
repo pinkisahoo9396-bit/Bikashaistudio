@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
@@ -29,11 +30,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.editor.*
 import com.example.ui.AppScreen
 import com.example.ui.CinemaStudioViewModel
+import com.example.ui.components.CinemaVideoPlayerBox
 import com.example.ui.theme.*
 import java.io.File
+import java.util.Locale
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Rule
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 
 /**
  * ENGINE 19: SUPREME AUTOMATIC FILM EDITOR & TIMELINE STUDIO (PHASE 5)
@@ -48,16 +55,16 @@ fun SupremeFilmEditorScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val activeProject by viewModel.activeProject.collectAsState()
-    val timelineClips by viewModel.editorTimelineClips.collectAsState()
-    val missingReport by viewModel.missingAssetsReport.collectAsState()
-    val isAuditing by viewModel.isAuditingAssets.collectAsState()
-    val isAssembling by viewModel.isAssemblingFilm.collectAsState()
-    val activeColorGrading by viewModel.activeColorGradingPreset.collectAsState()
-    val masterProgress by viewModel.masterRenderProgress.collectAsState()
-    val isRendering by viewModel.isMasterRendering.collectAsState()
-    val renderError by viewModel.masterRenderError.collectAsState()
-    val exportedMasterFile by viewModel.lastExportedMasterFile.collectAsState()
+    val activeProject by viewModel.activeProject.collectAsStateWithLifecycle()
+    val timelineClips by viewModel.editorTimelineClips.collectAsStateWithLifecycle()
+    val missingReport by viewModel.missingAssetsReport.collectAsStateWithLifecycle()
+    val isAuditing by viewModel.isAuditingAssets.collectAsStateWithLifecycle()
+    val isAssembling by viewModel.isAssemblingFilm.collectAsStateWithLifecycle()
+    val activeColorGrading by viewModel.activeColorGradingPreset.collectAsStateWithLifecycle()
+    val masterProgress by viewModel.masterRenderProgress.collectAsStateWithLifecycle()
+    val isRendering by viewModel.isMasterRendering.collectAsStateWithLifecycle()
+    val renderError by viewModel.masterRenderError.collectAsStateWithLifecycle()
+    val exportedMasterFile by viewModel.lastExportedMasterFile.collectAsStateWithLifecycle()
 
     var activeTab by remember { mutableIntStateOf(0) } // 0: Timeline, 1: Auto Assembly & Audit, 2: Color Grading, 3: Master Render
     var selectedTrackFilter by remember { mutableStateOf<EditorTrackType?>(null) }
@@ -112,7 +119,7 @@ fun SupremeFilmEditorScreen(
                         onClick = { viewModel.navigateTo(AppScreen.DASHBOARD) },
                         modifier = Modifier.testTag("film_editor_back_button")
                     ) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
                     }
                 },
                 actions = {
@@ -120,7 +127,7 @@ fun SupremeFilmEditorScreen(
                         onClick = { viewModel.auditMissingAssets() },
                         modifier = Modifier.testTag("film_editor_audit_button")
                     ) {
-                        Icon(Icons.Default.Rule, contentDescription = "Audit Assets", tint = CyberCyan)
+                        Icon(Icons.AutoMirrored.Filled.Rule, contentDescription = "Audit Assets", tint = CyberCyan)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = ObsidianBlack)
@@ -137,7 +144,7 @@ fun SupremeFilmEditorScreen(
                 selectedTabIndex = activeTab,
                 containerColor = ObsidianBlack,
                 contentColor = NeonGold,
-                divider = { Divider(color = CharcoalBorder) }
+                divider = { HorizontalDivider(color = CharcoalBorder) }
             ) {
                 Tab(
                     selected = activeTab == 0,
@@ -376,7 +383,7 @@ private fun TimelineClipCard(
 
                 IconButton(
                     onClick = onDelete,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = "Delete", tint = TextSecondary, modifier = Modifier.size(16.dp))
                 }
@@ -419,7 +426,7 @@ private fun TimelineClipCard(
             }
 
             Spacer(Modifier.height(8.dp))
-            Divider(color = CharcoalBorder)
+            HorizontalDivider(color = CharcoalBorder)
             Spacer(Modifier.height(6.dp))
 
             // Volume & Transition controls
@@ -429,7 +436,7 @@ private fun TimelineClipCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.VolumeUp, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("${(clip.volume * 100).toInt()}% Vol", color = TextSecondary, fontSize = 11.sp)
                 }
@@ -501,7 +508,7 @@ private fun AutoAssemblyView(
                         if (isAuditing) {
                             CircularProgressIndicator(color = NeonGold, modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         } else {
-                            IconButton(onClick = onRefreshAudit, modifier = Modifier.size(24.dp)) {
+                            IconButton(onClick = onRefreshAudit, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                                 Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = TextSecondary, modifier = Modifier.size(16.dp))
                             }
                         }
@@ -755,10 +762,13 @@ private fun MasterRenderView(
                             border = BorderStroke(1.dp, if (isSel) NeonGold else CharcoalBorder),
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
                                 .padding(vertical = 3.dp)
                                 .clickable { selectedRes = res }
                         ) {
-                            Text(res, color = if (isSel) NeonGold else TextPrimary, fontSize = 12.sp, modifier = Modifier.padding(10.dp))
+                            Box(contentAlignment = Alignment.CenterStart, modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+                                Text(res, color = if (isSel) NeonGold else TextPrimary, fontSize = 12.sp)
+                            }
                         }
                     }
 
@@ -825,14 +835,14 @@ private fun MasterRenderView(
             item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = ObsidianBlack),
-                    border = BorderStroke(1.5.dp, Color(0xFFEF5350)),
+                    border = BorderStroke(1.5.dp, KineRed),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.ErrorOutline, contentDescription = null, tint = Color(0xFFEF5350), modifier = Modifier.size(22.dp))
+                            Icon(Icons.Default.ErrorOutline, contentDescription = null, tint = KineRed, modifier = Modifier.size(22.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("MASTER RENDER FAILED", color = Color(0xFFEF5350), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text("MASTER RENDER FAILED", color = KineRed, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         }
                         Text(error, color = TextPrimary, fontSize = 12.sp)
                         Text(
@@ -858,9 +868,11 @@ private fun MasterRenderView(
                                 )
                             },
                             enabled = clipsCount > 0,
-                            colors = ButtonDefaults.buttonColors(containerColor = NeonGold, contentColor = Color.Black),
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonGold, contentColor = StudioBackground),
                             shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.testTag("retry_master_render_button")
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("retry_master_render_button")
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
@@ -887,7 +899,18 @@ private fun MasterRenderView(
                         }
                         Spacer(Modifier.height(8.dp))
                         Text("File: ${exportedFile.name}", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("Size: ${String.format("%.2f MB", exportedFile.length() / (1024f * 1024f))}", color = TextSecondary, fontSize = 11.sp)
+                        Text("Size: ${String.format(Locale.US, "%.2f MB", exportedFile.length() / (1024f * 1024f))}", color = TextSecondary, fontSize = 11.sp)
+
+                        Spacer(Modifier.height(10.dp))
+                        CinemaVideoPlayerBox(
+                            videoUriString = Uri.fromFile(exportedFile).toString(),
+                            badgeLabel = "MASTER MP4 • ${String.format(Locale.US, "%.2f MB", exportedFile.length() / (1024f * 1024f))}",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(190.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .testTag("master_export_inline_player")
+                        )
 
                         Spacer(Modifier.height(12.dp))
                         Row(
@@ -903,15 +926,16 @@ private fun MasterRenderView(
                                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                         }
                                         context.startActivity(Intent.createChooser(intent, "Play Cinema Master"))
-                                    } catch (_: Exception) {
-                                        val intent = Intent(Intent.ACTION_VIEW).apply {
-                                            setDataAndType(Uri.fromFile(exportedFile), "video/mp4")
-                                        }
-                                        context.startActivity(intent)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(
+                                            context,
+                                            "Unable to open MP4 externally: ${e.message ?: "No compatible player found"}",
+                                            Toast.LENGTH_LONG
+                                        ).show()
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = NeonEmerald),
-                                modifier = Modifier.weight(1f)
+                                colors = ButtonDefaults.buttonColors(containerColor = NeonEmerald, contentColor = StudioBackground),
+                                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
                             ) {
                                 Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
@@ -928,10 +952,16 @@ private fun MasterRenderView(
                                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                         }
                                         context.startActivity(Intent.createChooser(intent, "Share Cinema Master MP4"))
-                                    } catch (_: Exception) {}
+                                    } catch (e: Exception) {
+                                        Toast.makeText(
+                                            context,
+                                            "Unable to share MP4: ${e.message ?: "No compatible app found"}",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = NeonGold, contentColor = Color.Black),
-                                modifier = Modifier.weight(1f)
+                                colors = ButtonDefaults.buttonColors(containerColor = NeonGold, contentColor = StudioBackground),
+                                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
                             ) {
                                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
@@ -965,7 +995,7 @@ private fun MasterRenderView(
                 enabled = !isRendering && clipsCount > 0,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = NeonGold,
-                    contentColor = Color.Black
+                    contentColor = StudioBackground
                 ),
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier
@@ -974,7 +1004,7 @@ private fun MasterRenderView(
                     .testTag("start_master_render_button")
             ) {
                 if (isRendering) {
-                    CircularProgressIndicator(color = Color.Black, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(color = StudioBackground, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
                     Text("RENDERING CINEMA MASTER...", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 } else {

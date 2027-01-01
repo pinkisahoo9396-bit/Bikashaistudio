@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import java.util.Locale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,7 +75,7 @@ fun EngineScreen(
                             IconButton(
                                 onClick = onBackClick,
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(StudioSurfaceVariant)
                                     .testTag("engine_back_button")
@@ -97,7 +98,7 @@ fun EngineScreen(
                                         shape = RoundedCornerShape(4.dp)
                                     ) {
                                         Text(
-                                            text = "ENGINE ${String.format("%02d", engine.engineNumber)}",
+                                            text = "ENGINE ${String.format(Locale.US, "%02d", engine.engineNumber)}",
                                             color = CinemaGold,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Black,
@@ -165,7 +166,7 @@ fun EngineScreen(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Text(
-                                        text = String.format("%02d", otherEngine.engineNumber),
+                                        text = String.format(Locale.US, "%02d", otherEngine.engineNumber),
                                         color = if (isSelected) StudioBackground else CinemaGold,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Black
@@ -232,7 +233,7 @@ private fun StandardEngineHeroCard(engine: EngineModule) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = String.format("%02d", engine.engineNumber),
+                            text = String.format(Locale.US, "%02d", engine.engineNumber),
                             color = CinemaGold,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Black

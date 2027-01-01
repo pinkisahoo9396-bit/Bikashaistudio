@@ -395,14 +395,48 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Run OWASP Dependency Audit (Free Quota)
+        id: audit_test_dependencies
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           if [ -z "${NVD_API_KEY:-}" ]; then
             unset NVD_API_KEY
-            echo "::warning::OWNER_SETUP_REQUIRED — NVD_API_KEY secret is unset; running anonymous free-tier NVD update (delay=8000ms)."
+            echo "::warning::OWNER_SETUP_REQUIRED — NVD_API_KEY secret is unset; running anonymous free-tier NVD update (maxRetryCount=10, delay=8000ms). Anonymous NVD requests may hit HTTP 403/429 rate limits."
           fi
-          ./gradlew auditTestDependencies -Pandroid.builder.sdkDownload=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --no-configuration-cache --no-parallel --stacktrace
+          ./gradlew auditTestDependencies \
+            -Pandroid.builder.sdkDownload=true \
+            -PowaspNvdMaxRetryCount=10 \
+            -PowaspNvdValidForHours=24 \
+            -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            --no-configuration-cache \
+            --no-parallel \
+            --stacktrace
+
+      - name: Upload OWASP Dependency Audit Reports Artifact
+        if: ${{ !cancelled() && (steps.audit_test_dependencies.outcome == 'success' || steps.audit_test_dependencies.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase57-owasp-dependency-check-report
+          path: build/reports/dependency-check/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Write Honest OWASP Audit Diagnostic Summary
+        if: ${{ !cancelled() && (steps.audit_test_dependencies.outcome == 'success' || steps.audit_test_dependencies.outcome == 'failure') }}
+        env:
+          AUDIT_OUTCOME: ${{ steps.audit_test_dependencies.outcome }}
+          NVD_KEY_CONFIGURED: ${{ secrets.NVD_API_KEY != '' }}
+        run: |
+          {
+            echo "### Phase 57 OWASP Dependency Audit Diagnostic"
+            echo "- Outcome: \`$AUDIT_OUTCOME\`"
+            echo "- NVD_API_KEY Configured: \`$NVD_KEY_CONFIGURED\`"
+            if [ -f build/reports/dependency-check/dependency-check-report.json ]; then
+              echo "- Report: \`PRESENT\` (inspect \`phase57-owasp-dependency-check-report\` for CVSS >= 7.0 findings)"
+            else
+              echo "- Report: \`MISSING_REPORT\` (NVD download/rate-limit/NoDataException occurred before report generation — NOT a PASS)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
   # JOB 5B: Performance Benchmarks (CinemaEngine Throughput & Latency Gate)
@@ -582,7 +616,12 @@ jobs:
           mkdir -p "$OUT"
           KVM_OK="false"
           if [ -e /dev/kvm ]; then
-            sudo chmod 666 /dev/kvm || true
+            if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+              echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null || true
+              sudo udevadm control --reload-rules || true
+              sudo udevadm trigger --name-match=kvm || true
+              sudo chmod 666 /dev/kvm || true
+            fi
             if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
               KVM_OK="true"
             fi
@@ -594,8 +633,79 @@ jobs:
             echo "- \`${{ matrix.label }}\` (API ${{ matrix.api_level }}): **BLOCKED** (no \`/dev/kvm\` — emulator NOT run)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Stage Single-Line Emulator QA Script (avoids android-emulator-runner@v2 line-splitting bug)
+        if: ${{ steps.kvm.outputs.available == 'true' }}
+        run: |
+          cat <<'__EMU_SCRIPT__' > /tmp/run_emu_qa.sh
+          #!/usr/bin/env bash
+          set -euo pipefail
+          OUT="qa57-lab/${MATRIX_LABEL}"
+          mkdir -p "$OUT"
+          adb logcat -c
+          adb shell wm size "${MATRIX_WM_SIZE}" || true
+          adb shell wm density "${MATRIX_WM_DENSITY}" || true
+          adb shell settings put system accelerometer_rotation 0 || true
+          adb shell settings put system user_rotation "${MATRIX_ROTATION}" || true
+
+          adb install -r apk-artifact/app-debug.apk
+          adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity \
+            --ez com.aistudio.bikashcinema.PHASE57_AUTO_RUN true > "$OUT/launch.txt"
+          sleep 6
+          adb exec-out screencap -p > "$OUT/launch.png" || true
+
+          # Wait up to 120s for the in-app Phase 57.1 autonomous QA + 30s MP4/ExoPlayer/Gallery run to write qa57_ci_evidence.json
+          EVIDENCE_READY="false"
+          for i in $(seq 1 24); do
+            if adb logcat -d | grep -q "PHASE57_CI_EVIDENCE_READY"; then
+              EVIDENCE_READY="true"
+              break
+            fi
+            sleep 5
+          done
+          echo "evidenceReady=$EVIDENCE_READY" > "$OUT/evidence-status.txt"
+          adb shell run-as com.aistudio.bikashcinema.kmp cat files/qa57_ci_evidence.json > "$OUT/qa57_ci_evidence.json" 2>/dev/null || true
+          adb shell run-as com.aistudio.bikashcinema.kmp cat files/tier321_first_film_acceptance.json > "$OUT/tier321_first_film_acceptance.json" 2>/dev/null || true
+          adb shell run-as com.aistudio.bikashcinema.kmp ls -la files/qa57_isolated_test_videos > "$OUT/qa57_mp4_files.txt" 2>/dev/null || true
+          adb exec-out screencap -p > "$OUT/post-qa-run.png" || true
+
+          # Lifecycle background/foreground recovery check
+          adb shell input keyevent 3 || true
+          sleep 2
+          adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity > "$OUT/resume-lifecycle.txt" || true
+          sleep 3
+
+          if [ "${MATRIX_SPLIT_SCREEN}" = "true" ]; then
+            adb shell wm size 1280x1600 || true
+            sleep 3
+            adb exec-out screencap -p > "$OUT/split-screen.png" || true
+            adb shell wm size "${MATRIX_WM_SIZE}" || true
+          fi
+
+          adb shell dumpsys media.codec | grep -E "video/avc|audio/mp4a-latm|c2\.android|OMX\." | head -n 80 > "$OUT/mediacodec.txt" || true
+          adb shell content query --uri content://media/external/video/media --projection _id:_display_name:relative_path > "$OUT/mediastore.txt" 2>&1 || true
+          adb shell dumpsys meminfo com.aistudio.bikashcinema.kmp > "$OUT/meminfo.txt" || true
+
+          adb logcat -d -t 800 | sed -E \
+            -e 's/AIza[0-9A-Za-z_-]{35}/[REDACTED_API_KEY]/g' \
+            -e 's/sk-[0-9A-Za-z]{20,}/[REDACTED_SECRET_KEY]/g' \
+            -e 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED_TOKEN]/gi' > "$OUT/logcat-redacted.txt" || true
+
+          if grep -q "FATAL EXCEPTION" "$OUT/logcat-redacted.txt"; then
+            echo "::error::Fatal exception detected on ${MATRIX_LABEL}"
+            exit 1
+          fi
+          __EMU_SCRIPT__
+          chmod +x /tmp/run_emu_qa.sh
+          bash -n /tmp/run_emu_qa.sh
+
       - name: Install APK, Launch, Capture Screenshots, MediaCodec & MediaStore Evidence
         if: ${{ steps.kvm.outputs.available == 'true' }}
+        env:
+          MATRIX_LABEL: ${{ matrix.label }}
+          MATRIX_WM_SIZE: ${{ matrix.wm_size }}
+          MATRIX_WM_DENSITY: ${{ matrix.wm_density }}
+          MATRIX_ROTATION: ${{ matrix.rotation }}
+          MATRIX_SPLIT_SCREEN: ${{ matrix.split_screen }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api_level }}
@@ -605,65 +715,7 @@ jobs:
           ram-size: ${{ matrix.ram_mb }}M
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: |
-            bash <<'__EMU_SCRIPT__'
-            set -euo pipefail
-            OUT="qa57-lab/${{ matrix.label }}"
-            mkdir -p "$OUT"
-            adb logcat -c
-            adb shell wm size "${{ matrix.wm_size }}" || true
-            adb shell wm density "${{ matrix.wm_density }}" || true
-            adb shell settings put system accelerometer_rotation 0 || true
-            adb shell settings put system user_rotation "${{ matrix.rotation }}" || true
-
-            adb install -r apk-artifact/app-debug.apk
-            adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity \
-              --ez com.aistudio.bikashcinema.PHASE57_AUTO_RUN true > "$OUT/launch.txt"
-            sleep 6
-            adb exec-out screencap -p > "$OUT/launch.png" || true
-
-            # Wait up to 120s for the in-app Phase 57.1 autonomous QA + 30s MP4/ExoPlayer/Gallery run to write qa57_ci_evidence.json
-            EVIDENCE_READY="false"
-            for i in $(seq 1 24); do
-              if adb logcat -d | grep -q "PHASE57_CI_EVIDENCE_READY"; then
-                EVIDENCE_READY="true"
-                break
-              fi
-              sleep 5
-            done
-            echo "evidenceReady=$EVIDENCE_READY" > "$OUT/evidence-status.txt"
-            adb shell run-as com.aistudio.bikashcinema.kmp cat files/qa57_ci_evidence.json > "$OUT/qa57_ci_evidence.json" 2>/dev/null || true
-            adb shell run-as com.aistudio.bikashcinema.kmp cat files/tier321_first_film_acceptance.json > "$OUT/tier321_first_film_acceptance.json" 2>/dev/null || true
-            adb shell run-as com.aistudio.bikashcinema.kmp ls -la files/qa57_isolated_test_videos > "$OUT/qa57_mp4_files.txt" 2>/dev/null || true
-            adb exec-out screencap -p > "$OUT/post-qa-run.png" || true
-
-            # Lifecycle background/foreground recovery check
-            adb shell input keyevent 3 || true
-            sleep 2
-            adb shell am start -W -n com.aistudio.bikashcinema.kmp/com.example.MainActivity > "$OUT/resume-lifecycle.txt" || true
-            sleep 3
-
-            if [ "${{ matrix.split_screen }}" = "true" ]; then
-              adb shell wm size 1280x1600 || true
-              sleep 3
-              adb exec-out screencap -p > "$OUT/split-screen.png" || true
-              adb shell wm size "${{ matrix.wm_size }}" || true
-            fi
-
-            adb shell dumpsys media.codec | grep -E "video/avc|audio/mp4a-latm|c2\.android|OMX\." | head -n 80 > "$OUT/mediacodec.txt" || true
-            adb shell content query --uri content://media/external/video/media --projection _id:_display_name:relative_path > "$OUT/mediastore.txt" 2>&1 || true
-            adb shell dumpsys meminfo com.aistudio.bikashcinema.kmp > "$OUT/meminfo.txt" || true
-
-            adb logcat -d -t 800 | sed -E \
-              -e 's/AIza[0-9A-Za-z_-]{35}/[REDACTED_API_KEY]/g' \
-              -e 's/sk-[0-9A-Za-z]{20,}/[REDACTED_SECRET_KEY]/g' \
-              -e 's/Bearer[[:space:]]+[A-Za-z0-9._-]+/Bearer [REDACTED_TOKEN]/gi' > "$OUT/logcat-redacted.txt" || true
-
-            if grep -q "FATAL EXCEPTION" "$OUT/logcat-redacted.txt"; then
-              echo "::error::Fatal exception detected on ${{ matrix.label }}"
-              exit 1
-            fi
-            __EMU_SCRIPT__
+          script: bash /tmp/run_emu_qa.sh
 
       - name: Upload Emulator Evidence & Screenshots
         if: always()

@@ -245,7 +245,7 @@ private fun TelemetryChip(label: String, value: String, accentColor: Color) {
     Surface(
         color = StudioSurfaceVariant,
         shape = RoundedCornerShape(4.dp),
-        border = ButtonDefaults.outlinedButtonBorder.copy(
+        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
             brush = Brush.horizontalGradient(listOf(accentColor.copy(alpha = 0.5f), accentColor))
         )
     ) {
@@ -340,7 +340,7 @@ private fun DirectorAndStoryboardTab(
             Card(
                 colors = CardDefaults.cardColors(containerColor = StudioSurface),
                 shape = RoundedCornerShape(10.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
+                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                     brush = Brush.horizontalGradient(listOf(CinemaGold, AdyaElectricRed))
                 )
             ) {
@@ -380,7 +380,7 @@ private fun DirectorAndStoryboardTab(
                                     .clickable { viewModel.applyOneClickFilmStyle(style) }
                                     .testTag("style_preset_${style.name.lowercase()}"),
                                 color = if (isChosen) AdyaElectricRed.copy(alpha = 0.25f) else StudioSurfaceVariant,
-                                border = ButtonDefaults.outlinedButtonBorder.copy(
+                                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                                     brush = Brush.horizontalGradient(
                                         if (isChosen) listOf(AdyaElectricRed, CinemaGold)
                                         else listOf(StudioCardBorder, StudioCardBorder)
@@ -466,7 +466,7 @@ private fun StoryboardShotCard(shot: StoryboardShot) {
     Card(
         colors = CardDefaults.cardColors(containerColor = StudioSurface),
         shape = RoundedCornerShape(8.dp),
-        border = ButtonDefaults.outlinedButtonBorder.copy(
+        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
             brush = Brush.horizontalGradient(listOf(StudioCardBorder, StudioSurfaceVariant))
         ),
         modifier = Modifier.fillMaxWidth()
@@ -623,7 +623,7 @@ private fun CharacterConsistencyLockTab(
             Card(
                 colors = CardDefaults.cardColors(containerColor = StudioSurface),
                 shape = RoundedCornerShape(10.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
+                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                     brush = Brush.horizontalGradient(listOf(CinemaGold, AdyaCyberCyan))
                 )
             ) {
@@ -766,7 +766,7 @@ private fun CharacterConsistencyLockTab(
             Card(
                 colors = CardDefaults.cardColors(containerColor = StudioSurface),
                 shape = RoundedCornerShape(8.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
+                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                     brush = Brush.horizontalGradient(
                         if (char.isLockedAcrossFullMovie) listOf(NeonEmerald, CinemaGold)
                         else listOf(StudioCardBorder, StudioCardBorder)
@@ -912,7 +912,7 @@ private fun ClothSelectorTab(
             Card(
                 colors = CardDefaults.cardColors(containerColor = StudioSurface),
                 shape = RoundedCornerShape(8.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
+                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                     brush = Brush.horizontalGradient(listOf(StudioCardBorder, StudioSurfaceVariant))
                 ),
                 modifier = Modifier.fillMaxWidth()
@@ -1017,7 +1017,7 @@ private fun BackgroundChangerTab(
             Card(
                 colors = CardDefaults.cardColors(containerColor = StudioSurface),
                 shape = RoundedCornerShape(8.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
+                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                     brush = Brush.horizontalGradient(listOf(StudioCardBorder, AdyaCyberCyan.copy(alpha = 0.3f)))
                 ),
                 modifier = Modifier.fillMaxWidth()
@@ -1104,7 +1104,7 @@ private fun DeepFakeStudioTab(
         Card(
             colors = CardDefaults.cardColors(containerColor = StudioSurface),
             shape = RoundedCornerShape(10.dp),
-            border = ButtonDefaults.outlinedButtonBorder.copy(
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                 brush = Brush.horizontalGradient(listOf(RoyalPurple, CinemaGold))
             )
         ) {
@@ -1227,7 +1227,7 @@ private fun VoiceCloneAndMusicTab(
             Card(
                 colors = CardDefaults.cardColors(containerColor = StudioSurface),
                 shape = RoundedCornerShape(10.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
+                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                     brush = Brush.horizontalGradient(listOf(AdyaQuantumPurple, CinemaGold))
                 )
             ) {
@@ -1293,7 +1293,7 @@ private fun VoiceCloneAndMusicTab(
             Card(
                 colors = CardDefaults.cardColors(containerColor = StudioSurface),
                 shape = RoundedCornerShape(10.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
+                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                     brush = Brush.horizontalGradient(listOf(CinemaGold, AdyaElectricRed))
                 )
             ) {

@@ -297,7 +297,8 @@ fun Phase24VoiceStudioTab(
 
         // 4. Persisted Dialogue Lines with Honest Playback, Import, Cloud Paid Request, and Real-Audio-Only Export
         items(state.dialogueMappings, key = { it.mappingId }) { line ->
-            val hasVerifiedAudio = !line.audioFilePath.isNullOrBlank() && File(line.audioFilePath).exists()
+            val lineAudioPath = line.audioFilePath
+            val hasVerifiedAudio = !lineAudioPath.isNullOrBlank() && File(lineAudioPath).exists()
             Surface(
                 color = StudioSurface,
                 shape = RoundedCornerShape(12.dp),
@@ -500,7 +501,8 @@ fun Phase24MusicComposerTab(
         }
 
         items(state.musicPlans, key = { it.planId }) { plan ->
-            val hasRealAudio = !plan.audioFilePath.isNullOrBlank() && File(plan.audioFilePath).exists()
+            val planAudioPath = plan.audioFilePath
+            val hasRealAudio = !planAudioPath.isNullOrBlank() && File(planAudioPath).exists()
             Surface(
                 color = StudioSurface,
                 shape = RoundedCornerShape(12.dp),
@@ -735,7 +737,8 @@ fun Phase24SoundDesignTab(
         }
 
         items(state.soundCues, key = { it.cueId }) { cue ->
-            val hasRealAudio = !cue.importedAudioPath.isNullOrBlank() && File(cue.importedAudioPath).exists()
+            val cueAudioPath = cue.importedAudioPath
+            val hasRealAudio = !cueAudioPath.isNullOrBlank() && File(cueAudioPath).exists()
             Surface(
                 color = StudioSurface,
                 shape = RoundedCornerShape(12.dp),

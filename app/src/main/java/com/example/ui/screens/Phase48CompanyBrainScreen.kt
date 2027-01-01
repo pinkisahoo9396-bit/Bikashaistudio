@@ -25,6 +25,7 @@ import com.example.brain48.OneClickBrainAction
 import com.example.brain48.Phase48CompanyBrainUiState
 import com.example.brain48.Phase48CompanyBrainViewModel
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 @Composable
 fun Phase48CompanyBrainScreen(
@@ -54,7 +55,7 @@ fun Phase48CompanyBrainScreen(
                     modifier = Modifier.testTag("phase48_navigation_rail")
                 ) {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("phase48_back_btn")) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = CinemaGold)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = CinemaGold)
                     }
                     tabs.forEachIndexed { idx, label ->
                         NavigationRailItem(
@@ -140,7 +141,7 @@ private fun Phase48BrainBody(
                                 onClick = onBack,
                                 modifier = Modifier.size(48.dp).testTag("phase48_back_btn")
                             ) {
-                                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = CinemaGold)
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = CinemaGold)
                             }
                         }
                         Column {

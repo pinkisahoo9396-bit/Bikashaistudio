@@ -28,12 +28,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.ecosystem.MasterAssetCategory
 import com.example.ecosystem.MasterAssetItem
 import com.example.ui.AppScreen
 import com.example.ui.CinemaStudioViewModel
+import com.example.ui.components.CinemaVideoPlayerBox
 import com.example.ui.theme.*
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,8 +53,8 @@ fun GeneratedAssetsGalleryScreen(
     }
 
     val context = LocalContext.current
-    val currentProject by viewModel.activeProject.collectAsState()
-    val allMasterAssets by viewModel.masterAssets.collectAsState()
+    val currentProject by viewModel.activeProject.collectAsStateWithLifecycle()
+    val allMasterAssets by viewModel.masterAssets.collectAsStateWithLifecycle()
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<MasterAssetCategory?>(null) }
@@ -90,7 +93,7 @@ fun GeneratedAssetsGalleryScreen(
                             )
                         }
                         Text(
-                            text = "${filteredAssets.size} Assets • ${totalBytes / 1024} KB total",
+                            text = "${filteredAssets.size} Assets • ${formatAssetSize(totalBytes)} total",
                             color = TextSecondary,
                             fontSize = 11.sp
                         )
@@ -200,37 +203,58 @@ fun GeneratedAssetsGalleryScreen(
             title = { Text(asset.title, color = CinemaGold, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(
-                        color = StudioBackground,
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth().height(160.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = if (isVideoAsset) Icons.Default.Movie else Icons.Default.Image,
-                                contentDescription = null,
-                                tint = TextMuted,
-                                modifier = Modifier.size(40.dp)
-                            )
-                            AsyncImage(
-                                model = asset.thumbnailUri ?: asset.uri,
-                                contentDescription = asset.title,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                            if (isVideoAsset) {
+                    if (isVideoAsset) {
+                        CinemaVideoPlayerBox(
+                            videoUriString = asset.uri,
+                            badgeLabel = "MP4 • ${asset.resolution.ifBlank { "HD" }} • ${formatAssetSize(asset.fileSizeBytes)}",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(190.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .testTag("asset_preview_video_player")
+                        )
+                    } else {
+                        Surface(
+                            color = StudioBackground,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.fillMaxWidth().height(160.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.PlayCircle,
-                                    contentDescription = "Video asset",
-                                    tint = NeonCyan,
-                                    modifier = Modifier.size(36.dp)
+                                    imageVector = Icons.Default.Image,
+                                    contentDescription = null,
+                                    tint = TextMuted,
+                                    modifier = Modifier.size(40.dp)
+                                )
+                                AsyncImage(
+                                    model = asset.thumbnailUri ?: asset.uri,
+                                    contentDescription = asset.title,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
                                 )
                             }
                         }
                     }
                     Text("Category: ${asset.category.label}", color = CyberCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Text("Project: ${asset.projectId} • Version: ${asset.versionSummary}", color = TextSecondary, fontSize = 10.sp)
-                    Text("Provider: ${asset.providerName} • Size: ${asset.fileSizeBytes / 1024} KB", color = TextMuted, fontSize = 10.sp)
+                    Text("Provider: ${asset.providerName} • Size: ${formatAssetSize(asset.fileSizeBytes)}", color = TextMuted, fontSize = 10.sp)
+                    if (isVideoAsset) {
+                        Button(
+                            onClick = {
+                                viewModel.exportLocalMp4ToSharedMovies(asset.uri, asset.title)
+                                Toast.makeText(context, "Exporting MP4 to Movies…", Toast.LENGTH_SHORT).show()
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = CinemaGold, contentColor = StudioBackground),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("asset_preview_export_mp4_btn")
+                        ) {
+                            Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Export MP4 to Gallery", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -289,13 +313,17 @@ fun GeneratedAssetsGalleryScreen(
                         viewModel.renameMasterAsset(asset, renameText)
                         assetToRename = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = CinemaGold)
+                    colors = ButtonDefaults.buttonColors(containerColor = CinemaGold),
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                 ) {
                     Text("Save Name", color = StudioBackground, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { assetToRename = null }) { Text("Cancel", color = TextSecondary) }
+                TextButton(
+                    onClick = { assetToRename = null },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) { Text("Cancel", color = TextSecondary) }
             }
         )
     }
@@ -314,13 +342,17 @@ fun GeneratedAssetsGalleryScreen(
                         assetToDelete = null
                         Toast.makeText(context, "Asset deleted", Toast.LENGTH_SHORT).show()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = CrimsonRed)
+                    colors = ButtonDefaults.buttonColors(containerColor = CrimsonRed),
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                 ) {
                     Text("Delete", color = TextPrimary)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { assetToDelete = null }) { Text("Cancel", color = TextSecondary) }
+                TextButton(
+                    onClick = { assetToDelete = null },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) { Text("Cancel", color = TextSecondary) }
             }
         )
     }
@@ -335,7 +367,10 @@ private fun AssetCard(
         color = StudioCardBackground,
         shape = RoundedCornerShape(10.dp),
         border = BorderStroke(1.dp, if (asset.isApproved) NeonEmerald else StudioCardBorder),
-        modifier = Modifier.fillMaxWidth().clickable { onClick() }
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .testTag("asset_card_${asset.assetId}")
     ) {
         Column {
             val isVideoAsset = asset.uri.endsWith(".mp4", ignoreCase = true) ||
@@ -392,12 +427,21 @@ private fun AssetCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${asset.fileSizeBytes / 1024} KB • ${asset.versionSummary}",
+                    text = "${formatAssetSize(asset.fileSizeBytes)} • ${asset.versionSummary}",
                     color = TextMuted,
                     fontSize = 9.sp,
                     maxLines = 1
                 )
             }
         }
+    }
+}
+
+private fun formatAssetSize(bytes: Long): String {
+    val kb = bytes / 1024.0
+    return if (kb >= 1024.0) {
+        String.format(Locale.US, "%.2f MB", kb / 1024.0)
+    } else {
+        "${bytes / 1024} KB"
     }
 }

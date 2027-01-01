@@ -86,6 +86,7 @@ import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import java.util.Locale
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 
 private val MovieGenres = listOf(
     "Action Thriller", "Sci-Fi Epic", "Mythological Drama", "Emotional Family", "Crime Noir", "Historical"
@@ -752,7 +753,7 @@ private fun Tier1TestMovieVerificationPanel(
                     border = BorderStroke(1.dp, CyberCyan)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.OpenInNew,
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                         contentDescription = "Open rendered MP4 in Android Gallery",
                         tint = CyberCyan,
                         modifier = Modifier.size(18.dp)

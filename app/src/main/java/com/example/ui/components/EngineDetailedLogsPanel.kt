@@ -54,6 +54,7 @@ import com.example.ui.theme.ObsidianBlack
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.foundation.layout.defaultMinSize
 
 /**
  * Expandable 'Detailed Logs' panel embedded inside each [EngineStatusCard],
@@ -194,7 +195,7 @@ fun EngineDetailedLogsSection(
                         IconButton(
                             onClick = onRefreshLogs,
                             modifier = Modifier
-                                .size(32.dp)
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                 .testTag("engine_detailed_logs_refresh_$engineNumber")
                         ) {
                             Icon(

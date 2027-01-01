@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import java.util.Locale
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -217,7 +218,7 @@ fun PlannerAndLocksTab(
                             Text(plan.aiSourceNote.ifBlank { "Plan Ready" }, color = TextSecondary, fontSize = 10.sp)
                         }
                         Text(
-                            text = plan.workloadEstimate.estimatedCostUsd?.let { "Est $${String.format("%.2f", it)}" } ?: "Pricing N/A",
+                            text = plan.workloadEstimate.estimatedCostUsd?.let { "Est $${String.format(Locale.US, "%.2f", it)}" } ?: "Pricing N/A",
                             color = CyberCyan,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold

@@ -228,7 +228,7 @@ fun MyProjectsScreen(
 
                                 IconButton(
                                     onClick = { showCreateDialog = false },
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                 ) {
                                     Icon(Icons.Default.Close, contentDescription = "Close", tint = TextSecondary, modifier = Modifier.size(16.dp))
                                 }
@@ -605,10 +605,10 @@ private fun ProjectVaultCard(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onEditProject, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onEditProject, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                         Icon(Icons.Default.Edit, contentDescription = "Edit Project", tint = CinemaGold, modifier = Modifier.size(16.dp))
                     }
-                    IconButton(onClick = onDeleteProject, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onDeleteProject, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                         Icon(Icons.Default.Delete, contentDescription = "Delete Project", tint = KineRed, modifier = Modifier.size(16.dp))
                     }
                 }

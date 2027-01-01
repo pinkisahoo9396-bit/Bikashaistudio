@@ -38,6 +38,7 @@ import com.example.ui.AppScreen
 import com.example.ui.CinemaStudioViewModel
 import com.example.ui.components.CinemaVideoPlayerBox
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -167,7 +168,7 @@ fun AiVideoStudioScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = { viewModel.navigateTo(AppScreen.DASHBOARD) }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
                     }
                 },
                 actions = {
@@ -519,6 +520,15 @@ fun AiVideoStudioScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             ) {
                                 CircularProgressIndicator(color = NeonCyan)
+                                LinearProgressIndicator(
+                                    progress = { (pct / 100f).coerceIn(0f, 1f) },
+                                    color = NeonCyan,
+                                    trackColor = StudioBackground,
+                                    modifier = Modifier
+                                        .fillMaxWidth(0.75f)
+                                        .height(6.dp)
+                                        .clip(RoundedCornerShape(3.dp))
+                                )
                                 Text(
                                     text = heading,
                                     color = NeonCyan,
@@ -547,9 +557,15 @@ fun AiVideoStudioScreen(
                                 }
                             }
                         } else if (latestGeneratedVideoUri != null) {
+                            val activeClip = recentAssets.firstOrNull { it.assetUri == latestGeneratedVideoUri }
+                            val clipBadge = if (activeClip != null) {
+                                "MP4 • ${activeClip.durationSeconds ?: selectedDuration}s • ${activeClip.resolution.ifBlank { selectedResolution }}"
+                            } else {
+                                "MP4 CLIP • ${selectedDuration}s • $selectedResolution"
+                            }
                             CinemaVideoPlayerBox(
                                 videoUriString = latestGeneratedVideoUri!!,
-                                badgeLabel = "MP4 CLIP • ${selectedDuration}s • $selectedResolution",
+                                badgeLabel = clipBadge,
                                 modifier = Modifier.fillMaxSize()
                             )
                         } else {
@@ -623,6 +639,18 @@ fun AiVideoStudioScreen(
                                 Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(14.dp), tint = StudioBackground)
                                 Spacer(Modifier.width(4.dp))
                                 Text("Download MP4", color = StudioBackground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+
+                            OutlinedButton(
+                                onClick = { viewModel.navigateTo(AppScreen.EDITOR) },
+                                border = BorderStroke(1.dp, NeonCyan),
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("video_open_editor_btn")
+                            ) {
+                                Icon(Icons.Default.MovieFilter, contentDescription = null, modifier = Modifier.size(14.dp), tint = NeonCyan)
+                                Spacer(Modifier.width(4.dp))
+                                Text("Open Editor", color = NeonCyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
 
                             OutlinedButton(
@@ -1104,7 +1132,7 @@ fun AiVideoStudioScreen(
             }
 
             // 8. Recent Project Video Clips
-            val recentVideos = recentAssets.filter { it.mediaType == "VIDEO" }
+            val recentVideos = remember(recentAssets) { recentAssets.filter { it.mediaType == "VIDEO" } }
             if (recentVideos.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -1114,14 +1142,16 @@ fun AiVideoStudioScreen(
                         fontWeight = FontWeight.Bold
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(recentVideos) { asset ->
+                        items(items = recentVideos, key = { it.assetId }) { asset ->
+                            val isSelected = latestGeneratedVideoUri == asset.assetUri
                             Surface(
                                 color = StudioCardBackground,
                                 shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(1.dp, StudioCardBorder),
+                                border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) NeonCyan else StudioCardBorder),
                                 modifier = Modifier
-                                    .size(width = 120.dp, height = 80.dp)
+                                    .size(width = 136.dp, height = 88.dp)
                                     .clickable { latestGeneratedVideoUri = asset.assetUri }
+                                    .testTag("recent_video_clip_${asset.assetId}")
                             ) {
                                 Box {
                                     AsyncImage(
@@ -1132,10 +1162,26 @@ fun AiVideoStudioScreen(
                                     )
                                     Icon(
                                         Icons.Default.PlayCircle,
-                                        contentDescription = null,
-                                        tint = NeonCyan,
-                                        modifier = Modifier.size(24.dp).align(Alignment.Center)
+                                        contentDescription = "Play ${asset.title}",
+                                        tint = if (isSelected) CinemaGold else NeonCyan,
+                                        modifier = Modifier.size(26.dp).align(Alignment.Center)
                                     )
+                                    Surface(
+                                        color = StudioBackground.copy(alpha = 0.85f),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .align(Alignment.BottomCenter)
+                                    ) {
+                                        Text(
+                                            text = "${asset.durationSeconds ?: selectedDuration}s • ${asset.title}",
+                                            color = if (isSelected) NeonCyan else TextPrimary,
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

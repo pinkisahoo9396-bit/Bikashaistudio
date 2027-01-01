@@ -27,6 +27,11 @@ import com.example.ui.components.CinemaVideoPlayerBox
 import com.example.ui.theme.*
 import com.example.voice16.*
 import java.io.File
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.automirrored.filled.FactCheck
+import androidx.compose.material.icons.automirrored.filled.MergeType
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 
 @Composable
 fun VlsActingAndVoiceGenTab(
@@ -94,7 +99,7 @@ fun VlsActingAndVoiceGenTab(
                 colors = ButtonDefaults.buttonColors(containerColor = CinemaGold, contentColor = StudioBackground),
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("vls_generate_acting_btn")
             ) {
-                Icon(Icons.Default.DirectionsRun, contentDescription = null)
+                Icon(Icons.AutoMirrored.Filled.DirectionsRun, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("Generate Acting & Emotional Voice Cues", fontWeight = FontWeight.Bold)
             }
@@ -282,7 +287,7 @@ fun VlsTimelineAndSceneAutoTab(
 
         VlsSectionCard(
             title = "Module 12: Automatic Scene Voice Production (11-Step Pipeline)",
-            icon = Icons.Default.PlaylistPlay
+            icon = Icons.AutoMirrored.Filled.PlaylistPlay
         ) {
             Button(
                 onClick = { onRunAutoSceneVoice(sceneNumber, "android-tts-local") },
@@ -547,7 +552,7 @@ fun VlsLipSyncContinuityQcTab(
                     border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.65f)),
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("vls_mux_track_local_btn")
                 ) {
-                    Icon(Icons.Default.MergeType, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.MergeType, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         "Mux Dialogue Audio Track (On-Device MP4)",
@@ -590,7 +595,7 @@ fun VlsLipSyncContinuityQcTab(
                                     },
                                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                                 ) {
-                                    Icon(Icons.Default.PlaylistAdd, contentDescription = null, tint = NeonEmerald, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null, tint = NeonEmerald, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("Add Output MP4 to Timeline", color = NeonEmerald, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -603,7 +608,7 @@ fun VlsLipSyncContinuityQcTab(
 
         VlsSectionCard(
             title = "Module 10 & 14: Audio Continuity & Quality Control",
-            icon = Icons.Default.FactCheck
+            icon = Icons.AutoMirrored.Filled.FactCheck
         ) {
             Button(
                 onClick = onRunContinuityAndQc,

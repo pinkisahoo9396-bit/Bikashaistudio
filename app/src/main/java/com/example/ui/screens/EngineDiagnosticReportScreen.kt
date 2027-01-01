@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import java.util.Locale
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -35,6 +36,7 @@ import com.example.diagnostic.EngineDiagnosticReport
 import com.example.ui.AppScreen
 import com.example.ui.CinemaStudioViewModel
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 
 /**
  * EngineDiagnosticReportScreen
@@ -511,7 +513,7 @@ private fun EngineDiagnosticRowCard(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            text = String.format("%02d", item.engineNumber),
+                            text = String.format(Locale.US, "%02d", item.engineNumber),
                             color = statusColor,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
@@ -580,7 +582,7 @@ private fun EngineDiagnosticRowCard(
                 // Action / Expand Chevron
                 IconButton(
                     onClick = onToggleExpand,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
                     Icon(
                         imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -600,7 +602,7 @@ private fun EngineDiagnosticRowCard(
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Divider(color = CharcoalBorder)
+                    HorizontalDivider(color = CharcoalBorder)
 
                     // 1. Subsystem Verification Checklist
                     Text("SUBSYSTEM VERIFICATION:", color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
@@ -679,7 +681,7 @@ private fun EngineDiagnosticRowCard(
                         ) {
                             Text("Open Engine Studio", color = NeonGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(4.dp))
-                            Icon(Icons.Default.ArrowForward, contentDescription = null, tint = NeonGold, modifier = Modifier.size(12.dp))
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = NeonGold, modifier = Modifier.size(12.dp))
                         }
                     }
                 }
@@ -754,7 +756,7 @@ private fun copyReportToClipboard(context: Context, report: EngineDiagnosticRepo
 
     report.engineItems.forEach { item ->
         val missingStr = if (item.missingFeatures.isEmpty()) "None" else item.missingFeatures.joinToString("; ")
-        sb.append("| ${String.format("%02d", item.engineNumber)} | ${item.name} | ${item.category} | ${item.implementationStatus.label} | $missingStr |\n")
+        sb.append("| ${String.format(Locale.US, "%02d", item.engineNumber)} | ${item.name} | ${item.category} | ${item.implementationStatus.label} | $missingStr |\n")
     }
 
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

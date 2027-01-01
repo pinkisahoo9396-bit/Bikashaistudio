@@ -109,7 +109,7 @@ fun CensorCertificateScreen(
         Card(
             colors = CardDefaults.cardColors(containerColor = Color(0xFFFBF8EE)),
             shape = RoundedCornerShape(8.dp),
-            border = ButtonDefaults.outlinedButtonBorder.copy(brush = Brush.linearGradient(listOf(Color(0xFF854D0E), Color(0xFFCA8A04)))),
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.linearGradient(listOf(Color(0xFF854D0E), Color(0xFFCA8A04)))),
             modifier = Modifier.fillMaxWidth().testTag("censor_certificate_card")
         ) {
             Column(
@@ -207,7 +207,7 @@ fun CensorCertificateScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Divider(color = Color(0xFFD97706), thickness = 1.dp)
+                HorizontalDivider(color = Color(0xFFD97706), thickness = 1.dp)
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -241,7 +241,7 @@ fun CensorCertificateScreen(
         // Customization Form
         Card(
             colors = CardDefaults.cardColors(containerColor = StudioSurface),
-            border = ButtonDefaults.outlinedButtonBorder.copy(brush = Brush.verticalGradient(listOf(StudioCardBorder, Color.Transparent))),
+            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.verticalGradient(listOf(StudioCardBorder, Color.Transparent))),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

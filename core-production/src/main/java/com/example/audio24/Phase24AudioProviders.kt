@@ -326,8 +326,9 @@ class GoogleFirebaseAiAudioAdapter(
                 speakingSpeed = speakingSpeed,
                 outputFile = tempFile
             )
-            if (localOutcome.success && !localOutcome.outputFilePath.isNullOrBlank()) {
-                val outFile = File(localOutcome.outputFilePath)
+            val localFilePath = localOutcome.outputFilePath
+            if (localOutcome.success && !localFilePath.isNullOrBlank()) {
+                val outFile = File(localFilePath)
                 val validation = AudioContainerValidator.inspectFile(outFile)
                 if (validation.isValidAudioContainer) {
                     val bytes = outFile.readBytes()
@@ -444,8 +445,9 @@ class GoogleFirebaseAiAudioAdapter(
             speakingSpeed = speakingSpeed,
             outputFile = outputFile
         )
-        if (localResult.success && !localResult.outputFilePath.isNullOrBlank()) {
-            val outFile = File(localResult.outputFilePath)
+        val localResultPath = localResult.outputFilePath
+        if (localResult.success && !localResultPath.isNullOrBlank()) {
+            val outFile = File(localResultPath)
             val validation = AudioContainerValidator.inspectFile(outFile)
             if (validation.isValidAudioContainer) {
                 return DirectSpeechFileResult(

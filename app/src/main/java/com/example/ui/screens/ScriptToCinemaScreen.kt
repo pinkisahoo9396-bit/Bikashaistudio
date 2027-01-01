@@ -128,6 +128,7 @@ import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import kotlin.math.roundToInt
+import androidx.compose.material.icons.automirrored.filled.Send
 
 private val SCRIPT_LANGUAGE_OPTIONS = listOf(
     "Hindi + English",
@@ -1367,7 +1368,7 @@ private fun ActiveScreenplayDraftCard(
                     .testTag("script_to_cinema_promote_btn")
             ) {
                 Icon(
-                    imageVector = Icons.Default.Send,
+                    imageVector = Icons.AutoMirrored.Filled.Send,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )

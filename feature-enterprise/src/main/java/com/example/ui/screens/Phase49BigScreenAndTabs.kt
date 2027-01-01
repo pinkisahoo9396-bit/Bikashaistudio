@@ -27,6 +27,7 @@ import com.example.premiere49.Phase49GlobalPremiereUiState
 import com.example.premiere49.Phase49GlobalPremiereViewModel
 import com.example.ui.theme.*
 import java.util.Locale
+import androidx.compose.material.icons.automirrored.filled.ScheduleSend
 
 /**
  * Tab 1 (Sections 3 & 13): Big-Screen Cinema / Smart TV Experience + Streaming Infrastructure Matrix.
@@ -416,7 +417,7 @@ fun GlobalMarketingAndIntelTab(
                             .heightIn(min = 48.dp)
                             .testTag("phase49_run_scheduler_btn")
                     ) {
-                        Icon(Icons.Default.ScheduleSend, contentDescription = "Run Promotion Scheduler")
+                        Icon(Icons.AutoMirrored.Filled.ScheduleSend, contentDescription = "Run Promotion Scheduler")
                         Spacer(Modifier.width(8.dp))
                         Text("Run Asia/Kolkata Promotion Sweep Now", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }

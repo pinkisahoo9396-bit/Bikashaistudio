@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -37,6 +39,8 @@ import com.example.ui.AppScreen
 import com.example.ui.CinemaStudioViewModel
 import com.example.ui.ProductionViewModel
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 
 /**
  * ProductionDashboardScreen
@@ -60,18 +64,18 @@ fun ProductionDashboardScreen(
     onNavigateToEngine: ((Int) -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val activeProject by productionViewModel.activeProject.collectAsState()
-    val workflowSteps by productionViewModel.workflowSteps.collectAsState()
-    val overallProgress by productionViewModel.overallProgress.collectAsState()
-    val isExecuting by productionViewModel.isExecuting.collectAsState()
-    val statusMessage by productionViewModel.currentStatusMessage.collectAsState()
-    val activeStepNumber by productionViewModel.activeStepNumber.collectAsState()
-    val selectedFilter by productionViewModel.selectedStatusFilter.collectAsState()
-    val searchQuery by productionViewModel.searchQuery.collectAsState()
-    val selectedStepDetail by productionViewModel.selectedStepDetail.collectAsState()
-    val approvedScenes by productionViewModel.approvedScenes.collectAsState()
-    val totalScenesCount by productionViewModel.totalScenesCount.collectAsState()
-    val estimatedCost by productionViewModel.estimatedCostUsd.collectAsState()
+    val activeProject by productionViewModel.activeProject.collectAsStateWithLifecycle()
+    val workflowSteps by productionViewModel.workflowSteps.collectAsStateWithLifecycle()
+    val overallProgress by productionViewModel.overallProgress.collectAsStateWithLifecycle()
+    val isExecuting by productionViewModel.isExecuting.collectAsStateWithLifecycle()
+    val statusMessage by productionViewModel.currentStatusMessage.collectAsStateWithLifecycle()
+    val activeStepNumber by productionViewModel.activeStepNumber.collectAsStateWithLifecycle()
+    val selectedFilter by productionViewModel.selectedStatusFilter.collectAsStateWithLifecycle()
+    val searchQuery by productionViewModel.searchQuery.collectAsStateWithLifecycle()
+    val selectedStepDetail by productionViewModel.selectedStepDetail.collectAsStateWithLifecycle()
+    val approvedScenes by productionViewModel.approvedScenes.collectAsStateWithLifecycle()
+    val totalScenesCount by productionViewModel.totalScenesCount.collectAsStateWithLifecycle()
+    val estimatedCost by productionViewModel.estimatedCostUsd.collectAsStateWithLifecycle()
 
     val filteredSteps = remember(workflowSteps, selectedFilter, searchQuery) {
         productionViewModel.getFilteredSteps()
@@ -135,7 +139,7 @@ fun ProductionDashboardScreen(
                         modifier = Modifier.testTag("back_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back to Dashboard",
                             tint = NeonGold
                         )
@@ -361,7 +365,7 @@ private fun ExecutiveMasterHeader(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "$${String.format("%.3f", estimatedCost)}",
+                            text = "$${String.format(Locale.US, "%.3f", estimatedCost)}",
                             fontSize = 12.sp,
                             color = NeonGold,
                             fontWeight = FontWeight.Black
@@ -874,7 +878,7 @@ private fun ProductionStepCard(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            text = String.format("%02d", step.stepNumber),
+                            text = String.format(Locale.US, "%02d", step.stepNumber),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Black,
                             color = if (isActive) CyberCyan else statusColor
@@ -1001,7 +1005,7 @@ private fun ProductionStepCard(
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.OpenInNew,
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                         contentDescription = null,
                         tint = NeonGold,
                         modifier = Modifier.size(14.dp)
@@ -1042,7 +1046,7 @@ private fun StepDetailInspectorDialog(
         title = {
             Column {
                 Text(
-                    text = "STEP ${String.format("%02d", step.stepNumber)}: ${step.title}",
+                    text = "STEP ${String.format(Locale.US, "%02d", step.stepNumber)}: ${step.title}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Black,
                     color = TextPrimary

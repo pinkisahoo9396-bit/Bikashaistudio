@@ -50,8 +50,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -118,26 +118,26 @@ fun CinemaRenderingExportScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
-    val legacyExportState by viewModel.videoExportState.collectAsState()
-    val activeProject by viewModel.activeProject.collectAsState()
-    val screenplayScenes by viewModel.currentScreenplayScenes.collectAsState()
-    val storyboardShots by viewModel.currentStoryboardShots.collectAsState()
-    val activeExportPreset by viewModel.activeExportPreset.collectAsState()
+    val legacyExportState by viewModel.videoExportState.collectAsStateWithLifecycle()
+    val activeProject by viewModel.activeProject.collectAsStateWithLifecycle()
+    val screenplayScenes by viewModel.currentScreenplayScenes.collectAsStateWithLifecycle()
+    val storyboardShots by viewModel.currentStoryboardShots.collectAsStateWithLifecycle()
+    val activeExportPreset by viewModel.activeExportPreset.collectAsStateWithLifecycle()
 
-    val selectedResolution by exportViewModel.selectedResolution.collectAsState()
-    val selectedFps by exportViewModel.selectedFps.collectAsState()
-    val sceneClips by exportViewModel.sceneClips.collectAsState()
-    val hindiDialogueSync by exportViewModel.hindiDialogueSync.collectAsState()
-    val bgmSync by exportViewModel.bgmSync.collectAsState()
-    val autoSaveToGallery by exportViewModel.autoSaveToGallery.collectAsState()
-    val storagePermissionStatus by exportViewModel.storagePermissionStatus.collectAsState()
-    val queueJobs by exportViewModel.queueJobs.collectAsState()
-    val exportHistory by exportViewModel.exportHistory.collectAsState()
-    val errorLogs by exportViewModel.errorLogs.collectAsState()
-    val externalProviders by exportViewModel.externalProviders.collectAsState()
-    val previewMp4Path by exportViewModel.previewMp4Path.collectAsState()
-    val previewTitle by exportViewModel.previewTitle.collectAsState()
-    val galleryStatusMessage by exportViewModel.galleryStatusMessage.collectAsState()
+    val selectedResolution by exportViewModel.selectedResolution.collectAsStateWithLifecycle()
+    val selectedFps by exportViewModel.selectedFps.collectAsStateWithLifecycle()
+    val sceneClips by exportViewModel.sceneClips.collectAsStateWithLifecycle()
+    val hindiDialogueSync by exportViewModel.hindiDialogueSync.collectAsStateWithLifecycle()
+    val bgmSync by exportViewModel.bgmSync.collectAsStateWithLifecycle()
+    val autoSaveToGallery by exportViewModel.autoSaveToGallery.collectAsStateWithLifecycle()
+    val storagePermissionStatus by exportViewModel.storagePermissionStatus.collectAsStateWithLifecycle()
+    val queueJobs by exportViewModel.queueJobs.collectAsStateWithLifecycle()
+    val exportHistory by exportViewModel.exportHistory.collectAsStateWithLifecycle()
+    val errorLogs by exportViewModel.errorLogs.collectAsStateWithLifecycle()
+    val externalProviders by exportViewModel.externalProviders.collectAsStateWithLifecycle()
+    val previewMp4Path by exportViewModel.previewMp4Path.collectAsStateWithLifecycle()
+    val previewTitle by exportViewModel.previewTitle.collectAsStateWithLifecycle()
+    val galleryStatusMessage by exportViewModel.galleryStatusMessage.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
     var includeTitleCard by remember { mutableStateOf(true) }

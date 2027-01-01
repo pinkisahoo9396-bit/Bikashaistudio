@@ -171,7 +171,7 @@ fun ProviderConfigurationScreen(
                             )
                             IconButton(
                                 onClick = { viewModel.clearProviderControlFeedback() },
-                                modifier = Modifier.size(32.dp)
+                                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             ) {
                                 Icon(Icons.Default.Close, contentDescription = "Dismiss", tint = TextMuted, modifier = Modifier.size(16.dp))
                             }

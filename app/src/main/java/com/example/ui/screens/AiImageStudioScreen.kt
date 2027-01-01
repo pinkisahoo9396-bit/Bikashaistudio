@@ -39,6 +39,7 @@ import com.example.data.models.ProviderConnectionStatus
 import com.example.ui.AppScreen
 import com.example.ui.CinemaStudioViewModel
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -149,7 +150,7 @@ fun AiImageStudioScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = { viewModel.navigateTo(AppScreen.DASHBOARD) }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
                     }
                 },
                 actions = {

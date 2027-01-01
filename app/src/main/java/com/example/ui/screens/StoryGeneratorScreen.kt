@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -43,23 +44,23 @@ fun StoryGeneratorScreen(
     viewModel: CinemaStudioViewModel,
     modifier: Modifier = Modifier
 ) {
-    val currentStory by viewModel.currentStory.collectAsState()
-    val isGenerating by viewModel.isStoryGenerating.collectAsState()
-    val generationError by viewModel.storyGenerationError.collectAsState()
-    val generationStatus by viewModel.storyGenerationStatus.collectAsState()
-    val isGeminiToolBusy by viewModel.isGeminiToolBusy.collectAsState()
-    val geminiToolError by viewModel.geminiToolError.collectAsState()
-    val geminiToolStatus by viewModel.geminiToolStatus.collectAsState()
-    val sceneBreakdowns by viewModel.lastSceneBreakdowns.collectAsState()
-    val mediaPromptBundle by viewModel.lastMediaPromptBundle.collectAsState()
-    val aiProductionPlan by viewModel.lastAiProductionPlan.collectAsState()
-    val sixEnginePrepState by viewModel.geminiSixEnginePrepState.collectAsState()
-    val isStoryApproved by viewModel.isCurrentStoryApproved.collectAsState()
-    val isPhase22Busy by viewModel.isPhase22Busy.collectAsState()
-    val phase22Feedback by viewModel.phase22Feedback.collectAsState()
-    val phase22Error by viewModel.phase22Error.collectAsState()
-    val activeProjectId by viewModel.currentProjectId.collectAsState()
-    val movieProjects by viewModel.movieProjects.collectAsState()
+    val currentStory by viewModel.currentStory.collectAsStateWithLifecycle()
+    val isGenerating by viewModel.isStoryGenerating.collectAsStateWithLifecycle()
+    val generationError by viewModel.storyGenerationError.collectAsStateWithLifecycle()
+    val generationStatus by viewModel.storyGenerationStatus.collectAsStateWithLifecycle()
+    val isGeminiToolBusy by viewModel.isGeminiToolBusy.collectAsStateWithLifecycle()
+    val geminiToolError by viewModel.geminiToolError.collectAsStateWithLifecycle()
+    val geminiToolStatus by viewModel.geminiToolStatus.collectAsStateWithLifecycle()
+    val sceneBreakdowns by viewModel.lastSceneBreakdowns.collectAsStateWithLifecycle()
+    val mediaPromptBundle by viewModel.lastMediaPromptBundle.collectAsStateWithLifecycle()
+    val aiProductionPlan by viewModel.lastAiProductionPlan.collectAsStateWithLifecycle()
+    val sixEnginePrepState by viewModel.geminiSixEnginePrepState.collectAsStateWithLifecycle()
+    val isStoryApproved by viewModel.isCurrentStoryApproved.collectAsStateWithLifecycle()
+    val isPhase22Busy by viewModel.isPhase22Busy.collectAsStateWithLifecycle()
+    val phase22Feedback by viewModel.phase22Feedback.collectAsStateWithLifecycle()
+    val phase22Error by viewModel.phase22Error.collectAsStateWithLifecycle()
+    val activeProjectId by viewModel.currentProjectId.collectAsStateWithLifecycle()
+    val movieProjects by viewModel.movieProjects.collectAsStateWithLifecycle()
 
     val currentProject = remember(movieProjects, activeProjectId) {
         movieProjects.find { it.id == activeProjectId }

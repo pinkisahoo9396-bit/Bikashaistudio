@@ -22,6 +22,7 @@ import com.example.editor.ColorGradingPreset
 import com.example.production13.ProductionResolutionOption
 import com.example.ui.theme.*
 import org.json.JSONArray
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 
 @Composable
 fun S2MWizardAndCostTab(
@@ -493,7 +494,7 @@ fun S2MProductionAndAudioTab(
             }
         }
 
-        S2MSectionCard(title = "Automatic Audio Production (Module 10)", icon = Icons.Default.VolumeUp) {
+        S2MSectionCard(title = "Automatic Audio Production (Module 10)", icon = Icons.AutoMirrored.Filled.VolumeUp) {
             Text(
                 "Prepared Cues: ${workspace.audioCues.size}",
                 color = TextPrimary,

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import java.util.Locale
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -50,6 +51,8 @@ import com.example.ui.MetricType
 import com.example.ui.ViewMode
 import com.example.ui.theme.*
 import kotlin.math.max
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
 
 /**
  * ApiDashboardScreen
@@ -139,7 +142,7 @@ fun ApiDashboardScreen(
                         modifier = Modifier.testTag("back_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
                             tint = NeonGold
                         )
@@ -310,7 +313,7 @@ private fun ApiTelemetryKpiGrid(summary: ApiUsageSummary) {
                 value = "${summary.totalRequests}",
                 subText = "${summary.successfulRequests} pass • ${summary.failedRequests} fail",
                 accentColor = CyberCyan,
-                icon = Icons.Default.Send
+                icon = Icons.AutoMirrored.Filled.Send
             )
             KpiMetricTile(
                 modifier = Modifier.weight(1f),
@@ -328,7 +331,7 @@ private fun ApiTelemetryKpiGrid(summary: ApiUsageSummary) {
             KpiMetricTile(
                 modifier = Modifier.weight(1f),
                 title = "ESTIMATED COSTS",
-                value = "$${String.format("%.4f", summary.totalCostUsd)}",
+                value = "$${String.format(Locale.US, "%.4f", summary.totalCostUsd)}",
                 subText = "Zero-cloud HW accelerated",
                 accentColor = NeonEmerald,
                 icon = Icons.Default.AttachMoney
@@ -804,7 +807,7 @@ private fun ServiceBreakdownGrid(
                             color = TextPrimary
                         )
                         Text(
-                            text = "$${String.format("%.4f", stats.totalCostUsd)}",
+                            text = "$${String.format(Locale.US, "%.4f", stats.totalCostUsd)}",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Black,
                             color = NeonEmerald
@@ -908,7 +911,7 @@ private fun RequestLogItemCard(entry: ApiUsageLogEntry) {
             // Cost Badge
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "$${String.format("%.4f", entry.estimatedCostUsd)}",
+                    text = "$${String.format(Locale.US, "%.4f", entry.estimatedCostUsd)}",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = if (entry.estimatedCostUsd > 0.0) NeonEmerald else TextSecondary

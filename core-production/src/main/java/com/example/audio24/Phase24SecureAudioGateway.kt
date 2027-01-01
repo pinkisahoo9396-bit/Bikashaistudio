@@ -368,11 +368,19 @@ class HttpsSecureAudioBackendGateway(
                 f.readBytes()
             } else {
                 context.contentResolver.openInputStream(sourceUri)?.use { input ->
-                    val raw = input.readBytes()
-                    if (raw.size.toLong() > MAX_IMPORT_BYTES) {
-                        return@withContext Result.failure(IllegalArgumentException("Audio file exceeds 50 MB import limit."))
+                    val out = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    var totalRead = 0L
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        totalRead += read
+                        if (totalRead > MAX_IMPORT_BYTES) {
+                            return@withContext Result.failure(IllegalArgumentException("Audio file exceeds 50 MB import limit."))
+                        }
+                        out.write(buffer, 0, read)
                     }
-                    raw
+                    out.toByteArray()
                 } ?: return@withContext Result.failure(IOException("Unable to read selected audio URI."))
             }
 

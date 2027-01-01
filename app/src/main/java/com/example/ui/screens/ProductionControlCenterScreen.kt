@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -48,18 +50,18 @@ fun ProductionControlCenterScreen(
         viewModel.refreshPhase10ControlCenter()
     }
 
-    val plan by viewModel.phase10Plan.collectAsState()
-    val snapshot by viewModel.phase10Snapshot.collectAsState()
-    val tasks by viewModel.phase10Tasks.collectAsState()
-    val sceneOps by viewModel.phase10SceneOps.collectAsState()
-    val shots by viewModel.phase10Shots.collectAsState()
-    val approvals by viewModel.phase10Approvals.collectAsState()
-    val qcReport by viewModel.phase10QcReport.collectAsState()
-    val scriptDoctor by viewModel.phase10ScriptDoctor.collectAsState()
-    val finalReport by viewModel.phase10FinalReport.collectAsState()
-    val worldAudit by viewModel.phase10WorldAudit.collectAsState()
-    val feedback by viewModel.phase10ActionFeedback.collectAsState()
-    val isBusy by viewModel.isPhase10Busy.collectAsState()
+    val plan by viewModel.phase10Plan.collectAsStateWithLifecycle()
+    val snapshot by viewModel.phase10Snapshot.collectAsStateWithLifecycle()
+    val tasks by viewModel.phase10Tasks.collectAsStateWithLifecycle()
+    val sceneOps by viewModel.phase10SceneOps.collectAsStateWithLifecycle()
+    val shots by viewModel.phase10Shots.collectAsStateWithLifecycle()
+    val approvals by viewModel.phase10Approvals.collectAsStateWithLifecycle()
+    val qcReport by viewModel.phase10QcReport.collectAsStateWithLifecycle()
+    val scriptDoctor by viewModel.phase10ScriptDoctor.collectAsStateWithLifecycle()
+    val finalReport by viewModel.phase10FinalReport.collectAsStateWithLifecycle()
+    val worldAudit by viewModel.phase10WorldAudit.collectAsStateWithLifecycle()
+    val feedback by viewModel.phase10ActionFeedback.collectAsStateWithLifecycle()
+    val isBusy by viewModel.isPhase10Busy.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
     var showOneClickConfirmDialog by remember { mutableStateOf(false) }
@@ -220,7 +222,7 @@ fun ProductionControlCenterScreen(
         val imagesCount = plan?.workloadEstimate?.totalImageAssets ?: 6
         val videosCount = plan?.workloadEstimate?.totalVideoClips ?: 3
         val costText = plan?.workloadEstimate?.estimatedCostUsd?.let {
-            "Estimated $${String.format("%.2f", it)} USD"
+            "Estimated $${String.format(Locale.US, "%.2f", it)} USD"
         } ?: "Provider pricing unavailable until remote billing endpoint is linked"
 
         AlertDialog(
@@ -295,7 +297,7 @@ private fun ControlCenterOverviewTab(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ControlMetricTile("DAG Done", "${snapshot?.completedTasksCount ?: 0}/${snapshot?.totalTasksCount ?: 0}", CinemaGold, Modifier.weight(1f))
                     ControlMetricTile("Continuity Warn", "${snapshot?.continuityWarningsCount ?: 0}", AdyaNeonOrange, Modifier.weight(1f))
-                    ControlMetricTile("API Spend", "$${String.format("%.4f", snapshot?.recordedApiSpendUsd ?: 0.0)}", CyberCyan, Modifier.weight(1f))
+                    ControlMetricTile("API Spend", "$${String.format(Locale.US, "%.4f", snapshot?.recordedApiSpendUsd ?: 0.0)}", CyberCyan, Modifier.weight(1f))
                 }
 
                 Text("Export Status: ${snapshot?.finalExportStatus ?: "Not Verified"}", color = TextSecondary, fontSize = 11.sp)
@@ -344,7 +346,7 @@ private fun ControlCenterOverviewTab(
                             }
                             decision.blockedReason?.let { Text(it, color = TextSecondary, fontSize = 9.sp) }
                             decision.estimatedUnitCostUsd?.let { cost ->
-                                Text("Est unit cost: $${String.format("%.3f", cost)} • Ref img: ${decision.supportsReferenceImages}", color = TextMuted, fontSize = 9.sp)
+                                Text("Est unit cost: $${String.format(Locale.US, "%.3f", cost)} • Ref img: ${decision.supportsReferenceImages}", color = TextMuted, fontSize = 9.sp)
                             }
                         }
                     }

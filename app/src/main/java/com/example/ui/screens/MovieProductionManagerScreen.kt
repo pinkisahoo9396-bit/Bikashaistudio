@@ -31,6 +31,8 @@ import com.example.model.WorkflowStepStatus
 import com.example.ui.AppScreen
 import com.example.ui.CinemaStudioViewModel
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 
 /**
  * MovieProductionManagerScreen
@@ -111,7 +113,7 @@ fun MovieProductionManagerScreen(
                         onClick = { viewModel.navigateTo(AppScreen.DASHBOARD) },
                         modifier = Modifier.testTag("production_manager_back_button")
                     ) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
                     }
                 },
                 actions = {
@@ -236,7 +238,7 @@ fun MovieProductionManagerScreen(
                 containerColor = ObsidianCore,
                 contentColor = NeonGold,
                 edgePadding = 12.dp,
-                divider = { Divider(color = CharcoalBorder) }
+                divider = { HorizontalDivider(color = CharcoalBorder) }
             ) {
                 Tab(
                     selected = selectedTab == 0,
@@ -248,7 +250,7 @@ fun MovieProductionManagerScreen(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
                     text = { Text("20 STAGES", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
-                    icon = { Icon(Icons.Default.ListAlt, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                    icon = { Icon(Icons.AutoMirrored.Filled.ListAlt, contentDescription = null, modifier = Modifier.size(16.dp)) }
                 )
                 Tab(
                     selected = selectedTab == 2,
@@ -402,7 +404,7 @@ private fun WorkflowStagesTab(
                         StatusChip(step.status)
                         IconButton(
                             onClick = { onNavigateToEngine(step.engineNumber) },
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(Icons.Default.ChevronRight, contentDescription = "Open Engine", tint = TextSecondary, modifier = Modifier.size(16.dp))
                         }
@@ -501,7 +503,7 @@ private fun SceneReviewTab(
                         // Approval Toggle Button
                         IconButton(
                             onClick = { onApproveToggle(scene.sceneNumber, !isApproved) },
-                            modifier = Modifier.size(36.dp)
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(
                                 if (isApproved) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,

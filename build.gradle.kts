@@ -11,71 +11,16 @@ plugins {
   alias(libs.plugins.secrets) apply false
   alias(libs.plugins.google.services) apply false
   alias(libs.plugins.hilt.android) apply false
-  alias(libs.plugins.owasp.dependencycheck)
 }
 
-dependencyCheck {
-  // Include test configurations explicitly so test-related dependencies in :app are audited.
-  skipTestGroups = false
-  scanConfigurations = listOf(
-    "debugUnitTestCompileClasspath",
-    "debugUnitTestRuntimeClasspath",
-    "debugAndroidTestCompileClasspath",
-    "debugAndroidTestRuntimeClasspath",
-    "pitestRuntime"
-  )
-  formats = listOf("HTML", "JSON", "SARIF")
-  outputDirectory.set(layout.buildDirectory.dir("reports/dependency-check"))
-  failBuildOnCVSS = providers.gradleProperty("owaspFailBuildOnCvss")
-    .map { it.toFloat() }
-    .orElse(7.0f)
-    .get()
-  autoUpdate = providers.gradleProperty("owaspAutoUpdate")
-    .map { it.equals("true", ignoreCase = true) }
-    .orElse(true)
-    .get()
-  data {
-    directory.set(
-      providers.gradleProperty("owaspDataDir")
-        .orElse(File(gradle.gradleUserHomeDir, "dependency-check-data").absolutePath)
-        .get()
-    )
-  }
-  val resolvedNvdApiKey = System.getenv("NVD_API_KEY")
-    ?.trim()
-    ?.takeIf { it.isNotEmpty() }
-    ?: providers.gradleProperty("nvdApiKey").orNull
-      ?.trim()
-      ?.takeIf { it.isNotEmpty() }
-  nvd {
-    if (resolvedNvdApiKey != null) {
-      apiKey = resolvedNvdApiKey
-    }
-    delay = providers.gradleProperty("owaspNvdDelayMs")
-      .map { it.toInt() }
-      .orElse(if (resolvedNvdApiKey == null) 8000 else 1500)
-      .get()
-    maxRetryCount = providers.gradleProperty("owaspNvdMaxRetryCount")
-      .map { it.toInt() }
-      .orElse(10)
-      .get()
-    validForHours = providers.gradleProperty("owaspNvdValidForHours")
-      .map { it.toInt() }
-      .orElse(24)
-      .get()
-  }
-  analyzers {
-    assemblyEnabled = false
-    nodeAudit {
-      enabled = false
-    }
-    nodePackage {
-      enabled = false
-    }
-    retirejs {
-      enabled = false
-    }
-  }
+// Load OWASP Dependency-Check only when an audit task is explicitly requested so routine
+// assembleDebug / test runs do not download or initialize Lucene/Jackson/Commons plugin jars.
+val isOwaspAuditRequested = gradle.startParameter.taskNames.any {
+  it.contains("dependencyCheck", ignoreCase = true) ||
+    it.contains("auditTestDependencies", ignoreCase = true)
+}
+if (isOwaspAuditRequested) {
+  apply(from = "gradle/owasp-dependency-check.gradle")
 }
 
 tasks.register<Delete>("cleanCIArtifacts") {
@@ -201,16 +146,12 @@ tasks.register<ClearTestDependencyCachesTask>("clearTestDependencyCaches") {
   )
 }
 
-tasks.named("dependencyCheckAggregate") {
-  notCompatibleWithConfigurationCache(
-    "OWASP Dependency-Check Aggregate task accesses Project instances at execution time."
-  )
-}
-
 tasks.register("auditTestDependencies") {
   group = "verification"
   description = "Audits test-related dependencies across the project for known vulnerabilities using OWASP Dependency-Check and generates HTML, JSON, and SARIF reports."
-  dependsOn("dependencyCheckAggregate")
+  if (isOwaspAuditRequested) {
+    dependsOn("dependencyCheckAggregate")
+  }
 
   val reportDirPath = layout.buildDirectory.dir("reports/dependency-check").get().asFile.absolutePath
   doLast {

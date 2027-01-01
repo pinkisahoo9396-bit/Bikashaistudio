@@ -1,0 +1,90 @@
+buildscript {
+    def versionsFile = new File(rootDir, "gradle/libs.versions.toml")
+    def owaspVersion = "13.0.0"
+    if (versionsFile.exists()) {
+        def matcher = (versionsFile.getText("UTF-8") =~ /owaspDependencyCheck\s*=\s*"([^"]+)"/)
+        if (matcher.find()) {
+            owaspVersion = matcher.group(1)
+        }
+    }
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.owasp:dependency-check-gradle:${owaspVersion}"
+    }
+}
+
+apply plugin: org.owasp.dependencycheck.gradle.DependencyCheckPlugin
+
+dependencyCheck {
+    // Include test configurations explicitly so test-related dependencies in :app are audited.
+    skipTestGroups = false
+    scanConfigurations = [
+        "debugUnitTestCompileClasspath",
+        "debugUnitTestRuntimeClasspath",
+        "debugAndroidTestCompileClasspath",
+        "debugAndroidTestRuntimeClasspath",
+        "pitestRuntime"
+    ]
+    formats = ["HTML", "JSON", "SARIF"]
+    outputDirectory.set(layout.buildDirectory.dir("reports/dependency-check"))
+    failBuildOnCVSS = providers.gradleProperty("owaspFailBuildOnCvss")
+        .map { it.toFloat() }
+        .orElse(7.0f)
+        .get()
+    autoUpdate = providers.gradleProperty("owaspAutoUpdate")
+        .map { it.equalsIgnoreCase("true") }
+        .orElse(true)
+        .get()
+    data {
+        directory.set(
+            providers.gradleProperty("owaspDataDir")
+                .orElse(new File(gradle.gradleUserHomeDir, "dependency-check-data").absolutePath)
+                .get()
+        )
+    }
+    def resolvedNvdApiKey = System.getenv("NVD_API_KEY")?.trim()
+    if (!resolvedNvdApiKey) {
+        resolvedNvdApiKey = providers.gradleProperty("nvdApiKey").orNull?.trim()
+    }
+    if (!resolvedNvdApiKey) {
+        resolvedNvdApiKey = null
+    }
+    nvd {
+        if (resolvedNvdApiKey != null) {
+            apiKey = resolvedNvdApiKey
+        }
+        delay = providers.gradleProperty("owaspNvdDelayMs")
+            .map { it.toInteger() }
+            .orElse(resolvedNvdApiKey == null ? 8000 : 1500)
+            .get()
+        maxRetryCount = providers.gradleProperty("owaspNvdMaxRetryCount")
+            .map { it.toInteger() }
+            .orElse(10)
+            .get()
+        validForHours = providers.gradleProperty("owaspNvdValidForHours")
+            .map { it.toInteger() }
+            .orElse(24)
+            .get()
+    }
+    analyzers {
+        assemblyEnabled = false
+        nodeAudit {
+            enabled = false
+        }
+        nodePackage {
+            enabled = false
+        }
+        retirejs {
+            enabled = false
+        }
+    }
+}
+
+tasks.named("dependencyCheckAggregate") {
+    notCompatibleWithConfigurationCache(
+        "OWASP Dependency-Check Aggregate task accesses Project instances at execution time."
+    )
+}

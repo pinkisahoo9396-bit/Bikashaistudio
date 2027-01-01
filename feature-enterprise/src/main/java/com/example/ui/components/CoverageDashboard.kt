@@ -45,6 +45,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.material.icons.automirrored.filled.Article
 
 private sealed interface CoverageDashboardUiState {
     data object Loading : CoverageDashboardUiState
@@ -420,7 +421,7 @@ fun CoverageDashboard(
                             .testTag("coverage_dashboard_view_full_report_btn")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Article,
+                            imageVector = Icons.AutoMirrored.Filled.Article,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )

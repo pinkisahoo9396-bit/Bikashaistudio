@@ -94,6 +94,7 @@ import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import java.util.Locale
+import androidx.compose.foundation.layout.defaultMinSize
 
 private data class PartnershipTabMeta(
     val index: Int,
@@ -420,7 +421,7 @@ private fun PartnershipStatusBanner(
                 fontSize = 12.sp,
                 modifier = Modifier.weight(1f)
             )
-            IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onDismiss, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                 Icon(Icons.Default.Close, contentDescription = "Dismiss notification", tint = accent)
             }
         }

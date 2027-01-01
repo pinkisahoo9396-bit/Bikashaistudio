@@ -85,8 +85,8 @@ class AndroidPlatformTtsSynthesizer : SpeechSynthesizerDelegate {
             }
 
             val locale = when {
-                language.equals("Hindi", ignoreCase = true) -> Locale("hi", "IN")
-                language.equals("Odia", ignoreCase = true) -> Locale("or", "IN")
+                language.equals("Hindi", ignoreCase = true) -> Locale.forLanguageTag("hi-IN")
+                language.equals("Odia", ignoreCase = true) -> Locale.forLanguageTag("or-IN")
                 else -> Locale.US
             }
             val langAvailability = tts.isLanguageAvailable(locale)

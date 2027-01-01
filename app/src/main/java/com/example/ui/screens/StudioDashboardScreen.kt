@@ -46,6 +46,10 @@ import com.example.ui.components.CinemaEngineRegistryDashboardWidget
 import com.example.ui.components.ProjectThumbnail
 import com.example.ui.components.RecentProjectsSection
 import com.example.ui.theme.*
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.util.Locale
 
 /**
  * Professional Cinematic 'Studio Dashboard' Composable for the Adya Supreme Cinema Engine.
@@ -62,14 +66,14 @@ fun StudioDashboard(
     viewModel: CinemaStudioViewModel,
     modifier: Modifier = Modifier
 ) {
-    val supremeEngines by viewModel.supremeEngines.collectAsState()
-    val telemetry by viewModel.commandTelemetry.collectAsState()
-    val activeStyle by viewModel.activeFilmStyle.collectAsState()
-    val sensorData by viewModel.sensorData.collectAsState()
-    val engineStates by viewModel.engineStates.collectAsState()
-    val syncState by viewModel.syncState.collectAsState()
-    val unified20Engines by viewModel.unified20Engines.collectAsState()
-    val registryStatuses by RegistryManager.statusesFlow.collectAsState()
+    val supremeEngines by viewModel.supremeEngines.collectAsStateWithLifecycle()
+    val telemetry by viewModel.commandTelemetry.collectAsStateWithLifecycle()
+    val activeStyle by viewModel.activeFilmStyle.collectAsStateWithLifecycle()
+    val sensorData by viewModel.sensorData.collectAsStateWithLifecycle()
+    val engineStates by viewModel.engineStates.collectAsStateWithLifecycle()
+    val syncState by viewModel.syncState.collectAsStateWithLifecycle()
+    val unified20Engines by viewModel.unified20Engines.collectAsStateWithLifecycle()
+    val registryStatuses by RegistryManager.statusesFlow.collectAsStateWithLifecycle()
 
     val registryEntries = remember(unified20Engines, registryStatuses) {
         CinemaEngineRegistry.resolveWithLiveTelemetry(unified20Engines, registryStatuses)
@@ -228,7 +232,7 @@ fun StudioDashboard(
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = CinemaGold, modifier = Modifier.size(16.dp)) },
                         trailingIcon = {
                             if (engineSearchQuery.isNotEmpty()) {
-                                IconButton(onClick = { engineSearchQuery = "" }, modifier = Modifier.size(24.dp)) {
+                                IconButton(onClick = { engineSearchQuery = "" }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                                     Icon(Icons.Default.Clear, contentDescription = "Clear", tint = TextSecondary, modifier = Modifier.size(14.dp))
                                 }
                             }
@@ -244,7 +248,7 @@ fun StudioDashboard(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(46.dp)
+                            .defaultMinSize(minHeight = 48.dp)
                             .testTag("dashboard_engine_search_input")
                     )
 
@@ -263,6 +267,7 @@ fun StudioDashboard(
                                 shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.dp, if (isSelected) CinemaGold else Color.Transparent),
                                 modifier = Modifier
+                                    .minimumInteractiveComponentSize()
                                     .clip(RoundedCornerShape(12.dp))
                                     .clickable { selectedEngineCategory = cat }
                             ) {
@@ -428,7 +433,7 @@ private fun StudioHeroBanner(
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(38.dp)
+                        .defaultMinSize(minHeight = 48.dp)
                         .testTag("dashboard_create_movie_btn")
                 ) {
                     Icon(
@@ -453,7 +458,7 @@ private fun StudioHeroBanner(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = CinemaGold),
                     modifier = Modifier
                         .weight(1f)
-                        .height(38.dp)
+                        .defaultMinSize(minHeight = 48.dp)
                         .testTag("dashboard_20_engines_btn")
                 ) {
                     Icon(
@@ -474,7 +479,7 @@ private fun StudioHeroBanner(
                 IconButton(
                     onClick = onModelsHubClick,
                     modifier = Modifier
-                        .size(38.dp)
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(StudioSurfaceVariant)
                         .testTag("dashboard_models_hub_btn")
@@ -609,7 +614,7 @@ private fun AdyaSupremeSystemStatusIndicator(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "6-DoF Sensor Horizon: P=${String.format("%.1f", sensorData.pitch)}° R=${String.format("%.1f", sensorData.roll)}°",
+                            text = "6-DoF Sensor Horizon: P=${String.format(Locale.US, "%.1f", sensorData.pitch)}° R=${String.format(Locale.US, "%.1f", sensorData.roll)}°",
                             color = TextSecondary,
                             fontSize = 8.sp,
                             fontWeight = FontWeight.Medium
@@ -821,6 +826,30 @@ private fun StudioQuickShortcutsRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ShortcutChip(
+                label = "AI Video Studio",
+                icon = Icons.Default.MovieCreation,
+                accentColor = NeonCyan,
+                onClick = { onNavigate(AppScreen.VIDEO_STUDIO) }
+            )
+            ShortcutChip(
+                label = "Real Video Engine",
+                icon = Icons.Default.Videocam,
+                accentColor = CinemaGold,
+                onClick = { onNavigate(AppScreen.PHASE23_VIDEO_ENGINE) }
+            )
+            ShortcutChip(
+                label = "Video & Asset Vault",
+                icon = Icons.Default.PhotoLibrary,
+                accentColor = NeonEmerald,
+                onClick = { onNavigate(AppScreen.GENERATED_ASSETS_GALLERY) }
+            )
+            ShortcutChip(
+                label = "Growth & Revenue",
+                icon = Icons.Default.Campaign,
+                accentColor = NeonGold,
+                onClick = { onNavigate(AppScreen.MARKETING_REVENUE_CENTER) }
+            )
+            ShortcutChip(
                 label = "Mayavi QA CEO",
                 icon = Icons.Default.VerifiedUser,
                 accentColor = NeonGold,
@@ -951,12 +980,6 @@ private fun StudioQuickShortcutsRow(
                 icon = Icons.Default.AutoAwesome,
                 accentColor = NeonGold,
                 onClick = { onNavigate(AppScreen.AI_CEO_COMMAND_CENTER) }
-            )
-            ShortcutChip(
-                label = "Marketing & Revenue",
-                icon = Icons.Default.Campaign,
-                accentColor = CyberCyan,
-                onClick = { onNavigate(AppScreen.MARKETING_REVENUE_CENTER) }
             )
             ShortcutChip(
                 label = "Global Partnerships",
@@ -1116,7 +1139,7 @@ private fun StudioQuickShortcutsRow(
             )
             ShortcutChip(
                 label = "Story Studio",
-                icon = Icons.Default.MenuBook,
+                icon = Icons.AutoMirrored.Filled.MenuBook,
                 accentColor = CinemaGold,
                 onClick = { onEngineNavigate(2) }
             )
@@ -1157,22 +1180,10 @@ private fun StudioQuickShortcutsRow(
                 onClick = { onNavigate(AppScreen.IMAGE_STUDIO) }
             )
             ShortcutChip(
-                label = "AI Video Studio",
-                icon = Icons.Default.MovieCreation,
-                accentColor = NeonCyan,
-                onClick = { onNavigate(AppScreen.VIDEO_STUDIO) }
-            )
-            ShortcutChip(
                 label = "Scene Workspace",
                 icon = Icons.Default.Theaters,
                 accentColor = NeonEmerald,
                 onClick = { onNavigate(AppScreen.SCENE_GENERATION_WORKSPACE) }
-            )
-            ShortcutChip(
-                label = "Asset Vault",
-                icon = Icons.Default.PhotoLibrary,
-                accentColor = CinemaGold,
-                onClick = { onNavigate(AppScreen.GENERATED_ASSETS_GALLERY) }
             )
             ShortcutChip(
                 label = "Model Hub",
@@ -1226,6 +1237,7 @@ private fun ShortcutChip(
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(1.dp, StudioCardBorder),
         modifier = Modifier
+            .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
     ) {
@@ -1291,7 +1303,7 @@ private fun SupremeEngineGridCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = String.format("%02d", engine.engineNumber),
+                        text = String.format(Locale.US, "%02d", engine.engineNumber),
                         color = accentColor,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Black
@@ -1392,7 +1404,7 @@ private fun SupremeEngineGridCard(
 private fun getEngineIcon(engineNumber: Int): ImageVector {
     return when (engineNumber) {
         1 -> Icons.Default.AutoAwesome
-        2 -> Icons.Default.MenuBook
+        2 -> Icons.AutoMirrored.Filled.MenuBook
         3 -> Icons.Default.Description
         4 -> Icons.Default.Forum
         5 -> Icons.Default.Fingerprint
@@ -1406,7 +1418,7 @@ private fun getEngineIcon(engineNumber: Int): ImageVector {
         13 -> Icons.Default.Mic
         14 -> Icons.Default.RecordVoiceOver
         15 -> Icons.Default.MusicNote
-        16 -> Icons.Default.VolumeUp
+        16 -> Icons.AutoMirrored.Filled.VolumeUp
         17 -> Icons.Default.BlurOn
         18 -> Icons.Default.VerifiedUser
         19 -> Icons.Default.Tune

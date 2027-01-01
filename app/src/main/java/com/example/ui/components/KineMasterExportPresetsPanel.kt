@@ -96,6 +96,7 @@ import com.example.ui.theme.StudioSurfaceVariant
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import androidx.compose.foundation.layout.defaultMinSize
 
 private enum class ExportPresetsPanelTab {
     QUICK_FORMATS,
@@ -300,7 +301,7 @@ fun KineMasterExportPresetsSheet(
                         )
                         IconButton(
                             onClick = onDismissFeedback,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(
                                 Icons.Default.Close,
@@ -713,7 +714,7 @@ private fun BuiltInPresetCard(
                 IconButton(
                     onClick = onCustomize,
                     modifier = Modifier
-                        .size(34.dp)
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         .testTag("km_export_customize_${item.preset.presetId}")
                 ) {
                     Icon(
@@ -982,7 +983,7 @@ private fun SavedPresetItemCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     IconButton(
                         onClick = onSetDefault,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
                             imageVector = if (preset.isDefault) Icons.Default.Star else Icons.Default.StarOutline,
@@ -993,7 +994,7 @@ private fun SavedPresetItemCard(
                     }
                     IconButton(
                         onClick = onEdit,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
@@ -1004,7 +1005,7 @@ private fun SavedPresetItemCard(
                     }
                     IconButton(
                         onClick = onDelete,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,

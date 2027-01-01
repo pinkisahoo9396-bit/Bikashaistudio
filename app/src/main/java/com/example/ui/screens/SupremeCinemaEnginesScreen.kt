@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import java.util.Locale
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -53,7 +54,7 @@ fun SupremeCinemaEnginesScreen(
     var executionOutput by remember(selectedEngineNumber) {
         mutableStateOf(
             persistedState?.outputLog?.takeIf { it.isNotBlank() }
-                ?: "No persisted output for Engine #${String.format("%02d", selectedEngineNumber)} yet. Open the dedicated workspace to run with verified providers."
+                ?: "No persisted output for Engine #${String.format(Locale.US, "%02d", selectedEngineNumber)} yet. Open the dedicated workspace to run with verified providers."
         )
     }
     var statusBadge by remember(selectedEngineNumber) {
@@ -152,7 +153,7 @@ fun SupremeCinemaEnginesScreen(
                             ) {
                                 Button(
                                     onClick = {
-                                        val savedLog = "[ENGINE ${String.format("%02d", currentEngine.engineNumber)}: ${currentEngine.title}]\n" +
+                                        val savedLog = "[ENGINE ${String.format(Locale.US, "%02d", currentEngine.engineNumber)}: ${currentEngine.title}]\n" +
                                             "Saved Parameters to Room DB: \"${engineInputText.trim().take(120)}\"\n" +
                                             "Opening dedicated engine studio workspace."
                                         executionOutput = savedLog
@@ -652,7 +653,7 @@ private fun EngineHeroCard(engine: EngineModule) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = String.format("%02d", engine.engineNumber),
+                            text = String.format(Locale.US, "%02d", engine.engineNumber),
                             color = CinemaGold,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Black
@@ -661,7 +662,7 @@ private fun EngineHeroCard(engine: EngineModule) {
 
                     Column {
                         Text(
-                            text = "ENGINE ${String.format("%02d", engine.engineNumber)}: ${engine.title.uppercase()}",
+                            text = "ENGINE ${String.format(Locale.US, "%02d", engine.engineNumber)}: ${engine.title.uppercase()}",
                             color = TextPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -48,22 +49,22 @@ fun CreativeControlRoomScreen(
         viewModel.refreshCreativeControlRoom(1)
     }
 
-    val directorRecs by viewModel.phase11DirectorRecommendations.collectAsState()
-    val storyReport by viewModel.phase11StoryReport.collectAsState()
-    val hollywoodShots by viewModel.phase11HollywoodShots.collectAsState()
-    val performances by viewModel.phase11CharacterPerformances.collectAsState()
-    val pendingProposal by viewModel.phase11PendingProposal.collectAsState()
-    val revisionHistory by viewModel.phase11RevisionHistory.collectAsState()
-    val agents by viewModel.phase11CollaborationAgents.collectAsState()
-    val qualityReport by viewModel.phase11QualityReport.collectAsState()
-    val optimizationReport by viewModel.phase11OptimizationReport.collectAsState()
-    val continuityFindings by viewModel.phase11ContinuityFindings.collectAsState()
-    val savedPrompts by viewModel.phase11SavedPrompts.collectAsState()
-    val movieReview by viewModel.phase11MovieReview.collectAsState()
-    val feedback by viewModel.phase11ActionFeedback.collectAsState()
-    val isBusy by viewModel.isPhase11Busy.collectAsState()
-    val scenes by viewModel.screenplayScenes.collectAsState()
-    val initialTab by viewModel.creativeControlRoomInitialTab.collectAsState()
+    val directorRecs by viewModel.phase11DirectorRecommendations.collectAsStateWithLifecycle()
+    val storyReport by viewModel.phase11StoryReport.collectAsStateWithLifecycle()
+    val hollywoodShots by viewModel.phase11HollywoodShots.collectAsStateWithLifecycle()
+    val performances by viewModel.phase11CharacterPerformances.collectAsStateWithLifecycle()
+    val pendingProposal by viewModel.phase11PendingProposal.collectAsStateWithLifecycle()
+    val revisionHistory by viewModel.phase11RevisionHistory.collectAsStateWithLifecycle()
+    val agents by viewModel.phase11CollaborationAgents.collectAsStateWithLifecycle()
+    val qualityReport by viewModel.phase11QualityReport.collectAsStateWithLifecycle()
+    val optimizationReport by viewModel.phase11OptimizationReport.collectAsStateWithLifecycle()
+    val continuityFindings by viewModel.phase11ContinuityFindings.collectAsStateWithLifecycle()
+    val savedPrompts by viewModel.phase11SavedPrompts.collectAsStateWithLifecycle()
+    val movieReview by viewModel.phase11MovieReview.collectAsStateWithLifecycle()
+    val feedback by viewModel.phase11ActionFeedback.collectAsStateWithLifecycle()
+    val isBusy by viewModel.isPhase11Busy.collectAsStateWithLifecycle()
+    val scenes by viewModel.screenplayScenes.collectAsStateWithLifecycle()
+    val initialTab by viewModel.creativeControlRoomInitialTab.collectAsStateWithLifecycle()
 
     var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, CREATIVE_CONTROL_TABS.lastIndex)) }
 
